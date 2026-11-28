@@ -13,8 +13,14 @@
   --font-highlight-color: #f4f8fb;
   --hello-color: #ffc857;          /* signal: 12.26:1 / 10.78:1 */
 
+  /* Blueprint backdrop (design.md §5) */
+  --grid-line: rgba(0, 171, 240, 0.05);
+  --grid-line-major: rgba(0, 171, 240, 0.09);
+  --type-meta: clamp(0.68rem, 0.64rem + 0.2vw, 0.76rem);
+
   /* Fonts */
-  --font-style: var(--font-montserrat), sans-serif;
+  --font-style: var(--font-geist), sans-serif;
+  --mono-font-style: var(--font-geist-mono), ui-monospace, monospace;
   --heading-font-style: var(--font-archivo), sans-serif;
   --logo-font-style: var(--font-pacifico);
   --special-font-style: var(--font-carpenter);
@@ -36,6 +42,47 @@
   --font-secondary-color: #4a5a66; /* muted: 6.63:1 / 6.00:1 */
   --font-highlight-color: #13202a;
   --hello-color: #b4471f;          /* signal: 5.06:1 / 4.58:1 */
+
+  --grid-line: rgba(0, 103, 154, 0.06);
+  --grid-line-major: rgba(0, 103, 154, 0.1);
+}
+
+/* Blueprint cutting mat (design.md §5). .blueprint-grid is shared with the loading pulse. */
+body::before,
+body::after,
+.blueprint-grid {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: center;
+}
+
+/* Base layer: faint, faded toward the edges */
+body::before {
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* Cursor spotlight: full-strength grid around the pointer (vars set by BackdropCursor) */
+body::after {
+  mask-image: radial-gradient(
+    circle 260px at var(--cursor-x, -9999px) var(--cursor-y, -9999px),
+    #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%
+  );
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  body::after {
+    display: none;
+  }
 }
 
 body {

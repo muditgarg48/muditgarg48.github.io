@@ -1,12 +1,18 @@
-import { Montserrat, Pacifico, Passion_One, Archivo, Playwrite_AR } from "next/font/google";
+import { Geist, Geist_Mono, Pacifico, Passion_One, Archivo, Playwrite_AR } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteModeProvider } from "../context/SiteModeContext";
 import { getDefaultSiteMode, MODE_ASSETS } from "../config/siteMode";
+import BackdropCursor from "../components/BackdropCursor/BackdropCursor";
 
-const montserrat = Montserrat({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-montserrat",
+  variable: "--font-geist",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
 });
 
 const pacifico = Pacifico({
@@ -63,7 +69,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       data-mode={defaultMode}
-      className={`${montserrat.variable} ${pacifico.variable} ${passionOne.variable} ${archivo.variable} ${carpenter.variable} ${playwriteAR.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${pacifico.variable} ${passionOne.variable} ${archivo.variable} ${carpenter.variable} ${playwriteAR.variable}`}
     >
       <head>
         <link id="favicon" rel="icon" href={modeAssets.favicon} />
@@ -88,6 +94,7 @@ export default function RootLayout({ children }) {
             })
           }}
         />
+        <BackdropCursor />
         <SiteModeProvider>
           {children}
         </SiteModeProvider>

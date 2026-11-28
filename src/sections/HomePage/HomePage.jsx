@@ -14,6 +14,7 @@ import FloatingButton from '../../components/FloatingButton/FloatingButton';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
 import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
 import Reveal from '../../components/Reveal/Reveal';
+import StatusLine from '../../components/StatusLine/StatusLine';
 import './HomePage.css';
 
 const ExperienceSection = dynamic(() => import('../ExperienceSection/ExperienceSection'));
@@ -262,6 +263,7 @@ const HomePage = ({
 
         <Footer dataLastUpdated={portfolioDataLastUpdated} />
 
+        <StatusLine />
         <FloatingButton
           onClick={openAlfred}
           onPointerEnter={preloadAlfred}

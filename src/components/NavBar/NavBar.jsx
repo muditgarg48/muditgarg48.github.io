@@ -5,8 +5,6 @@ import './NavBar.css';
 import AnimatedIcon from "../AnimatedIcon/AnimatedIcon";
 import { Link as ScrollLink } from "react-scroll";
 import Link from "next/link";
-import { RotatingText } from 'rotating-text';
-import 'rotating-text/dist/index.css';
 import { Twirl as Hamburger } from 'hamburger-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import WebsiteLogo from "../WebsiteLogo/WebsiteLogo";
@@ -31,6 +29,14 @@ const FREELANCE_NAV_ITEMS = [
     { content: "PROCESS", dest: "process-section" },
     { content: "TESTIMONIALS", dest: "testimonials-section" },
 ];
+
+// Nav items read as paths relative to the logo, matching the section eyebrows (design.md §6)
+// The ">" prompt shows on hover/focus/active, as if that path is the command being run
+const NavPathPrefix = () => (
+    <span className="nav-path-prefix" aria-hidden="true">
+        <span className="nav-prompt">&gt;</span>./
+    </span>
+);
 
 const ModeToggle = () => {
     const { isFreelance, toggleMode } = useSiteMode();
@@ -106,23 +112,15 @@ const DesktopNavItem = ({ content, dest }) => (
         smooth={true}
         duration={500}
     >
-        <RotatingText
-            text={content}
-            stagger={0.1}
-            timing={0.5}
-            className="rotating-text"
-        />
+        <NavPathPrefix />
+        {content.toLowerCase()}
     </ScrollLink>
 );
 
 const DesktopBlogItem = () => (
     <Link href="/blogs" className="blogNavItem">
-        <RotatingText
-            text="BLOGS"
-            stagger={0.1}
-            timing={0.5}
-            className="rotating-text"
-        />
+        <NavPathPrefix />
+        blogs
         <AnimatedIcon icon={redirect_icon} class_name="nocss" icon_size={14} />
     </Link>
 );
@@ -190,7 +188,8 @@ const FullScreenNav = ({ setIsOpen }) => {
                         duration={500}
                         onClick={handleItemClick}
                     >
-                        {item.content}
+                        <NavPathPrefix />
+                        {item.content.toLowerCase()}
                     </ScrollLink>
                 ))}
                 {!isFreelance && (
@@ -199,7 +198,8 @@ const FullScreenNav = ({ setIsOpen }) => {
                         className="fullscreen-nav-item fullscreen-nav-blog-item"
                         onClick={handleItemClick}
                     >
-                        BLOGS
+                        <NavPathPrefix />
+                        blogs
                         <AnimatedIcon icon={redirect_icon} class_name="nocss" icon_size={18} />
                     </Link>
                 )}

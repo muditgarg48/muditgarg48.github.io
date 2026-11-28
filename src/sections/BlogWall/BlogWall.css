@@ -65,8 +65,17 @@
   margin-top: 2rem;
 }
 
-.blog-wall-title-section .blog-wall-integrated-heading #heading {
+.blog-wall-title-section .blog-wall-integrated-heading .section-heading {
   margin: 0;
+  position: relative;
+}
+
+/* Lift the path out of flow so the heading stays aligned with the logo row */
+.blog-wall-integrated-heading .section-path {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
 }
 
 .blog-wall-catchphrase {

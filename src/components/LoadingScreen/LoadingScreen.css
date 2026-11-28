@@ -9,3 +9,37 @@
     justify-content: center;
     align-items: center;
 }
+
+/* Sonar pulse: a ring of full-strength grid sweeping out from the centre */
+@property --pulse-r {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+.loading-pulse {
+    --pulse-band: 90px;
+    mask-image: radial-gradient(
+        circle at 50% 50%,
+        transparent calc(var(--pulse-r) - var(--pulse-band)),
+        #000 var(--pulse-r),
+        transparent calc(var(--pulse-r) + var(--pulse-band))
+    );
+    animation: loading-pulse 3.2s cubic-bezier(0.25, 0.6, 0.35, 1) infinite;
+}
+
+/* Second ring, half a cycle behind, so the sweep never goes dark */
+.loading-pulse-late {
+    animation-delay: -1.6s;
+}
+
+@keyframes loading-pulse {
+    0% {
+        --pulse-r: 0px;
+        opacity: 1;
+    }
+    100% {
+        --pulse-r: 75vmax;
+        opacity: 0;
+    }
+}

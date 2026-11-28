@@ -1,6 +1,6 @@
 {
-  "name": "v2-next",
-  "version": "2.0.0",
+  "name": "portfolio_v3",
+  "version": "3.0.0-alpha",
   "homepage": "https://muditgarg48.github.io",
   "private": true,
   "dependencies": {

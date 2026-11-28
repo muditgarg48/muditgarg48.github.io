@@ -47,8 +47,11 @@
     flex: 4;
     min-width: 0;
     display: flex;
-    justify-content: space-evenly;
+    justify-content: flex-start;
     align-items: center;
+    gap: clamp(1rem, 0.4rem + 2cqi, 2.5rem);
+    /* Room for the first item's ">" prompt */
+    padding-left: 2ch;
 }
 
 #blog-nav-item-container {
@@ -65,20 +68,46 @@
     cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     padding: 0 var(--nav-item-pad-x, 0.5rem);
     transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     white-space: nowrap;
+    font-family: var(--mono-font-style);
     font-size: var(--type-nav, 0.78rem);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.02em;
 }
 
-.navlistItem .rotating-text {
-    white-space: pre;
+/* "./" stays muted like the eyebrow root; only the name takes hover/active colour */
+.nav-path-prefix {
+    position: relative;
+    color: var(--font-secondary-color);
+    opacity: 0.8;
 }
 
+/* Prompt sits outside the flow so showing it never shifts neighbouring items */
+.nav-prompt {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
+    color: var(--primary-color);
+    opacity: 0;
+    transform: translateX(-0.6ch);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.navlistItem:hover .nav-prompt,
+.navlistItem:focus-visible .nav-prompt,
+.activeTab .nav-prompt,
+.blogNavItem:hover .nav-prompt,
+.blogNavItem:focus-visible .nav-prompt,
+.fullscreen-nav-item:hover .nav-prompt,
+.fullscreen-nav-item-active .nav-prompt {
+    opacity: 1;
+    transform: none;
+}
+
+.navlistItem:hover,
 .activeTab {
     color: var(--primary-color);
 }
@@ -90,20 +119,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
+    gap: 0;
     background-color: transparent;
     padding: 0 var(--nav-item-pad-x, 0.5rem);
     transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     text-decoration: none;
     white-space: nowrap;
+    font-family: var(--mono-font-style);
     font-size: var(--type-nav, 0.78rem);
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.02em;
 }
 
-.blogNavItem .rotating-text {
-    white-space: pre;
+/* Gap only before the redirect icon, so "./" hugs "blogs" */
+.blogNavItem > :last-child {
+    margin-left: 0.35rem;
 }
 
 .blogNavItem:hover {
@@ -144,20 +174,20 @@
 .fullscreen-nav-list {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: clamp(1.5rem, 4vh, 2.5rem);
     list-style: none;
-    padding: 0;
+    padding: 0 0 0 2ch;
     margin: 0;
 }
 
 .fullscreen-nav-item {
     color: var(--font-highlight-color);
     text-decoration: none;
-    font-size: clamp(0.85rem, 2.2cqi, 1.05rem);
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    font-family: var(--mono-font-style);
+    font-size: clamp(0.95rem, 2.6cqi, 1.2rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
     cursor: pointer;
     transition: color 0.3s ease, transform 0.3s ease;
     display: flex;
@@ -174,7 +204,10 @@
     margin-top: clamp(0.5rem, 2vh, 1.5rem);
     padding-top: clamp(0.5rem, 2vh, 1.5rem);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    gap: 0.6rem;
+}
+
+.fullscreen-nav-blog-item > :last-child {
+    margin-left: 0.6rem;
 }
 
 /* ===== Mobile Toggle Container ===== */
@@ -184,6 +217,7 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     justify-content: center;
+    align-self: stretch;
 }
 
 /* ===== Mode Toggle (Pill) ===== */

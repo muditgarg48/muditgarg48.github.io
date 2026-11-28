@@ -1,10 +1,35 @@
+.section-heading {
+    margin: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.section-path {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.02em;
+    color: var(--font-secondary-color);
+    opacity: 0.8;
+}
+
+.section-path-leaf {
+    color: var(--font-primary-color);
+}
 
 #heading {
-    margin: 3rem;
+    margin: 0;
     text-align: center;
     font-weight: bolder;
     letter-spacing: 2px;
     font-size: 2rem;
     color: var(--font-secondary-color);
     font-family: var(--heading-font-style);
+}
+
+@container site (max-width: 480px) {
+    .section-heading {
+        margin: 2rem 1rem;
+    }
 }
