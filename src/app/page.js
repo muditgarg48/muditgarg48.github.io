@@ -1,6 +1,6 @@
 import HomePage from "../sections/HomePage/HomePage";
 import { fetchAllFreelanceProjects } from "../services/freelanceUtils";
-import { fetchPortfolioDataLastUpdated, enrichProjectsWithRepoLastUpdated } from "../services/portfolioDataUtils";
+import { fetchPortfolioDataLastUpdated, enrichProjectsWithRepoLastUpdated, enrichProjectsWithFavicon } from "../services/portfolioDataUtils";
 
 const DATA_ENDPOINT = 'https://muditgarg48.github.io/portfolio_data/data/';
 
@@ -51,7 +51,9 @@ export default async function Page() {
     return <div>Error loading data. Please try again later.</div>;
   }
 
-  const projectsData = await enrichProjectsWithRepoLastUpdated(data.projects.projects);
+  const projectsData = await enrichProjectsWithFavicon(
+    await enrichProjectsWithRepoLastUpdated(data.projects.projects)
+  );
 
   return (
     <HomePage

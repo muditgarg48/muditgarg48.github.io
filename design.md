@@ -110,8 +110,8 @@ The site pane **shrinks when ALFRED's dock opens**, so the viewport width lies t
 ## 9. Phases
 
 1. **Foundation.** Geist/Geist Mono, the backdrop, section path labels, the status line, the navbar paths. *(done)*
-2. **Hero.** The prompt. See §12. *(built, in review)*
-3. **Project folders.** Hovering opens the front flap and 2–3 files peek out (README, stack, screenshot), each showing a real snippet (`last commit 4d ago` from `enrichProjectsWithRepoLastUpdated`). Clicking opens the project. An `ls -l` list toggle is always available.
+2. **Hero.** The prompt. See §12. *(done, committed)*
+3. **Project folders.** See §13. *(built, in review)*
 4. **Certificate cabinet.** The existing sort dropdown becomes "switch drawer": the old drawer closes and the new one opens, with tabs grouped by issuer, year or domain. Clicking a tab lifts the folder to show the certificate. Uses `tablist` semantics. Collapses to a stack of tabs.
 5. **Journey: globe → city.** See §10.
 6. *(deferred)* Footer status bar plus the crowd scene. See the memory notes.
@@ -151,8 +151,14 @@ Mobile: the map shrinks to a fixed-height strip above a stepped list. Tapping a 
 - 2026-11-29: the `delhi:~$ whoami` line was replaced by the mono multilingual hello. The prompt became `guest@mudit:~$`.
 - 2026-11-29: hero anchored left to the logo edge, name cap raised to 10.5rem, `tree` pane added on wide screens.
 - 2026-11-29: the two command places were merged into one `SiteTerminal` with history. The hero's two columns are spaced evenly. Desktop nav links hide while the hero is on screen. The hamburger menu became the terminal.
+- 2026-11-29: Phase 3. Projects became a folder grid with build-time favicons and an inline file panel. The carousel was removed, and so was the unused `repo.json` icon.
 - 2026-11-29: cleanup. Hellos come from `assets/data/differentHellos.json` again (as decorator names). Removed the old hero icons (github, gmail and linkedin in both modes, plus instagram), `ExternalLinkIcon`, the react-tabs styles, and the unused packages `rotating-text`, `react-tabs`, `@uidotdev/usehooks` and `@emotion/react`. `lottie-web` and `@emotion/is-prop-valid` stay because other packages need them.
 - 2026-11-29: the terminal now lists history newest first under a fixed prompt, with a recall blur over older lines, a themed scrollbar, and tighter spacing.
+- 2026-11-29: folders: favicon moved beside the title, sheets titled again (`README.md`, `TODO.md`/`kpis`, `stack`) and stepped so each title shows. Panel: content back in Geist (mono only for metadata), Archivo title, tech tags, and `preview.png` as a framed window beside the listing. Case studies planned, not built.
+- 2026-11-29: folders back to a classic folder icon: round favicon centred on the front, name and category centred under the folder. `titleSize` removed. Repo-date errors now log one line (404 = private/renamed/deleted, 403 = rate limit).
+- 2026-11-29: the inline panel became a window (native modal `<dialog>`) that grows out of its folder, driven by `#projects/<slug>` links (Back closes it). Slugs tidied (`alfred`, `album`). The dense-grid backfill and scroll-into-view code are gone.
+- 2026-11-29: terminal: `ls projects` and `open <project>` (also `cd projects/<x>`, bare names, word matches). Window: screenshot moved left, date to the right of the title, status dot + word as an eyebrow over the title.
+- 2026-11-29: status dot on the folder captions too; `.git` label moved above its full-width log; `hive` short name; own fading scrim instead of `::backdrop`.
 
 ## 12. Hero: the prompt
 
@@ -188,6 +194,11 @@ GARG />                      ← the name is a self-closing tag; brackets 0.6em,
 - Any section name scrolls to that section. Accepted forms: `projects`, `cd projects`, `./projects/`, `~/mudit/projects`.
 - `resume` / `resume.pdf` (`whatsapp` in freelance mode), `github`, `linkedin` and `mail` open the link.
 - `blogs` goes to the blog page.
+- **Projects** (recruiter mode only, where the projects section exists):
+  - `ls projects` prints a clickable listing of `~/mudit/projects/` (same rows as `tree`): each project's short name, `★` or `building` beside it. Clicking a row runs `open <slug>`.
+  - `open radar`, `cd projects/radar`, `cat ~/mudit/projects/radar` or just `radar` open that project's window. The terminal only sets `#projects/<slug>`; the projects section follows the URL (§13), so the two never talk directly.
+  - From 3 letters it also matches a slug's start or one of its words (`hive` → `project-hive`, `candle` → `candle-in-dark`). Two or more matches print `which one? …` instead of guessing.
+  - Asking explicitly (`open`/`cd`/`cat`, or a `projects/` path) beats a same-named command: `open alfred` is the A.L.F.R.E.D. project, bare `alfred` still wakes the chatbot. Section names still win: `projects` scrolls.
 - `uptime`, `whereami` and `help` print a line. `whoami` answers `guest`, because the visitor is the user and Mudit's machine is the host. `clear` empties the output.
 - `sudo` prints "nice try." Anything else prints `command not found: … try help`.
 
@@ -222,3 +233,94 @@ guest@mudit:~$ tree
 **Responsive:** the name is `clamp(3.25rem, 0.5rem + 14cqi, 10.5rem)`. Command rows are at least 44px tall and run full width below 480px. The input is at least 16px, so iOS doesn't zoom on focus. On phones the whole hero fits one screen.
 
 **Accessibility:** the decorative `whoami` line is `aria-hidden`, but the name is a real `h1`. The input has an `aria-label`, and the output is `aria-live="polite"`.
+
+## 13. Projects: folders
+
+Every project is a folder in a grid. Opening one shows its "files" in a window, and the URL (`#projects/<slug>`) says which one is open.
+
+```
+~/mudit/projects
+[search …] [Newest ▾] [All|Featured|Building|Others]      ← FilterBar, unchanged for now
+
+   README.md          ← sheets step down; each shows its file name
+     TODO.md
+       [screenshot]
+ ┌──────────────────┐
+ │      (ico)       │   ← frosted front, 80% opacity; round favicon centred as its emblem (none: plain folder)
+ └──────────────────┘
+        RaDAR             ← name under the folder, like a desktop folder icon
+  ★ Agentic AI System
+
+ click → URL becomes #projects/radar, and a window grows out of the folder (page dimmed behind):
+
+ ┌─────────────────────────────────────────────────────────────────────┐
+ │ ~/mudit/projects/radar                                     cd .. ✕  │  ← title bar
+ ├─────────────────────────────────────────────────────────────────────┤
+ │ ● RECENT                                                            │  ← status eyebrow
+ │ RaDAR: Resume and JD Analyzer (Archivo)      updated Mar 12, 2026   │  ← date on the right
+ │ ★ Agentic AI System                                                 │
+ │ ┌ preview.png ─ open ↗ ┐   README.md   <desc, in Geist>             │  ← body scrolls, bar stays
+ │ │  screenshot, 16:10,  │   stack       [React 19] [Redux] [Vite]    │
+ │ │  cropped from top    │   kpis        – <one per line>             │
+ │ └──────────────────────┘   TODO.md     [ ] <planned task>           │
+ │                            links       open live ↗  git clone ↗     │
+ │ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - │
+ │ .git                                                                │
+ │ > git log -5   (full width: sha · message · +/− · date)             │
+ └─────────────────────────────────────────────────────────────────────┘
+```
+
+- **Folder** (v3, after reviewing aswinpanengal.me). Large: 3 per row, 2 below 860px, 1 below 540px (max 22rem). Each scene is 12rem tall and drawn at 80% opacity.
+  - **Surfaces are neutral:** `--card-bg` with 1px hairlines (secondary colour at 28%). There's no accent fill.
+  - **The back is the only part with a tab.** A second tab on the front cluttered the top edge.
+  - **Three paper sheets** rise above the back, each stepped ~0.9rem lower than the one behind it (tops 0.2 / 1.1 / 2rem) so its title strip peeks out:
+    - Back: a ruled sheet titled `README.md` (when there's a description).
+    - Middle: a ruled sheet titled `TODO.md` if the project has planned tasks, else `kpis` if it has KPIs, else untitled.
+    - Top: the project's screenshot **in colour**, edge to edge (no inner padding or frame; the sheet's rounded corners clip it) (most sites are dark, and greyscale turned them black), or a `stack` sheet with its first 3 techs when it has no real screenshot.
+    - Sheet titles are only files the window actually lists. They are 0.68rem mono, muted.
+  - **The papers barely tilt at rest** (±2°) so titles stay readable, and no sheet pokes past the front's sides. Any edge that did got smeared by the blur.
+  - **Paper colour:** sheets are the card colour plus 9% highlight, so they read as paper. Using the page background made them black holes.
+  - **The frosted front** is 85% card colour plus a 12px backdrop blur. **The front holds only the emblem:** the favicon, a 3.25rem **circle** (cropped round whatever its own shape, on a faint disc for transparent icons), centred both ways. No favicon: a plain folder. The front keeps its full height, because shrinking it to show more of the sheets lost the folder look.
+  - **Name under the folder,** like a desktop folder icon: the name before ":", Geist 1rem/600, centred, balanced, 2 lines max. The open folder's name turns accent. (Tried before: title on the front, first stacked under the icon, then beside it. Both cramped the front.)
+  - **Hover or open** fans the papers out (back −12px/−6°, middle −14px/+4°, screenshot −22px) and tilts the front `rotateX(-25deg)`, over 0.45s. Nothing moves under reduced motion.
+- **Caption:** one centred muted mono line under the name: the **status dot** (same as the window's eyebrow; none when there's no status), then `★ speciality` / `building` / `<n> techs`. Hovering the caption shows the status word as a tooltip. The `ls →` / `cd ..` hint was dropped: it can't sit in a centred line without shifting it, and the fanned sheets and accent name already show which folder is open. The button's accessible name is the full project name.
+- **Show 6, then `ls -a`:** the first 6 folders (in the current sort order) show. `> ls -a · N more projects` reveals the rest, and `ls` hides them again. Any search or filter always shows every match.
+- **Favicon:** resolved once at build time (`enrichProjectsWithFavicon` in `services/portfolioDataUtils.js`). It uses the page's own `<link rel=icon>` first, then `favicon.ico`. Paths resolve against the app's folder, because GitHub Pages projects live under `/<repo>/`.
+  - A project gets an icon only if the URL actually serves an image.
+  - PDFs, missing sites and sites that are down get a plain folder.
+  - Visitors' browsers never probe project sites.
+- **Window** (replaced the inline panel that opened under the folder's row: that pushed the rows below down, was squeezed to the grid's width, and didn't fit the filesystem idea).
+  - **A native modal `<dialog>`** (`showModal`): the focus trap, Esc, the top layer and an inert page behind come from the browser. The `<dialog>` is a transparent full-screen layer holding **our own scrim** and the window: the browser's `::backdrop` can't animate out, so it vanished abruptly on close; the scrim fades in and out (0.25s) with the window. The window is up to 1040px wide, max height = screen − 3rem; a title bar (path, `cd .. ✕`) over a body that scrolls on its own. The scrim dims the page (55% black, 3px blur), and the page doesn't scroll: the site pane gets `overflow: hidden` + `scrollbar-gutter: stable` while it's open, so nothing shifts.
+  - **One window at a time,** no dragging or resizing.
+  - **It grows out of the folder that was clicked** (scale 0.4 → 1 with the transform origin set to the folder's centre, 0.32s) and shrinks back into it on close. Opened from a link, it grows from the centre. Reduced motion: it fades only (framer-motion's `MotionConfig`), and the backdrop doesn't animate.
+  - **Closing:** `cd .. ✕`, Esc, a click on the scrim, or Back. Focus returns to the folder.
+  - **Phones (≤600px):** full screen, no border or radius.
+  - **The window has its own container** (`project-window`), so its layout (preview beside or above the files, compact file rows and git log) follows the window's width, not the page's.
+  - It sits inside `#projects-section` in the DOM, so it inherits the theme and type variables.
+- **Links (`#projects/<slug>`)**: the window is open exactly when the URL says so.
+  - Clicking a folder `pushState`s `#projects/<slug>`, so Back (or a phone's back gesture) closes the window instead of leaving the site. Closing a window we opened steps Back off that entry; closing one that arrived on a link just drops the hash (`replaceState`), so you stay on the site.
+  - The section follows `hashchange` and `popstate`, so a shared link, Back/Forward, and anything else that sets the hash (the hero terminal, next) all open the right window.
+  - A link finds its project in the **full** list, so it works even when the project is filtered out or past `ls -a`. An unknown slug opens nothing.
+  - Hash links are home-page URLs to search engines and link previews. Case studies will get real pages (`/projects/<slug>`); the hash links keep working alongside them.
+  - **Slugs** (`toSlug`): the name before ":", or a dotted acronym inside it, lowercased, dots dropped, everything else hyphenated. `Meet A.L.F.R.E.D.` → `alfred`, `A.L.B.U.M.: …` → `album`, `RaDAR: …` → `radar`, `Project Hive` → `hive` (a leading word "Project" is dropped: every entry is one). The self-check asserts every real project's slug is unique.
+- **Window content:**
+  - **Header:**
+    - **Status eyebrow** over the title: a dot and a word, mono, uppercase, muted. `building` (amber dot) for building projects, else the repo's activity: `active` (green, < 1 month), `recent` (accent, < 6 months), `archived` (hollow muted ring, > 1 year). 6–12 months, or no date: no eyebrow. The dot is the only colour. One helper (`projectStatus`) and one dot (`.projects-dot`) serve both the eyebrow and the folder caption.
+    - **Title row:** the full name (Archivo) on the left, `updated <date>` (or `private repo`) on the right, on the same baseline; the date drops under the title when there's no room.
+    - **`★ speciality`** under the title, for featured projects only.
+  - **Type follows §3:** content (README, kpis, TODO) is Geist at `--type-body`, capped at 62ch; the title is Archivo at `--type-role`; mono is only for file names, path, meta, tech tags, links (commands) and the git log. The first version set everything in mono, which is what made it feel off.
+  - **Watermark:** when the project has a favicon, it sits behind the listing, greyscale at 6% opacity, about 16rem, bleeding off the window's bottom-right (the screenshot is on the left) (the window clips it; it's outside the scrolling body, so it adds no scroll). Its own shape, not the folder's circle: at that size a round crop reads as a blob.
+  - **`.git` is out of the columns:** its own row under both, full window width (no 62ch cap), so commit messages get the room. Its name sits **above** the log like a section label (no label column), so the log starts at the window's left edge, under the screenshot. Set off by a dashed rule (secondary colour at 45%) with equal 1.75rem space above and below; the folder hairline was too faint to read as a divider.
+  - File names sit on the content's first line (`align-items: baseline`) in a 10ch column.
+  - `stack` is a row of hairline mono tags.
+  - **`preview.png` is a framed window** left of the listing (columns 1fr / 1.25fr; it comes first in the DOM too): a title bar (`preview.png`, `open ↗` on hover) over the screenshot cropped to 16:10 from the top, linking to full size. At ≤760px (window width) it stacks above the listing. Hidden for building projects, whose image is a stock placeholder.
+- **Later: case studies (not built; no placeholders until the first one exists).** Each project can get a `CASE_STUDY.md`:
+  - **Where it's written:** as a blog post with a `case-study:<slug>` tag. That reuses the existing editor, publishing, `blogs/[id]` static pages and SEO, instead of building a second writing pipeline. (Alternative: a `case_study` field in portfolio_data pointing at markdown, which ALFRED could also read.)
+  - **In the folder:** `CASE_STUDY.md` becomes the back sheet's title, and the caption gains `case study`.
+  - **In the window:** the first row, `CASE_STUDY.md   <one-line summary> · N min read   > cat →`, opens the page `~/mudit/projects/<slug>/CASE_STUDY.md`.
+  - **Shape of the page:** problem → constraints → decisions (and what was rejected) → what broke → outcome (reuses `kpis`) → what I'd change. Long-form in Geist, mono only for metadata.
+  - The row and sheet only appear when the case study exists, so projects without one look exactly as now.
+- **Order:** featured first, then building, then the rest. The FilterBar sort (Newest/Oldest by repo date) applies inside each group, and projects with no date go last.
+- **The carousel is gone.** Screenshots now live in each folder as `preview.png`.
+- **Code split:** the pure helpers live in `projectUtils.js` (slug, hash ↔ slug, activity, private repo, sort order). The component renders and owns the URL/history wiring.
+- **All classes are namespaced** (`projects-*`, `folder-*`), because the Experience section reuses generic names like `.list-item-top`.

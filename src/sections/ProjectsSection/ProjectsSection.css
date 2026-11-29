@@ -1,521 +1,817 @@
+/* Projects as folders (design.md §13). Everything is namespaced: Experience reuses some generic class names. */
 #projects-section {
     min-height: 90vh;
-    height: fit-content;
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
-    overflow-x: hidden;
-    color: var(--font-primary-color);
     padding: 5%;
+    color: var(--text-color);
+    /* Neutral surfaces + hairlines; the accent is kept for hover text, the open folder's name and the path's last segment */
+    --folder-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    --folder-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Header Section */
 .projects-header {
-    margin-bottom: 0px;
     position: relative;
     z-index: 1;
 }
 
-.projects-carousel-wrapper {
+/* ===== Grid ===== */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 1.75rem;
+    max-width: 960px;
+    margin: 2.5rem auto 0;
+    padding: 0 10px;
+    font-family: var(--mono-font-style);
+}
+
+@container site (max-width: 860px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container site (max-width: 540px) {
+    .projects-grid {
+        grid-template-columns: 1fr;
+        max-width: 22rem;
+    }
+}
+
+/* ===== Folder ===== */
+.project-folder {
+    display: block;
     width: 100%;
-    max-width: 900px;
-    margin: 0 auto 10px auto;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background: none;
+    color: var(--text-color);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.project-folder:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 8px;
+}
+
+/* The folder, drawn at 80% opacity */
+.folder-scene {
+    position: relative;
+    display: block;
+    height: 12rem;
+    perspective: 900px;
+    opacity: 0.8;
+}
+
+/* Back panel with its tab (the only tab: a second one on the front cluttered the top edge) */
+.folder-back {
+    position: absolute;
+    inset: 2.75rem 0.5rem 0.75rem;
+    border: 1px solid var(--folder-line);
+    border-radius: 14px;
+    background: var(--card-bg);
+}
+
+.folder-back::before {
+    content: '';
+    position: absolute;
+    top: -1.4rem;
+    left: -1px;
+    width: 44%;
+    height: 1.85rem;
+    border: 1px solid var(--folder-line);
+    border-bottom: 0;
+    border-radius: 12px 16px 0 0;
+    background: var(--card-bg);
+}
+
+/*
+ * Paper sheets rise above the back panel, each one stepped lower than the one behind it so its file title
+ * peeks out; barely tilted at rest, fanned on hover/open. No sheet pokes past the front's sides (the blur smeared any edge that did).
+ */
+.folder-paper {
+    position: absolute;
+    top: 0.2rem;
+    left: 14%;
+    right: 14%;
+    height: 7.5rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    user-select: none;
+    padding: 0.4rem 0.75rem 0.75rem;
+    box-sizing: border-box;
+    border: 1px solid var(--folder-line);
+    border-radius: 9px;
+    /* A touch lighter than the folder, so sheets read as paper, not holes (the page background did) */
+    background: color-mix(in srgb, var(--font-highlight-color) 9%, var(--card-bg));
+    box-shadow: 0 10px 20px -14px rgba(0, 0, 0, 0.6);
+    transform-origin: 50% 100%;
+    transition: transform 0.45s var(--folder-ease);
+}
+
+/* The sheet's file name, in the strip that shows above the sheet in front of it */
+.folder-paper-label {
+    flex: none;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--font-secondary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Ruled lines: two full, one short */
+.folder-paper-lines {
+    position: relative;
+    height: 2rem;
+    margin-top: 0.5rem;
+    border-block: 1px solid var(--folder-line);
+}
+
+.folder-paper-lines::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 28%;
+    height: 1px;
+    background: var(--folder-line);
+}
+
+.folder-paper-back {
+    transform: translateX(-4px) rotate(-2deg);
+}
+
+.folder-paper-preview {
+    top: 2rem;
+    padding: 0.3rem;
+    overflow: hidden;
+    transform: translateX(3px) rotate(1deg);
+}
+
+/* The screenshot is the sheet: edge to edge, clipped by the sheet's own rounded corners (no inner frame) */
+.folder-paper-preview.has-image {
     padding: 0;
 }
 
-:root {
-    --slide-spacing: 1.5rem;
-}
-
-/* Embla Carousel Base Styles */
-#projects-section .embla {
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-    padding: 20px 0;
-}
-
-#projects-section .embla__viewport {
-    overflow: hidden;
-    width: 100%;
-}
-
-#projects-section .embla__container {
-    display: flex;
-    touch-action: pan-y pinch-zoom;
-}
-
-#projects-section .embla__slide {
-    flex: 0 0 70%;
-    min-width: 0;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-@container site (max-width: 800px) {
-    #projects-section .embla__slide {
-        flex: 0 0 85%;
-    }
-}
-
-@container site (max-width: 700px) {
-    #projects-section .embla__slide {
-        flex: 0 0 100%;
-    }
-}
-
-/* Slide Content */
-#projects-section .embla__slide__inner {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1.6 / 1;
-    cursor: pointer;
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    overflow: hidden;
-    will-change: transform, opacity;
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-#projects-section .carousel-image-container {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    overflow: hidden;
-    border-radius: 20px;
-    pointer-events: auto;
-}
-
-#projects-section .carousel-image-container img {
+/* Full colour: most of the sites are dark, and greyscale turned them into black bars */
+.folder-paper-preview img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s ease;
+    object-position: top left;
 }
 
-#projects-section .carousel-overlay {
+/* No real screenshot: the first few techs stand in */
+.folder-paper-preview .folder-paper-label {
+    padding: 0.1rem 0.45rem 0;
+}
+
+.folder-paper-stack {
+    padding: 0.35rem 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--font-highlight-color);
+}
+
+.folder-paper-front {
+    top: 1.1rem;
+    transform: translateX(2px) rotate(-1deg);
+}
+
+/*
+ * Frosted front: papers show through, blurred. Full height, so it reads as a folder; the favicon is its
+ * centred emblem and the name sits below the folder, like a desktop folder icon.
+ */
+.folder-front {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
-    padding: 15px;
-    transform: translateY(100%);
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    pointer-events: none;
-    /* Overlay and its children shouldn't intercept clicks until active */
+    inset: 5.25rem 0 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 1px solid var(--folder-line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--card-bg) 85%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 25px -20px rgba(0, 0, 0, 0.55);
+    transform-origin: 50% 100%;
+    transition: transform 0.45s var(--folder-ease);
 }
 
-#projects-section .embla__slide.active .carousel-overlay {
-    transform: translateY(0);
-    pointer-events: auto;
+.folder-icon-slot {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
 }
 
-#projects-section .carousel-overlay h4 {
-    margin: 0;
-    color: var(--text-color);
-    font-size: 1.1rem;
+/* Always a circle, whatever the icon's own shape; the disc behind shows through transparent icons */
+.folder-favicon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--font-highlight-color) 10%, var(--card-bg));
+}
+
+/* Open (its window is up): papers fan out, front flap tilts toward the viewer */
+.project-folder.is-open .folder-paper-back,
+.project-folder:focus-visible .folder-paper-back {
+    transform: translate(-12px, -12px) rotate(-6deg);
+}
+
+.project-folder.is-open .folder-paper-front,
+.project-folder:focus-visible .folder-paper-front {
+    transform: translate(10px, -14px) rotate(4deg);
+}
+
+.project-folder.is-open .folder-paper-preview,
+.project-folder:focus-visible .folder-paper-preview {
+    transform: translateY(-22px) rotate(-1.5deg);
+}
+
+.project-folder.is-open .folder-front,
+.project-folder:focus-visible .folder-front {
+    transform: rotateX(-25deg);
+}
+
+@media (hover: hover) {
+    .project-folder:hover .folder-paper-back {
+        transform: translate(-12px, -12px) rotate(-6deg);
+    }
+
+    .project-folder:hover .folder-paper-front {
+        transform: translate(10px, -14px) rotate(4deg);
+    }
+
+    .project-folder:hover .folder-paper-preview {
+        transform: translateY(-22px) rotate(-1.5deg);
+    }
+
+    .project-folder:hover .folder-front {
+        transform: rotateX(-25deg);
+    }
+}
+
+/* Name and category, centred under the folder like a desktop icon's label */
+.folder-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    padding: 0.7rem 0.5rem 0;
+    font-family: var(--font-style);
+    font-size: 1rem;
     font-weight: 600;
-}
-
-#projects-section .view-label {
-    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
     color: var(--font-highlight-color);
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+    transition: color 0.2s ease;
 }
 
-#projects-section .carousel-indicators {
-    display: flex;
-    gap: 8px;
-    margin-top: 15px;
-}
-
-#projects-section .indicator {
-    width: 6px;
-    height: 6px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.2);
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-#projects-section .indicator.active {
-    background: var(--font-highlight-color);
-    width: 22px;
-}
-
-/* Minimalist List Styles */
-.projects-list-container {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 10px;
-    /* Same horizontal padding as carousel/filter */
-    animation: listEntry 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-
-@keyframes listEntry {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.project-list-item {
-    padding: 30px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    transition: all 0.3s ease;
-}
-
-.project-list-item:hover {
-    border-bottom-color: rgba(255, 255, 255, 0.15);
-}
-
-.list-item-top {
-    display: flex;
-    justify-content: space-between;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-    transition: all 0.3s ease;
-}
-
-.list-item-top-content {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-@container site (max-width: 700px) {
-    .list-item-top-content {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-.project-read-more {
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: var(--font-highlight-color);
-    letter-spacing: 0.05em;
-    opacity: 0.5;
-    transition: opacity 0.3s ease;
-    white-space: nowrap;
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-}
-
-.list-item-top:hover .project-read-more,
-.project-list-item.active .project-read-more {
-    opacity: 1;
-}
-
-.item-title-group {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.pill-line {
-    width: 100%;
-}
-
-.item-name {
-    margin: 0;
-    color: var(--font-primary-color);
-    letter-spacing: -0.02em;
-    font-size: var(--type-role, 1.15rem);
-    /* text-transform: uppercase; */
-}
-
-.list-item-links {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-}
-
-.list-other-btn {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--font-secondary-color);
-    text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 3px 12px;
-    border-radius: 20px;
-    transition: all 0.3s ease;
-}
-
-.list-other-btn:hover {
-    color: var(--font-highlight-color);
-    border-color: var(--font-highlight-color);
-    background: rgba(255, 255, 255, 0.02);
-}
-
-/* Status & Meta (Grouped) */
-.list-item-meta {
-    width: 100%;
-}
-
-.item-status-meta {
-    display: flex;
-    justify-content: space-between;
-    /* Anchor "Updated" to the far right */
-    align-items: center;
-}
-
-.status-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.active-tag {
-    font-size: 0.75rem;
-    font-weight: 500;
+/* The open folder's name takes the accent, so you can see which one the window came from */
+.project-folder.is-open .folder-name {
     color: var(--font-primary-color);
 }
 
-.last-updated-text {
-    font-size: 0.75rem;
+.folder-caption {
+    display: block;
+    padding: 0.25rem 0.5rem 0;
+    font-size: var(--type-meta);
+    text-align: center;
     color: var(--font-secondary-color);
-    opacity: 0.8;
 }
 
-/* Pills */
-.category-pill {
-    font-size: 0.75rem;
-    padding: 2.5px 10px;
-    border-radius: 50px;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.05em;
+.folder-caption .projects-dot {
+    margin-right: 0.6rem;
+    vertical-align: 0.08em;
+}
+
+/*
+ * Status dot, shared by the folder caption and the window's eyebrow. The dot is the only colour; its word stays muted.
+ * building = amber, active (< 1 month) = green, recent (< 6 months) = accent, archived (> 1 year) = a hollow muted ring.
+ */
+.projects-dot {
+    --status-color: var(--font-secondary-color);
     display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--status-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-color) 22%, transparent);
 }
 
-.pill-featured {
-    background: rgba(255, 215, 0, 0.08);
-    color: #ffd700;
-    border: 1px solid rgba(255, 215, 0, 0.2);
+.projects-dot.is-active {
+    --status-color: #3fb950;
 }
 
-.pill-building {
-    background: rgba(52, 152, 219, 0.08);
-    color: #3498db;
-    border: 1px solid rgba(52, 152, 219, 0.2);
+.projects-dot.is-recent {
+    --status-color: var(--font-primary-color);
 }
 
-.pill-other {
-    background: rgba(255, 255, 255, 0.05);
-    color: #95a5a6;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.projects-dot.is-building {
+    --status-color: #d29922;
 }
 
-/* Content & Data Tiers */
-.item-desc {
-    font-size: var(--type-desc, 0.95rem);
-    line-height: 1.6;
-    color: var(--font-primary-color);
-    opacity: 0.9;
-    margin: 0 auto;
-    width: 100%;
+.projects-dot.is-archived {
+    background: none;
+    border: 1px solid var(--status-color);
+    box-shadow: none;
 }
 
-.item-data-rows {
+/* `ls -a`: reveal the rest */
+.projects-more {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
+    justify-content: center;
+    align-items: baseline;
+    gap: 1.25ch;
+    margin-top: 2rem;
+    font-size: var(--type-meta);
 }
 
-/* KPIs first line */
-.project-kpis {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+/* Command and its note at one size */
+.projects-more .projects-muted,
+.projects-more .projects-link {
+    font-size: inherit;
 }
 
-.kpi-pill {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--font-highlight-color);
-    background: rgba(var(--font-highlight-color-rgb), 0.05);
-    border: 1px solid rgba(var(--font-highlight-color-rgb), 0.2);
-    padding: 3px 12px;
-    border-radius: 50px;
+/* The window's grow and the scrim's fade follow framer-motion's MotionConfig (reducedMotion="user": fades only) */
+@media (prefers-reduced-motion: reduce) {
+    .folder-paper,
+    .folder-front {
+        transition: none;
+    }
 }
 
-/* Tech stack second line */
-.project-tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.tech-pill {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--font-secondary-color);
-    background: rgba(255, 255, 255, 0.03);
-    padding: 3px 12px;
-    border-radius: 50px;
-}
-
-.list-planned-tasks {
-    margin-top: 15px;
-    padding: 12px 16px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.01);
-}
-
-.planned-heading {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-bottom: 8px;
-    color: var(--font-secondary-color);
-}
-
-.list-planned-tasks ul {
+/*
+ * ===== Open folder: a window =====
+ * The native modal <dialog> is a transparent full-screen layer in the top layer: our own scrim, then the window
+ * centred on it. (The browser's ::backdrop is left empty: it can't animate out.) The <dialog> sits in
+ * #projects-section in the DOM, so everything inside inherits the theme and type variables.
+ */
+.project-window-layer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
     margin: 0;
-    padding-left: 18px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
 }
 
-.list-planned-tasks li {
-    font-size: var(--type-desc, 0.85rem);
-    color: var(--font-primary-color);
-    opacity: 0.8;
-    margin-bottom: 4px;
-}
-
-/* Commit History In List */
-.commit-history-container {
-    margin-top: 20px;
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.03);
-}
-
-.commit-history-header {
-    padding: 12px 16px;
+/* Only when open: a closed <dialog> must keep the browser's display: none */
+.project-window-layer[open] {
     display: flex;
-    justify-content: space-between;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--font-secondary-color);
-    transition: all 0.2s ease;
-}
-
-.commit-history-header:hover {
-    color: var(--font-highlight-color);
-    background: rgba(255, 255, 255, 0.02);
-}
-
-.commit-list {
-    padding: 10px 16px;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-.latest-commit {
-    margin-bottom: 15px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-}
-
-.latest-commit:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
-
-.view-full-history-btn-container {
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.03);
-    margin: 10px -16px 0 -16px;
-    /* Offset commit-list padding to span full width */
-    display: flex;
+    align-items: center;
     justify-content: center;
 }
 
-.view-full-history-btn {
-    text-decoration: none;
-    width: 100%;
-    text-align: center;
-    padding: 12px 16px;
+.project-window-layer::backdrop {
+    background: transparent;
+}
+
+/* Dims and slightly blurs the page; clicking it closes the window */
+.project-window-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+/* The window itself. Its own container, so its layout follows the window's width, not the page's. */
+.project-window {
+    container: project-window / inline-size;
+    position: relative;
+    /* Own stacking context: the watermark's z-index -1 goes behind the content, not behind the scrim */
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: min(1040px, calc(100vw - 3rem));
+    max-height: calc(100dvh - 3rem);
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--folder-line);
+    border-radius: 14px;
+    background: var(--card-bg);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75);
+    /* Content in the text font; mono only for metadata (file names, paths, commands), per design.md §3 */
+    font-family: var(--font-style);
+    font-size: var(--type-body);
+}
+
+/* Phones: the whole screen, like an app's sheet */
+@media (max-width: 600px) {
+    .project-window {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+/* The favicon as a faint, greyed watermark bleeding off the bottom-right (behind the files; the screenshot is left);
+   the window clips it and paints it behind the content */
+.project-window-watermark {
+    position: absolute;
+    z-index: -1;
+    right: -2rem;
+    bottom: -3rem;
+    width: clamp(10rem, 28cqi, 16rem);
+    aspect-ratio: 1;
+    object-fit: contain;
+    opacity: 0.06;
+    filter: grayscale(1);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Title bar: where you are, and the way out */
+.project-window-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.75rem 0.65rem 1.25rem;
+    border-bottom: 1px solid var(--folder-line);
+}
+
+.project-window-path {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
     color: var(--font-secondary-color);
-    font-size: 0.8rem;
-    font-weight: 600;
-    transition: all 0.2s ease;
+}
+
+.project-window-path span {
+    color: var(--font-primary-color);
+}
+
+.project-window-close {
+    flex: none;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
     cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
 }
 
-.view-full-history-btn:hover {
+.project-window-close:hover,
+.project-window-close:focus-visible {
+    color: var(--font-primary-color);
+    background: color-mix(in srgb, var(--font-primary-color) 10%, transparent);
+    outline: none;
+}
+
+/* Only the body scrolls; contain stops it handing the scroll on to the page at its ends */
+.project-window-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.25rem, 3cqi, 2rem) clamp(1.25rem, 4cqi, 2.5rem) clamp(1.5rem, 4cqi, 2.5rem);
+}
+
+.project-window-head {
+    margin-bottom: 1.5rem;
+}
+
+/* Eyebrow: the status dot (.projects-dot) and its word, over the title */
+.project-window-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.45rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--font-secondary-color);
+}
+
+/* Title left, date right on the same line; the date drops under the title when there's no room */
+.project-window-titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.project-window-date {
+    flex: none;
+}
+
+.project-window-title {
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role, 1.15rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
     color: var(--font-highlight-color);
-    background: rgba(255, 255, 255, 0.02);
 }
 
-.commit-msg {
-    font-size: 0.85rem;
-    line-height: 1.4;
-    margin-bottom: 6px;
+/* preview.png on the left, files beside it; stacked (preview first, as in the DOM) when the window is narrow */
+.project-window-files.has-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 2.5rem;
+    align-items: start;
 }
 
-.commit-id {
+/*
+ * .git spans the whole window under the two columns, set off by a dashed rule (the folder hairline was too faint to read as one).
+ * Two classes: `.projects-files { margin: 0 }` comes later in this file and would otherwise cancel the margin.
+ * Equal space either side of the rule, so it reads as a divider, not an underline of `links`.
+ */
+.projects-files.project-window-git {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px dashed color-mix(in srgb, var(--font-secondary-color) 45%, transparent);
+}
+
+/* The `.git` name sits above the log like a section label, so the log starts at the window's left edge (no label column) */
+.project-window-git .projects-file {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+}
+
+/* Lift the 62ch prose cap: the git log is a table, not prose, and gets the window's full width */
+.project-window-git .projects-file-body {
+    max-width: none;
+}
+
+@container project-window (max-width: 760px) {
+    .project-window-files.has-preview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .project-window-files.has-preview .projects-preview {
+        max-width: 32rem;
+    }
+}
+
+.projects-muted {
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.projects-empty {
+    max-width: 900px;
+    margin: 2rem auto 0;
+    padding: 0 10px;
+}
+
+/* ls-style listing: file name column, content column */
+.projects-files {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+}
+
+/* Baseline-aligned so the small mono file name sits on the content's first line */
+.projects-file {
+    display: grid;
+    grid-template-columns: 10ch minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: baseline;
+}
+
+.projects-file-name {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.projects-file-body {
+    margin: 0;
+    max-width: 62ch;
+    line-height: 1.65;
+    color: var(--text-color);
+    text-wrap: pretty;
+}
+
+@container project-window (max-width: 560px) {
+    .projects-file {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+}
+
+.projects-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projects-list li + li {
+    margin-top: 0.3rem;
+}
+
+.projects-list li::before {
+    content: '– ';
+    color: var(--font-secondary-color);
+}
+
+.projects-todo li::before {
+    content: '[ ] ';
+    font-family: var(--mono-font-style);
+}
+
+/* Techs are names, so mono, as small hairline tags */
+.projects-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.projects-stack li {
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--folder-line);
+    border-radius: 6px;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.6;
+}
+
+/* preview.png as a framed window: a title bar, then the screenshot cropped to a fixed ratio from the top */
+.projects-preview {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--folder-line);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--font-secondary-color);
     text-decoration: none;
-    color: var(--font-highlight-color);
 }
 
-.commit-id:hover {
-    text-decoration: underline;
-}
-
-.commit-details {
+.projects-preview-bar {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
-    font-weight: 500;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--folder-line);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+}
+
+.projects-preview-open {
+    color: var(--font-primary-color);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.projects-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top center;
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+}
+
+.projects-preview:hover img,
+.projects-preview:focus-visible img,
+.projects-preview:hover .projects-preview-open,
+.projects-preview:focus-visible .projects-preview-open {
+    opacity: 1;
+}
+
+.projects-preview:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 4px;
+}
+
+/* Links as commands, like the hero's: plain until hovered */
+.projects-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
+}
+
+.projects-link {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    /* Links are commands, so mono */
+    font-family: var(--mono-font-style);
+    font-size: var(--type-desc, 0.9rem);
+    color: var(--text-color);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.projects-link-prompt {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
+    color: var(--font-primary-color);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.projects-link:hover,
+.projects-link:focus-visible {
+    color: var(--font-primary-color);
+    outline: none;
+}
+
+.projects-link:hover .projects-link-prompt,
+.projects-link:focus-visible .projects-link-prompt {
+    opacity: 1;
+}
+
+/* git log --oneline */
+.projects-gitlog {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.projects-commit {
+    font-family: var(--mono-font-style);
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr) auto auto;
+    gap: 1.25ch;
+    align-items: baseline;
+    font-size: var(--type-meta);
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.projects-commit:hover .projects-commit-msg {
+    color: var(--font-primary-color);
+}
+
+.projects-commit-sha,
+.projects-commit-date {
     color: var(--font-secondary-color);
 }
 
-.commit-additions {
-    color: #4ade80;
+.projects-commit-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
-.commit-deletions {
-    color: #f87171;
+.projects-commit-stats .is-add {
+    color: #3fb950;
 }
 
-/* Responsive adjustments */
-@container site (max-width: 600px) {
-    .item-name {
-        font-size: var(--type-role, 1.1rem);
+.projects-commit-stats .is-del {
+    color: #f85149;
+}
+
+.projects-gitlog .projects-link {
+    margin-top: 0.4rem;
+    justify-self: start;
+    font-size: var(--type-meta);
+}
+
+@container project-window (max-width: 560px) {
+    .projects-commit {
+        grid-template-columns: 8ch minmax(0, 1fr);
+    }
+
+    .projects-commit-stats,
+    .projects-commit-date {
+        display: none;
     }
 }

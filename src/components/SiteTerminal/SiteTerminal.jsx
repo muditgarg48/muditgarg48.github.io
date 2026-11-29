@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useSiteMode } from '../../context/SiteModeContext';
 import { RECRUITER_NAV_ITEMS, FREELANCE_NAV_ITEMS } from '../../config/navItems';
 import { PS1, buildTree, runCommand } from './commands';
+import { projectHash } from '../../sections/ProjectsSection/projectUtils';
 import './SiteTerminal.css';
 
 const ENTRY_TRANSITION = { duration: 0.35, ease: [0.22, 1, 0.36, 1] };
@@ -14,7 +15,7 @@ const ENTRY_TRANSITION = { duration: 0.35, ease: [0.22, 1, 0.36, 1] };
 const INITIAL_HISTORY = [{ id: 0, command: 'tree', output: '', tree: true }];
 
 // Renders the history and performs actions; what a command means lives in commands.js
-export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, onAction, onAlfred, className = '' }) {
+export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, projects = [], onAction, onAlfred, className = '' }) {
     const { isFreelance, setMode } = useSiteMode();
     const reduceMotion = useReducedMotion();
     const router = useRouter();
@@ -62,6 +63,9 @@ export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, onAction,
             setMode(action.mode);
         } else if (action.type === 'alfred') {
             onAlfred?.();
+        } else if (action.type === 'project') {
+            // The projects section follows the URL and opens the window (design.md §13)
+            window.location.hash = projectHash(action.slug);
         } else if (action.href.startsWith('mailto:')) {
             window.location.assign(action.href);
         } else {
@@ -72,14 +76,14 @@ export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, onAction,
 
     const run = (command) => {
         if (!command.trim()) return;
-        const { output, action, tree } = runCommand(command, { navItems, ctaKey, ctaHref });
+        const { output, action, tree, listing } = runCommand(command, { navItems, ctaKey, ctaHref, projects });
         if (action?.type === 'clear') {
             setHistory([]);
             return;
         }
         // Newest first, right under the prompt, so the eye never has to move
         nextId.current += 1;
-        setHistory(prev => [{ id: nextId.current, command, output, tree }, ...prev]);
+        setHistory(prev => [{ id: nextId.current, command, output, tree, listing }, ...prev]);
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
         perform(action);
     };
@@ -120,40 +124,44 @@ export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, onAction,
                 <div className="site-terminal-log">
                     <div aria-live="polite">
                         <AnimatePresence initial={false}>
-                            {history.map(entry => (
-                                // The new line drops out of the prompt into the log; older ones slide down to make room
-                                <motion.div
-                                    key={entry.id}
-                                    layout="position"
-                                    initial={{ opacity: 0, y: '-2.75rem' }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={ENTRY_TRANSITION}
-                                    className="site-terminal-entry"
-                                >
-                                    <p className="site-terminal-line">
-                                        <span className="site-terminal-ps1" aria-hidden="true">{PS1}</span> {entry.command}
-                                    </p>
-                                    {entry.output && <p className="site-terminal-output">{entry.output}</p>}
-                                    {entry.tree && (
-                                        <div className="site-terminal-output">
-                                            <p className="site-terminal-root" aria-hidden="true">~/</p>
-                                            <ul className="site-terminal-tree">
-                                                {treeRows.map((row, i) => (
-                                                    <li key={row.name}>
-                                                        <button type="button" className="site-terminal-row" onClick={() => run(row.command)}>
-                                                            <span className="site-terminal-branch" aria-hidden="true">
-                                                                {i === treeRows.length - 1 ? '└──' : '├──'}
-                                                            </span>
-                                                            <span className="site-terminal-name">{row.name}</span>
-                                                            <span className="site-terminal-meta">{row.meta}</span>
-                                                        </button>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    )}
-                                </motion.div>
-                            ))}
+                            {history.map(entry => {
+                                // `tree` rows are built at render time so they follow the current mode; other listings come with the entry
+                                const listing = entry.tree ? { root: '~/', rows: treeRows } : entry.listing;
+                                return (
+                                    // The new line drops out of the prompt into the log; older ones slide down to make room
+                                    <motion.div
+                                        key={entry.id}
+                                        layout="position"
+                                        initial={{ opacity: 0, y: '-2.75rem' }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={ENTRY_TRANSITION}
+                                        className="site-terminal-entry"
+                                    >
+                                        <p className="site-terminal-line">
+                                            <span className="site-terminal-ps1" aria-hidden="true">{PS1}</span> {entry.command}
+                                        </p>
+                                        {entry.output && <p className="site-terminal-output">{entry.output}</p>}
+                                        {listing && (
+                                            <div className="site-terminal-output">
+                                                <p className="site-terminal-root" aria-hidden="true">{listing.root}</p>
+                                                <ul className="site-terminal-tree">
+                                                    {listing.rows.map((row, i) => (
+                                                        <li key={row.name}>
+                                                            <button type="button" className="site-terminal-row" onClick={() => run(row.command)}>
+                                                                <span className="site-terminal-branch" aria-hidden="true">
+                                                                    {i === listing.rows.length - 1 ? '└──' : '├──'}
+                                                                </span>
+                                                                <span className="site-terminal-name">{row.name}</span>
+                                                                <span className="site-terminal-meta">{row.meta}</span>
+                                                            </button>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </motion.div>
+                                );
+                            })}
                         </AnimatePresence>
                     </div>
                 </div>

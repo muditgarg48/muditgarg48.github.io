@@ -15,6 +15,7 @@ import AlfredDock from '../../components/AlfredDock/AlfredDock';
 import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
 import Reveal from '../../components/Reveal/Reveal';
 import StatusLine from '../../components/StatusLine/StatusLine';
+import { toSlug, isFeatured, isBuilding } from '../ProjectsSection/projectUtils';
 import './HomePage.css';
 
 const ExperienceSection = dynamic(() => import('../ExperienceSection/ExperienceSection'));
@@ -137,6 +138,11 @@ const HomePage = ({
   const terminal = {
     treeCounts,
     ctaLinks: { recruiter: welcomeData?.ctaLink, freelance: freelanceWelcomeData?.ctaLink },
+    // `ls projects` / `open <project>`: short names as the projects section's links use them
+    projects: (projectsData ?? []).map((project) => ({
+      slug: toSlug(project.name),
+      meta: isFeatured(project) ? '★' : isBuilding(project) ? 'building' : '',
+    })),
     onAlfred: openAlfred,
   };
 
