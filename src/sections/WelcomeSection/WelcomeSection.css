@@ -1,122 +1,214 @@
+/* Hero = one terminal session, one typeface (design.md §12) */
 #welcome-section {
-    height: 100vh;
+    /* min-height: content can outgrow short phone screens */
+    min-height: 100dvh;
+    padding-block: 5rem 3rem;
+    box-sizing: border-box;
     width: 100%;
-    color: var(--font-primary-color);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .welcome-content {
-    max-width: 900px;
     width: 100%;
-    padding: 0 5%;
+    padding-inline: max(2.5%, 1.25rem);
     box-sizing: border-box;
-    font-size: 1rem;
-    text-wrap: pretty;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    font-family: var(--mono-font-style);
+    color: var(--text-color);
+    /* One quiet text size for everything that isn't the name: hello, role, links, terminal */
+    --hero-text: clamp(0.85rem, 0.8rem + 0.2cqi, 0.95rem);
 }
 
-.hello {
-    color: var(--hello-color);
-    font-family: var(--hello-font-style);
+.hero-main {
+    min-width: 0;
 }
 
-#name {
-    font-size: var(--type-hero-name, 2.2rem);
-    font-weight: 500;
-    font-family: var(--font-style); /* Montserrat */
-    text-transform: none;
-    margin: 0.5rem 0;
+/* ===== Terminal column: only where the desktop navbar shows (NAV_MOBILE_BREAKPOINT) ===== */
+.hero-terminal {
+    display: none;
 }
 
-#name span {
-    transition: all 0.5s;
-}
+@container site (min-width: 920px) {
+    /*
+     * Two equal columns, as wide as the left block: the terminal contributes no width (size containment),
+     * so in a fit-content grid both 1fr tracks resolve to the left block's width. Centred by #welcome-section.
+     */
+    .welcome-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: fit-content;
+        max-width: 100%;
+        align-items: center;
+        /* Open space does the separating (no divider), so it has to be generous */
+        column-gap: clamp(4rem, 12cqi, 14rem);
+    }
 
-#name span:hover {
-    font-weight: bolder;
-    color: var(--font-highlight-color);
-}
+    /* Extra class: this block sits above the base .hero-name rule */
+    .welcome-content .hero-name {
+        font-size: clamp(3rem, 6.5cqi, 7.5rem);
+    }
 
-#brief {
-    font-size: var(--type-hero-brief, 1.35rem);
-    color: var(--font-secondary-color);
-}
+    /*
+     * Terminal spans the left block's full height: prompt level with the "@Hello" line, bottom level with the last link.
+     * Size containment means history can never grow the row and move the prompt.
+     */
+    .hero-terminal {
+        /* Overrides the base display: none (narrow screens use the hamburger terminal) */
+        display: block;
+        align-self: stretch;
+        contain: size;
+    }
 
-#summary {
-    color: var(--font-secondary-color);
-    font-size: var(--type-hero-summary, 1.05rem);
-}
-
-#contact {
-    display: flex;
-}
-
-@container site (max-width: 1000px) {
-    #contact {
-        gap: 1rem;
-        flex-direction: column;
-        align-items: flex-start;
+    .hero-terminal .site-terminal {
+        height: 100%;
+        font-size: var(--hero-text);
     }
 }
 
-#contact_icons {
-    display: flex;
-    justify-content: space-evenly;
+/* "@Hello" sits right above the tag, like a decorator above what it annotates */
+.hero-line {
+    margin: 0 0 0.35rem;
+    min-height: 1.5em;
+    font-size: var(--hero-text);
 }
 
-#resume_btn {
+.hero-hello {
+    color: var(--hello-color);
+}
+
+/* Block cursor: the only moving accent on the screen */
+.hero-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.9em;
+    margin-left: 0.08em;
+    vertical-align: -0.05em;
+    background: var(--font-primary-color);
+    animation: hero-blink 1.1s steps(1) infinite;
+}
+
+@keyframes hero-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.hero-name {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(3rem, 0.5rem + 13cqi, 7.5rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--font-highlight-color);
+}
+
+.hero-name > span {
+    display: block;
+}
+
+/* Brackets of <MUDIT GARG />: muted and lighter so the name still leads */
+.hero-tag {
+    font-size: 0.6em;
+    font-weight: 300;
+    letter-spacing: 0;
+    color: var(--font-secondary-color);
+    vertical-align: 0.2em;
+}
+
+/* A hairline instead of a full space: a literal space at display size read as a gap */
+.hero-tag-close {
+    margin-left: 0.2em;
+}
+
+/* Rotating role, written as a code comment under the <MUDIT GARG /> tag */
+.hero-role {
+    margin: 1.25rem 0 1.5rem;
+    /* One line tall even mid-swap, so the links below never jump */
+    min-height: 1.5em;
+    font-size: var(--hero-text);
+    line-height: 1.5;
+    color: var(--font-secondary-color);
+}
+
+.hero-role-title {
+    display: inline-block;
+}
+
+/* ===== Commands: links as runnable lines ===== */
+/* Fingers need 44px rows; a cursor doesn't (extra class: this sits above the base .hero-cmd rule) */
+@media (pointer: coarse) {
+    .hero-cmds .hero-cmd {
+        min-height: 44px;
+    }
+}
+
+.hero-cmds {
     display: flex;
-    text-decoration: none;
-    align-items: center;
-    padding: clamp(0.55rem, 0.4rem + 0.4cqi, 0.8rem) clamp(1rem, 0.75rem + 0.7cqi, 1.5rem);
-    border: none;
-    background: linear-gradient(135deg, var(--font-primary-color) 0%, var(--secondary-color) 100%);
-    color: var(--bg-color);
-    font-weight: bolder;
-    border-radius: 50px;
+    flex-direction: column;
+    max-width: 22rem;
+    /* Room for the ">" prompt hanging left */
+    padding-left: 2ch;
+}
+
+.hero-cmd {
     position: relative;
-    overflow: hidden;
-    box-shadow: 0 8px 32px color-mix(in srgb, var(--primary-color) 40%, transparent);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        background 0.6s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.5rem;
+    border-bottom: 1px dashed var(--grid-line-major-hot);
+    font-size: var(--hero-text);
+    color: var(--text-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
 }
 
-#resume_btn::before {
-    content: '';
+.hero-cmd-prompt {
     position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s ease;
+    right: 100%;
+    margin-right: 1ch;
+    color: var(--font-primary-color);
+    opacity: 0;
+    transform: translateX(-0.6ch);
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-#resume_btn:hover::before {
-    left: 100%;
+.hero-cmd-arrow {
+    color: var(--font-secondary-color);
+    transition: transform 0.2s ease, color 0.2s ease;
 }
 
-#resume_btn:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 12px 40px color-mix(in srgb, var(--primary-color) 60%, transparent), 0 0 20px color-mix(in srgb, var(--primary-color) 30%, transparent);
-    background: linear-gradient(135deg, var(--font-primary-color) 0%, var(--secondary-color) 100%);
+/* Only the hovered/focused link turns blue */
+.hero-cmd:hover,
+.hero-cmd:focus-visible {
+    color: var(--font-primary-color);
 }
 
-#resume_btn:active {
-    transform: translateY(-2px) scale(0.98);
+.hero-cmd:hover .hero-cmd-prompt,
+.hero-cmd:focus-visible .hero-cmd-prompt {
+    opacity: 1;
+    transform: none;
 }
 
-#contact_icons .contact_icon {
-    border: none;
-    margin-right: 1.5cqi;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.hero-cmd:hover .hero-cmd-arrow,
+.hero-cmd:focus-visible .hero-cmd-arrow {
+    color: var(--font-primary-color);
+    transform: translate(2px, -2px);
 }
 
-#contact_icons .contact_icon:hover {
-    transform: translateY(-4px) scale(1.1);
+.hero-cmd:focus-visible {
+    outline: none;
+}
+
+@container site (max-width: 480px) {
+    .hero-role {
+        margin: 1.25rem 0 1.75rem;
+    }
+
+    .hero-cmds {
+        max-width: none;
+    }
 }

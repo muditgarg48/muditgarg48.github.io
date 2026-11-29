@@ -100,11 +100,20 @@
 .navlistItem:focus-visible .nav-prompt,
 .activeTab .nav-prompt,
 .blogNavItem:hover .nav-prompt,
-.blogNavItem:focus-visible .nav-prompt,
-.fullscreen-nav-item:hover .nav-prompt,
-.fullscreen-nav-item-active .nav-prompt {
+.blogNavItem:focus-visible .nav-prompt {
     opacity: 1;
     transform: none;
+}
+
+/* Links step aside while the hero's terminal is on screen (space kept, so nothing shifts) */
+#navlist-full,
+#blog-nav-item-container {
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.nav-hidden {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .navlistItem:hover,
@@ -165,59 +174,34 @@
     z-index: 1;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     background: var(--nav-bg);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
 }
 
-.fullscreen-nav-list {
+/* Terminal fills the menu under the navbar row; the mode toggle stays pinned below it */
+.fullscreen-nav-body {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: clamp(1.5rem, 4vh, 2.5rem);
-    list-style: none;
-    padding: 0 0 0 2ch;
-    margin: 0;
+    width: min(100%, 34rem);
+    height: 100%;
+    padding: 5.5rem max(2.5%, 1.25rem) 1.5rem;
+    box-sizing: border-box;
 }
 
-.fullscreen-nav-item {
-    color: var(--font-highlight-color);
-    text-decoration: none;
-    font-family: var(--mono-font-style);
-    font-size: clamp(0.95rem, 2.6cqi, 1.2rem);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: color 0.3s ease, transform 0.3s ease;
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-}
-
-.fullscreen-nav-item:hover,
-.fullscreen-nav-item-active {
-    color: var(--primary-color);
-}
-
-.fullscreen-nav-blog-item {
-    margin-top: clamp(0.5rem, 2vh, 1.5rem);
-    padding-top: clamp(0.5rem, 2vh, 1.5rem);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.fullscreen-nav-blog-item > :last-child {
-    margin-left: 0.6rem;
+.fullscreen-terminal {
+    flex: 1;
+    min-height: 0;
 }
 
 /* ===== Mobile Toggle Container ===== */
 .fullscreen-nav-toggle-container {
-    margin-top: clamp(1rem, 3vh, 2rem);
-    padding-top: clamp(1rem, 2vh, 1.5rem);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--grid-line-major-hot);
     display: flex;
     justify-content: center;
-    align-self: stretch;
 }
 
 /* ===== Mode Toggle (Pill) ===== */

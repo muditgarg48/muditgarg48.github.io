@@ -109,8 +109,8 @@ The site pane **shrinks when ALFRED's dock opens**, so the viewport width lies t
 
 ## 9. Phases
 
-1. **Foundation.** Geist/Geist Mono, the backdrop, section path labels, the status line. *(this phase)*
-2. **Hero.** A spec sheet (name plus labelled real stats: `LOC`, `STATUS`, `STACK`, `UPTIME` since the first commit), with the values resolving in on load. The boot-sequence feel can reuse the existing LoadingScreen instead of adding a second intro.
+1. **Foundation.** Geist/Geist Mono, the backdrop, section path labels, the status line, the navbar paths. *(done)*
+2. **Hero.** The prompt. See §12. *(built, in review)*
 3. **Project folders.** Hovering opens the front flap and 2–3 files peek out (README, stack, screenshot), each showing a real snippet (`last commit 4d ago` from `enrichProjectsWithRepoLastUpdated`). Clicking opens the project. An `ls -l` list toggle is always available.
 4. **Certificate cabinet.** The existing sort dropdown becomes "switch drawer": the old drawer closes and the new one opens, with tabs grouped by issuer, year or domain. Clicking a tab lifts the folder to show the certificate. Uses `tablist` semantics. Collapses to a stack of tabs.
 5. **Journey: globe → city.** See §10.
@@ -131,12 +131,11 @@ Stops (from experience_data.json and education_history.json):
 | 3 | Sept '21–Jun '24 | Dublin, IE | Trinity College Dublin | 53.3438°N, 6.2546°W |
 | 3a | Jan–Aug '23 | Dublin, IE | General Motors | ? (office location needed) |
 | 4 | Jan '25–Jan '26 | Ireland (remote) | Gravitad Systems | ? (city needed) |
-| 5 | Jan '26– | India (remote) | Self-employed | ? (city needed) |
+| 5 | Jan '26– | New Delhi, IN (remote) | Self-employed | 28.61°N, 77.21°E |
 
 Open data questions (answer before phase 5):
 - GM's office: which part of Dublin?
 - Gravitad (remote, "Ireland"): which city were you in?
-- Self-employed (remote, "India"): which city?
 - Where were you between Jun '24 and Jan '25?
 - Should coordinates go into portfolio_data (a `geo: {lat, lng}` field) or stay local to this repo? Recommendation: portfolio_data, so ALFRED can use them too.
 
@@ -146,3 +145,80 @@ Mobile: the map shrinks to a fixed-height strip above a stepped list. Tapping a 
 
 - 2026-11-29: file created. Metaphor approved. Phase 1 specced.
 - 2026-11-29: backdrop dimmed, cursor spotlight added, loading-screen sonar pulse added.
+- 2026-11-29: navbar items became `./paths` with a `>` prompt on hover or active, left-aligned.
+- 2026-11-29: Phase 2 hero spec sheet built, then **rejected**: two fonts clashing, an AI-looking pulsing dot, data written out as text, too much copy, `mudit` repeated, generic pill buttons.
+- 2026-11-29: hero rebuilt as "The prompt" (direction A, chosen over B "drawing sheet" and C "desktop").
+- 2026-11-29: the `delhi:~$ whoami` line was replaced by the mono multilingual hello. The prompt became `guest@mudit:~$`.
+- 2026-11-29: hero anchored left to the logo edge, name cap raised to 10.5rem, `tree` pane added on wide screens.
+- 2026-11-29: the two command places were merged into one `SiteTerminal` with history. The hero's two columns are spaced evenly. Desktop nav links hide while the hero is on screen. The hamburger menu became the terminal.
+- 2026-11-29: cleanup. Hellos come from `assets/data/differentHellos.json` again (as decorator names). Removed the old hero icons (github, gmail and linkedin in both modes, plus instagram), `ExternalLinkIcon`, the react-tabs styles, and the unused packages `rotating-text`, `react-tabs`, `@uidotdev/usehooks` and `@emotion/react`. `lottie-web` and `@emotion/is-prop-valid` stay because other packages need them.
+- 2026-11-29: the terminal now lists history newest first under a fixed prompt, with a recall blur over older lines, a themed scrollbar, and tighter spacing.
+
+## 12. Hero: the prompt
+
+The hero is one terminal session.
+
+```
+@नमस्ते█                      ← multilingual hello as a decorator (Spring/Python style), --hello-color, block cursor
+<MUDIT                       ← appears once the first "@Hello" is typed
+GARG />                      ← the name is a self-closing tag; brackets 0.6em, weight 300, muted, aria-hidden; "/>" sits 0.2em after GARG instead of a full space
+// Software Engineer         ← roles held (unique experience `role`s), rotating every 3s, as a code comment
+> open resume.pdf      ↗     ← links as runnable commands; all plain, only the hovered one turns blue
+  git clone github     ↗
+  ssh linkedin         ↗
+  mail mudit           ↗
+                             (no prompt here: the terminal column is the only place to type)
+```
+
+**Sizes (scaled down to cut clutter):**
+- The name is `clamp(3rem, 6.5cqi, 7.5rem)` on wide screens (it was up to 10.5rem).
+- Everything else in the hero (hello, role, links, terminal) uses one `--hero-text` size, `clamp(0.85rem, 0.8rem + 0.2cqi, 0.95rem)`.
+- Link rows are 2.5rem tall, or 44px on touch screens. The 16px terminal input (which stops iOS zooming) also applies only on touch screens.
+
+**Rules (learned from the rejected version):**
+- **One typeface:** the whole hero is Geist Mono, including the name. Nothing else.
+- **No status dots, badges or pills.** The block cursor is the only moving thing.
+- **No prose:** the `brief` statement was removed. The rotating role line is the only descriptor, and the data lives behind commands.
+- **No `~/mudit` in the hero:** the logo already says it.
+- **Links are commands,** with the same `>` prompt as the navbar. There are no buttons.
+
+**Commands** (`runCommand` in `SiteTerminal/commands.js`):
+- `tree` prints the listing again, as an ordinary output.
+- `alfred` opens the ALFRED dock. `recruiter` / `freelance` (or `mode …`) switch the site mode. Switching mode remounts the hero, so the hero terminal starts a fresh session.
+- Any section name scrolls to that section. Accepted forms: `projects`, `cd projects`, `./projects/`, `~/mudit/projects`.
+- `resume` / `resume.pdf` (`whatsapp` in freelance mode), `github`, `linkedin` and `mail` open the link.
+- `blogs` goes to the blog page.
+- `uptime`, `whereami` and `help` print a line. `whoami` answers `guest`, because the visitor is the user and Mudit's machine is the host. `clear` empties the output.
+- `sudo` prints "nice try." Anything else prints `command not found: … try help`.
+
+**Data:** UPTIME counts from the GitHub account's creation date (a constant that never changes, so there's no fetch). `whereami` reads a hard-coded New Delhi constant until the Journey section adds `geo` data.
+
+**Motion:** the hello types with `react-type-animation`, using its own cursor turned off and our block cursor instead. A callback after the first "Hello!" reveals the name, brief, commands and prompt, 90ms apart. The hellos then keep cycling. The block cursor on the hello line is the only cursor on screen. Under reduced motion it shows a static "Hello!" and everything at once.
+
+**Layout:** at ≥ 920px (the same breakpoint as the desktop navbar), the hero and the terminal are two **equal** columns, each as wide as the left block. The grid is `1fr 1fr` at `width: fit-content`, and the terminal adds no width because of size containment. The pair is centred with a `clamp(4rem, 12cqi, 14rem)` gap. Terminal text keeps 1.5rem clear of the scrollbar. Below that the hero is a single column, and the terminal lives in the hamburger menu.
+
+**`SiteTerminal`** (`src/components/SiteTerminal/`) is the one and only terminal. Command interpretation lives in `commands.js` (`runCommand`, `buildTree`, `formatUptime`, link constants), which has no React or DOM in it. `SiteTerminal.jsx` only renders the history and carries out the action that comes back. A new command goes in `commands.js`. It opens with `tree` already run, as an ordinary first history entry styled like every other output (meta size, secondary colour; rows light up on hover):
+```
+guest@mudit:~$ tree
+~/
+├── about/          <n> skills
+├── journey/        <n> entries      (experience + education)
+├── projects/       <n> items
+├── certificates/   <n> files
+├── blogs/          ↗                (recruiter mode only)
+└── resume.pdf      ↗                (whatsapp.lnk in freelance mode)
+```
+- **Rows** come from `config/navItems.js`, the same list the navbar uses. Counts come from `treeCounts`, built by HomePage.
+- **Clicking a row runs its command** (`cd projects`, `open resume.pdf`), and it is echoed into the history just like a typed one.
+- **History, newest first:** the input is pinned at the top and never moves. Each command and its output appears directly under it, pushing older entries down, so the first `tree` drifts to the bottom over time. Only the live prompt's `guest@mudit:~$` takes the accent colour. History lines, including the latest, stay plain. On enter, the new entry drops 2.75rem out of the prompt into the log while older entries slide down (0.35s, ease-out). The hero terminal spans the left block's full height, with the prompt level with the `@Hello` line and the bottom level with the last link. There is no divider: it compartmentalised the hero. Space separates the columns instead (`column-gap: clamp(4rem, 12cqi, 14rem)`). The tree is capped at 36ch, so the counts stay near their names. The column uses size containment, so history can never grow the hero, and the prompt stays exactly where it was on page load. `clear` empties everything, including the first tree. `tree` brings it back. Clicking empty terminal space focuses the input.
+- **Recall:** when older lines run past the fold, a blur that thickens downward (the navbar's blur, flipped) covers them, with a small `↓ recall` that scrolls down one step. It hides once you reach the bottom.
+- **Scrollbar:** the site-wide one from globals.css (thin, rounded, translucent accent). Never set `scrollbar-width` or `scrollbar-color` on the terminal, because Chrome then ignores the `::-webkit-scrollbar` styles.
+- **Rhythm:** 0.25rem between a command and its output, 1.25rem between entries. Tree rows are 2rem tall (2.75rem on touch screens).
+- **Where it lives:**
+  - **≥ 920px:** the hero's right column, capped at `min(62dvh, 34rem)`. While the hero is on screen, the desktop nav links fade out (space kept, nothing shifts), because the terminal is the nav there. They return once the visitor has scrolled past 60% of the hero.
+  - **< 920px:** the hamburger menu is this terminal, plus the mode toggle. Running anything that navigates closes the menu.
+- The hero and the menu are separate instances, so their histories aren't shared.
+
+**Responsive:** the name is `clamp(3.25rem, 0.5rem + 14cqi, 10.5rem)`. Command rows are at least 44px tall and run full width below 480px. The input is at least 16px, so iOS doesn't zoom on focus. On phones the whole hero fits one screen.
+
+**Accessibility:** the decorative `whoami` line is `aria-hidden`, but the name is a real `h1`. The input has an `aria-label`, and the output is `aria-live="polite"`.

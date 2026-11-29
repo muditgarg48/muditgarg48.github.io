@@ -1,0 +1,203 @@
+/* One terminal, used in the hero (wide) and the hamburger menu (narrow). design.md §12 */
+.site-terminal {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-body, 1rem);
+    color: var(--text-color);
+    cursor: text;
+    min-height: 0;
+}
+
+/* ===== Prompt: pinned at the top, history grows below it ===== */
+.site-terminal-prompt {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    padding-bottom: 1.25rem;
+}
+
+.site-terminal-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem 0;
+    border: none;
+    border-bottom: 1px solid var(--grid-line-major-hot);
+    background: transparent;
+    color: var(--text-color);
+    caret-color: var(--font-primary-color);
+    font: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+/* >=16px stops iOS zooming on focus; desktop keeps the terminal's own size so the prompt line matches */
+@media (pointer: coarse) {
+    .site-terminal-input {
+        font-size: max(16px, 1em);
+    }
+}
+
+.site-terminal-input::placeholder {
+    color: var(--font-secondary-color);
+    opacity: 0.6;
+}
+
+.site-terminal-input:focus {
+    border-bottom-color: var(--font-primary-color);
+}
+
+/* ===== History ===== */
+.site-terminal-scroll {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Scrollbar comes from globals.css. Don't set scrollbar-width/-color here: Chrome then drops the ::-webkit-scrollbar styling */
+}
+
+/* Keep text clear of the scrollbar */
+.site-terminal-log {
+    padding-right: 1.5rem;
+}
+
+/* One rhythm: 0.25rem inside an entry, 1.25rem between entries */
+.site-terminal-entry {
+    margin-bottom: 1.25rem;
+}
+
+.site-terminal-line,
+.site-terminal-root,
+.site-terminal-output {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.site-terminal-output {
+    margin-top: 0.25rem;
+}
+
+.site-terminal-ps1,
+.site-terminal-root,
+.site-terminal-branch,
+.site-terminal-meta,
+.site-terminal-output {
+    color: var(--font-secondary-color);
+}
+
+.site-terminal-output {
+    font-size: var(--type-meta);
+    line-height: 1.5;
+}
+
+/* Only the live prompt takes the accent; every history line stays plain */
+.site-terminal-prompt .site-terminal-ps1 {
+    color: var(--font-primary-color);
+}
+
+/* ===== Tree: an ordinary output (same size and colour), only its rows are clickable ===== */
+.site-terminal-tree {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* Keep counts near their names, like a real tree, however wide the pane gets */
+    max-width: 36ch;
+}
+
+.site-terminal-row {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    min-height: 1.75rem;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Fingers need a bigger target than a cursor */
+@media (pointer: coarse) {
+    .site-terminal-row {
+        min-height: 2.75rem;
+    }
+}
+
+.site-terminal-meta {
+    padding-left: 1ch;
+    transition: color 0.2s ease;
+}
+
+.site-terminal-name {
+    transition: color 0.2s ease;
+}
+
+.site-terminal-row:hover .site-terminal-name,
+.site-terminal-row:focus-visible .site-terminal-name,
+.site-terminal-row:hover .site-terminal-meta,
+.site-terminal-row:focus-visible .site-terminal-meta {
+    color: var(--font-primary-color);
+}
+
+.site-terminal-row:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 2px;
+}
+
+/* ===== Recall: blur that thickens downward over older lines ===== */
+.site-terminal-recall {
+    position: sticky;
+    bottom: 0;
+    /* Takes no layout space, so showing it never changes the scroll height */
+    height: 3.5rem;
+    margin-top: -3.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 0.25rem;
+    box-sizing: border-box;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.site-terminal-recall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 100%);
+}
+
+.site-terminal-recall.is-visible {
+    opacity: 1;
+}
+
+.site-terminal-recall button {
+    position: relative;
+    padding: 0.2rem 0.6rem;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.site-terminal-recall.is-visible button {
+    pointer-events: auto;
+}
+
+.site-terminal-recall button:hover,
+.site-terminal-recall button:focus-visible {
+    color: var(--font-primary-color);
+}

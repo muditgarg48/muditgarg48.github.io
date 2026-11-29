@@ -98,6 +98,16 @@ const HomePage = ({
 
   const transition = { duration: 0.5, ease: 'easeInOut' };
 
+  // Real counts shown beside each folder in the hero's `tree` pane, keyed by section id
+  const treeCounts = {
+    'about-section': `${Object.values(skillsData?.skills ?? {}).flat().length} skills`,
+    'experience-section': `${(experienceData?.length ?? 0) + (educationHistoryData?.length ?? 0)} entries`,
+    'projects-section': `${projectsData?.length ?? 0} items`,
+    'certificates-section': `${certificatesData?.length ?? 0} files`,
+    'works-section': `${freelanceProjectsData?.length ?? 0} items`,
+    'process-section': `${freelanceProcessData?.length ?? 0} steps`,
+    'testimonials-section': `${freelanceTestimonialsData?.length ?? 0} files`,
+  };
   const preloadAlfred = useCallback(() => {
     loadChatWindowContainer();
   }, []);
@@ -122,6 +132,13 @@ const HomePage = ({
     setIsAlfredMounted(true);
     reveal();
   }, [isAlfredMounted]);
+
+  // Same terminal in the hero (wide) and the hamburger menu (narrow)
+  const terminal = {
+    treeCounts,
+    ctaLinks: { recruiter: welcomeData?.ctaLink, freelance: freelanceWelcomeData?.ctaLink },
+    onAlfred: openAlfred,
+  };
 
   // Yellow traffic light — hide dock, keep chat session mounted
   const minimizeAlfred = useCallback(() => {
@@ -176,7 +193,7 @@ const HomePage = ({
       ].filter(Boolean).join(' ')}
     >
       <div className="site-pane" id={SITE_SCROLL_ID}>
-        <NavBar />
+        <NavBar terminal={terminal} />
 
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -191,6 +208,8 @@ const HomePage = ({
             <WelcomeSection
               welcome_data={welcomeData}
               freelance_welcome_data={freelanceWelcomeData}
+              terminal={terminal}
+              titles={[...new Set((experienceData ?? []).map(item => item.role).filter(Boolean))]}
               forcedMode={mode}
             />
           </motion.div>

@@ -1,88 +1,119 @@
 "use client";
 
 import './WelcomeSection.css';
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
-import { motion, useReducedMotion } from 'framer-motion';
-import AnimatedIcon from "../../components/AnimatedIcon/AnimatedIcon";
-import linkedin_icon_recruiter from "../../assets/icons/recruiter/linkedin.json";
-import gmail_icon_recruiter from "../../assets/icons/recruiter/gmail.json";
-import github_icon_recruiter from "../../assets/icons/recruiter/github.json";
-
-import linkedin_icon_freelance from "../../assets/icons/freelance/linkedin.json";
-import gmail_icon_freelance from "../../assets/icons/freelance/gmail.json";
-import github_icon_freelance from "../../assets/icons/freelance/github.json";
-import hello_sequence from "../../assets/data/differentHellos.json";
 import { useSiteMode } from '../../context/SiteModeContext';
-import ExternalLinkIcon from "../../assets/svg/ExternalLinkIcon";
+import SiteTerminal from '../../components/SiteTerminal/SiteTerminal';
+import { GITHUB, LINKEDIN, MAIL } from '../../components/SiteTerminal/commands';
+// Decorator names (no punctuation or spaces); typed after a static "@"
+import HELLOS from '../../assets/data/differentHellos.json';
 
-// Hero lines arrive one after another, once
-const heroContainer = { hidden: {}, show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } } };
-const heroItem = {
-    hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-};
+// Hero = @Hello decorator over the <MUDIT GARG /> name, rotating role, links as commands; terminal beside it on wide screens (design.md §12)
 
-const WelcomeSection = ({ welcome_data, freelance_welcome_data, forcedMode }) => {
+const TITLE_INTERVAL_MS = 3000;
+
+const WelcomeSection = ({ welcome_data, freelance_welcome_data, terminal, titles = [], forcedMode }) => {
     const { isFreelance: contextIsFreelance } = useSiteMode();
     const isFreelance = forcedMode ? (forcedMode === 'freelance') : contextIsFreelance;
     const reduceMotion = useReducedMotion();
 
-    const activeData = isFreelance ? freelance_welcome_data : welcome_data;
-    const { brief, summary, ctaText, ctaLink } = activeData || {};
+    const { ctaLink } = (isFreelance ? freelance_welcome_data : welcome_data) || {};
 
-    const linkedin_icon = isFreelance ? linkedin_icon_freelance : linkedin_icon_recruiter;
-    const github_icon = isFreelance ? github_icon_freelance : github_icon_recruiter;
-    const gmail_icon = isFreelance ? gmail_icon_freelance : gmail_icon_recruiter;
+    // Roles held (journey data), one at a time
+    const [titleIndex, setTitleIndex] = useState(0);
+    useEffect(() => {
+        if (titles.length < 2) return undefined;
+        const id = setInterval(() => setTitleIndex(i => (i + 1) % titles.length), TITLE_INTERVAL_MS);
+        return () => clearInterval(id);
+    }, [titles.length]);
+    const title = titles[titleIndex % titles.length];
 
-    const hello_sequence_v2 = [
-        "Hello!", 1000,
-        "नमस्ते!", 1000,
-        "¡Hola!", 1000,
-        "Bonjour!", 1000,
-        "你好!", 1000,
-        "Привет!", 1000,
-        "Dia dhuit!", 1000,
-        "Ciao!", 1000,
-        "Halò!", 1000
+    const commands = [
+        { cmd: isFreelance ? 'open whatsapp' : 'open resume.pdf', href: ctaLink },
+        { cmd: 'git clone github', href: GITHUB },
+        { cmd: 'ssh linkedin', href: LINKEDIN },
+        { cmd: 'mail mudit', href: MAIL },
     ];
+
+    const [greeted, setGreeted] = useState(false);
+    // Derived, not stored: reduceMotion can flip after the first render
+    const isTyped = reduceMotion || greeted;
+
+    // The rest of the hero appears once the first "Hello!" is typed, then the hellos keep cycling
+    const helloSequence = HELLOS.flatMap((hello, i) =>
+        i === 0 ? [hello, () => setGreeted(true), 1000] : [hello, 1000]
+    );
+
+    const reveal = (step) => ({
+        initial: { opacity: 0 },
+        animate: isTyped ? { opacity: 1 } : { opacity: 0 },
+        transition: { duration: 0.25, delay: isTyped ? step * 0.09 : 0 },
+    });
 
     return (
         <div id="welcome-section">
-            <motion.div className="welcome-content" variants={heroContainer} initial="hidden" animate="show">
-                <motion.div variants={heroItem}>
-                {reduceMotion ? (
-                    <span className="hello">Hello!</span>
-                ) : (
-                    <TypeAnimation
-                        sequence={hello_sequence_v2}
-                        speed={50}
-                        repeat={Infinity}
-                        className="hello"
-                    />
-                )}
+            <div className="welcome-content">
+                <div className="hero-main">
+                    <p className="hero-line" aria-hidden="true">
+                        <span className="hero-hello">@</span>
+                        {reduceMotion ? (
+                            <span className="hero-hello">{HELLOS[0]}</span>
+                        ) : (
+                            <TypeAnimation
+                                sequence={helloSequence}
+                                speed={50}
+                                repeat={Infinity}
+                                cursor={false}
+                                className="hero-hello"
+                            />
+                        )}
+                        <span className="hero-cursor" aria-hidden="true" />
+                    </p>
+
+                    {/* The name as a self-closing tag: <MUDIT GARG /> (brackets hidden from screen readers) */}
+                    <motion.h1 className="hero-name" {...reveal(0)}>
+                        <span><span className="hero-tag" aria-hidden="true">&lt;</span>Mudit</span>{' '}
+                        <span>Garg<span className="hero-tag hero-tag-close" aria-hidden="true">/&gt;</span></span>
+                    </motion.h1>
+
+                    <motion.p className="hero-role" {...reveal(1)}>
+                        <span className="hero-role-comment" aria-hidden="true">{'// '}</span>
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.span
+                                key={title}
+                                initial={{ opacity: 0, y: '0.5em' }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: '-0.5em' }}
+                                transition={{ duration: 0.3 }}
+                                className="hero-role-title"
+                            >
+                                {title}
+                            </motion.span>
+                        </AnimatePresence>
+                    </motion.p>
+
+                    <motion.nav className="hero-cmds" aria-label="Links" {...reveal(2)}>
+                        {commands.map(({ cmd, href }) => (
+                            <a
+                                key={cmd}
+                                href={href}
+                                className="hero-cmd"
+                                {...(href?.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
+                            >
+                                <span className="hero-cmd-prompt" aria-hidden="true">&gt;</span>
+                                <span>{cmd}</span>
+                                <span className="hero-cmd-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        ))}
+                    </motion.nav>
+                </div>
+
+                <motion.div className="hero-terminal" {...reveal(3)}>
+                    <SiteTerminal {...terminal} />
                 </motion.div>
-                <motion.h1 id="name" variants={heroItem}>My name is <span>Mudit Garg</span></motion.h1>
-                <motion.div id="brief" variants={heroItem}>
-                    {brief}
-                </motion.div>
-                &nbsp;
-                <motion.div id="summary" variants={heroItem}>
-                    {summary}
-                </motion.div>
-                &nbsp;
-                <motion.div id="contact" variants={heroItem}>
-                    <div id="contact_icons">
-                        <AnimatedIcon icon={linkedin_icon} link="https://linkedin.com/in/muditgarg48" />
-                        <AnimatedIcon icon={github_icon} link="https://github.com/muditgarg48" />
-                        <AnimatedIcon icon={gmail_icon} link="mailto:gargmu@tcd.ie" />
-                    </div>
-                    <a href={ctaLink} id="resume_btn" target="_blank" rel="noreferrer">
-                        <ExternalLinkIcon size={20} />
-                        &nbsp;
-                        {ctaText}
-                    </a>
-                </motion.div>
-            </motion.div>
+            </div>
         </div>
     );
 }

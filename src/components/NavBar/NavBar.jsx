@@ -11,24 +11,38 @@ import WebsiteLogo from "../WebsiteLogo/WebsiteLogo";
 import redirect_icon from "../../assets/icons/recruiter/redirect.json";
 import { useSiteMode } from "../../context/SiteModeContext";
 import { SITE_SCROLL_ID, useSitePaneWidth } from "../../hooks/sitePane";
+import { RECRUITER_NAV_ITEMS, FREELANCE_NAV_ITEMS, NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
+import SiteTerminal from "../SiteTerminal/SiteTerminal";
 
 export { SITE_SCROLL_ID };
 
-const NAV_MOBILE_BREAKPOINT = 920;
+// True while most of the hero is on screen: the hero's terminal does the nav's job there
+const useInHero = () => {
+    const [inHero, setInHero] = useState(true);
 
-const RECRUITER_NAV_ITEMS = [
-    { content: "ABOUT", dest: "about-section" },
-    { content: "JOURNEY", dest: "experience-section" },
-    { content: "PROJECTS", dest: "projects-section" },
-    { content: "CERTIFICATES", dest: "certificates-section" },
-];
+    useEffect(() => {
+        const pane = document.getElementById(SITE_SCROLL_ID);
+        if (!pane) return undefined;
+        let frame = 0;
+        // Hero is looked up each time: it remounts on mode switch
+        const sync = () => {
+            frame = 0;
+            const hero = document.getElementById('welcome-section');
+            setInHero(Boolean(hero) && pane.scrollTop < hero.offsetHeight * 0.6);
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(sync);
+        };
+        schedule();
+        pane.addEventListener('scroll', schedule, { passive: true });
+        return () => {
+            cancelAnimationFrame(frame);
+            pane.removeEventListener('scroll', schedule);
+        };
+    }, []);
 
-const FREELANCE_NAV_ITEMS = [
-    { content: "WORKS", dest: "works-section" },
-    { content: "ABOUT", dest: "about-section" },
-    { content: "PROCESS", dest: "process-section" },
-    { content: "TESTIMONIALS", dest: "testimonials-section" },
-];
+    return inHero;
+};
 
 // Nav items read as paths relative to the logo, matching the section eyebrows (design.md §6)
 // The ">" prompt shows on hover/focus/active, as if that path is the command being run
@@ -59,14 +73,15 @@ const ModeToggle = () => {
     );
 };
 
-const NavBar = () => {
+const NavBar = ({ terminal }) => {
     const isMobile = useSitePaneWidth() < NAV_MOBILE_BREAKPOINT;
-    return isMobile ? <MobileNavBar /> : <DesktopNavBar />;
+    return isMobile ? <MobileNavBar terminal={terminal} /> : <DesktopNavBar />;
 };
 
 const DesktopNavBar = () => {
     const { isFreelance } = useSiteMode();
     const navItems = isFreelance ? FREELANCE_NAV_ITEMS : RECRUITER_NAV_ITEMS;
+    const linksClass = useInHero() ? 'nav-hidden' : '';
 
     return (
         <div className="navbar-sticky-slot">
@@ -80,7 +95,7 @@ const DesktopNavBar = () => {
                 >
                     <WebsiteLogo />
                 </ScrollLink>
-                <div id="navlist-full">
+                <div id="navlist-full" className={linksClass}>
                     {navItems.map(item => (
                         <DesktopNavItem
                             key={item.content}
@@ -90,7 +105,7 @@ const DesktopNavBar = () => {
                     ))}
                 </div>
                 {!isFreelance && (
-                    <div id="blog-nav-item-container">
+                    <div id="blog-nav-item-container" className={linksClass}>
                         <DesktopBlogItem />
                     </div>
                 )}
@@ -125,7 +140,7 @@ const DesktopBlogItem = () => (
     </Link>
 );
 
-const MobileNavBar = () => {
+const MobileNavBar = ({ terminal }) => {
     const [isOpen, setIsOpen] = useState(false);
     const { primaryColor } = useSiteMode();
 
@@ -152,21 +167,15 @@ const MobileNavBar = () => {
                     />
                 </div>
                 <AnimatePresence>
-                    {isOpen && <FullScreenNav setIsOpen={setIsOpen} />}
+                    {isOpen && <FullScreenNav setIsOpen={setIsOpen} terminal={terminal} />}
                 </AnimatePresence>
             </div>
         </div>
     );
 };
 
-const FullScreenNav = ({ setIsOpen }) => {
-    const { isFreelance } = useSiteMode();
-    const navItems = isFreelance ? FREELANCE_NAV_ITEMS : RECRUITER_NAV_ITEMS;
-
-    const handleItemClick = () => {
-        setTimeout(() => setIsOpen(false), 300);
-    };
-
+// Narrow screens: the menu IS the site terminal (the hero has no room for it)
+const FullScreenNav = ({ setIsOpen, terminal }) => {
     return (
         <motion.div
             id="fullscreen-nav"
@@ -175,38 +184,16 @@ const FullScreenNav = ({ setIsOpen }) => {
             exit={{ y: "-100%", opacity: 0 }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
         >
-            <nav className="fullscreen-nav-list">
-                {navItems.map(item => (
-                    <ScrollLink
-                        key={item.content}
-                        to={item.dest}
-                        className="fullscreen-nav-item"
-                        activeClass="fullscreen-nav-item-active"
-                        containerId={SITE_SCROLL_ID}
-                        spy={true}
-                        smooth={true}
-                        duration={500}
-                        onClick={handleItemClick}
-                    >
-                        <NavPathPrefix />
-                        {item.content.toLowerCase()}
-                    </ScrollLink>
-                ))}
-                {!isFreelance && (
-                    <Link
-                        href="/blogs"
-                        className="fullscreen-nav-item fullscreen-nav-blog-item"
-                        onClick={handleItemClick}
-                    >
-                        <NavPathPrefix />
-                        blogs
-                        <AnimatedIcon icon={redirect_icon} class_name="nocss" icon_size={18} />
-                    </Link>
-                )}
+            <div className="fullscreen-nav-body">
+                <SiteTerminal
+                    {...terminal}
+                    className="fullscreen-terminal"
+                    onAction={() => setIsOpen(false)}
+                />
                 <div className="fullscreen-nav-toggle-container">
                     <ModeToggle />
                 </div>
-            </nav>
+            </div>
         </motion.div>
     );
 };
