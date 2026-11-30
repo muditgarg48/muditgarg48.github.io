@@ -1,224 +1,597 @@
+/* Certificates: a filing cabinet (design.md §14). Drawer handles on top, the open drawer below, stacks of folders inside. */
 #certificates-section {
-    min-height: 100vh;
-    padding: 2rem 5% 5rem;
-    color: var(--font-highlight-color);
+    min-height: 90vh;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5%;
+    color: var(--text-color);
+    --cabinet-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    --cabinet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --drawer-bg: color-mix(in srgb, #000 14%, var(--card-bg));
+    /* The S-curve where a tab falls away to the folder's top edge; filled under the curve */
+    --s-curve: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0C20 0 20 30 40 30H0Z'/%3E%3C/svg%3E");
 }
 
 .certificates-header {
-    margin-bottom: 2rem;
-}
-
-/* --- Certificates Grid --- */
-#certificates-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--cert-grid-min, 280px), 1fr));
-    gap: var(--space-stack, 1.5rem);
-    padding: 1rem 0;
-}
-
-.no-results {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 3rem;
-    opacity: 0.6;
-    font-size: 1.1rem;
-}
-
-/* --- 3D Card Container --- */
-.certificate-card-container {
-    background-color: transparent;
-    height: var(--cert-card-min-h, 440px);
-    perspective: 1500px;
-}
-
-.certificate-card-inner {
     position: relative;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-style: preserve-3d;
+    z-index: 1;
 }
 
-.flipped .certificate-card-inner {
-    transform: rotateY(180deg);
+/* The cabinet unit on the left, the open drawer's contents beside it */
+.cabinet {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    max-width: 1040px;
+    margin: 2.5rem auto 0;
+    padding: 0 10px;
 }
 
-/* --- Card Front & Back Base --- */
-.certificate-card-front,
-.certificate-card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.02);
-    display: flex;
-    flex-direction: column;
-    padding: var(--cert-card-pad, 1.5rem);
-    box-sizing: border-box;
+.cabinet-drawer {
+    container: cabinet / inline-size;
 }
 
-.certificate-card-back {
-    transform: rotateY(180deg);
-}
-
-/* --- Front Styles --- */
-.certificate-title-group h3 {
+.cabinet-muted {
     margin: 0;
-    font-size: var(--type-subhead, 1.1rem);
-    color: var(--font-highlight-color);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    line-height: 1.4;
-    min-height: 3em;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+/*
+ * ===== The cabinet unit: a steel filing cabinet seen from the front =====
+ * A body with a lock in the crown and two feet, drawers flush in it with dark seams between. Each drawer front
+ * has a framed label card and a raised bar handle. Pulled out, a drawer comes toward you (bigger, casting a
+ * shadow on the one below) and shows its inside above the front: the tops of the folders.
+ */
+.cabinet-unit {
+    --steel: color-mix(in srgb, var(--font-secondary-color) 16%, var(--card-bg));
+    --steel-hi: color-mix(in srgb, var(--font-secondary-color) 26%, var(--card-bg));
+    --steel-lo: color-mix(in srgb, #000 30%, var(--card-bg));
+    position: sticky;
+    top: 5rem;
+    display: grid;
+    align-items: end;
+    gap: 0.3rem;
+    margin-bottom: 8px;
+    padding: 1.35rem 0.4rem 0.45rem;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, var(--steel-hi), var(--steel) 30%, var(--steel-lo));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+        inset 0 -2px 0 var(--steel-lo),
+        0 12px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* The lock in the crown */
+.cabinet-unit::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 35% 35%, var(--steel-hi), var(--steel-lo));
+    box-shadow: 0 0 0 1px var(--steel-lo);
+}
+
+/* Two feet */
+.cabinet-unit::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0.5rem;
+    right: 0.5rem;
+    height: 6px;
+    background: linear-gradient(90deg, var(--steel-lo) 0 1.4rem, transparent 1.4rem calc(100% - 1.4rem), var(--steel-lo) 0);
+}
+
+.cabinet-front {
+    position: relative;
+    display: grid;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--font-secondary-color);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    transition: transform 0.35s var(--cabinet-ease), color 0.2s ease;
+}
+
+/* The drawer's inside, seen over the front when it's pulled out: a dark box with folder tabs standing in it.
+   Narrower at the back, so it reads as depth. */
+.cabinet-front-inside {
+    position: relative;
+    height: 0;
+    margin: 0 0.15rem;
     overflow: hidden;
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+    background: color-mix(in srgb, #000 55%, var(--card-bg));
+    transition: height 0.35s var(--cabinet-ease);
 }
 
-.issued-date {
-    margin: 0.5rem 0 0;
-    font-size: 0.85rem;
-    opacity: 0.5;
-    text-transform: uppercase;
+.cabinet-front-inside i {
+    position: absolute;
+    bottom: 0;
+    width: 24%;
+    height: 0.5rem;
+    border-radius: 3px 3px 0 0;
+    background: color-mix(in srgb, var(--primary-color) 28%, var(--card-bg));
 }
 
-.certificate-preview {
-    flex-grow: 1;
-    margin: 1.5rem 0;
+.cabinet-front-inside i:nth-child(1) { left: 14%; bottom: 0.3rem; opacity: 0.55; }
+.cabinet-front-inside i:nth-child(2) { left: 40%; bottom: 0.15rem; opacity: 0.75; }
+.cabinet-front-inside i:nth-child(3) { left: 64%; }
+
+/* The drawer front: brushed steel, a dark seam all round */
+.cabinet-front-face {
+    display: grid;
+    justify-items: center;
+    gap: 0.55rem;
+    padding: 0.75rem 0.6rem 0.7rem;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--steel-hi), var(--steel));
+    box-shadow:
+        0 0 0 1px var(--steel-lo),
+        inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+    transition: box-shadow 0.35s ease;
+}
+
+/* The label card in its metal frame */
+.cabinet-front-label {
+    padding: 0.12rem 0.55rem;
+    border: 2px solid var(--steel-lo);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text-color) 9%, var(--card-bg));
+    color: var(--text-color);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+/* A raised bar handle */
+.cabinet-front-handle {
+    width: 3.25rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--steel-hi), var(--steel-lo));
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent);
+}
+
+.cabinet-front:hover .cabinet-front-label,
+.cabinet-front:focus-visible .cabinet-front-label {
+    color: var(--primary-color);
+}
+
+.cabinet-front:focus-visible {
+    outline: none;
+}
+
+.cabinet-front:focus-visible .cabinet-front-face {
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+/* Pulled out: toward you, over the drawer below, inside showing */
+.cabinet-front.is-open {
+    z-index: 1;
+    transform: scale(1.06);
+}
+
+.cabinet-front.is-open .cabinet-front-inside {
+    height: 1rem;
+}
+
+.cabinet-front.is-open .cabinet-front-face {
+    box-shadow:
+        0 0 0 1px var(--steel-lo),
+        inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+        0 10px 14px -4px rgba(0, 0, 0, 0.65);
+}
+
+.cabinet-front.is-open .cabinet-front-label {
+    color: var(--primary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cabinet-front,
+    .cabinet-front-inside {
+        transition: none;
+    }
+}
+
+/* ===== The open drawer: a recessed box the folders stand in ===== */
+.cabinet-drawer {
+    padding: 1.1rem 1.5rem 1.75rem;
+    border: 1px solid var(--cabinet-line);
+    border-radius: 12px;
+    background: var(--drawer-bg);
+    box-shadow: inset 0 16px 24px -16px rgba(0, 0, 0, 0.55);
+}
+
+.cabinet-drawer-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+
+.cabinet-drawer-path > span:first-child {
+    color: var(--primary-color);
+}
+
+.cabinet-drawer-count {
+    margin-left: auto;
+}
+
+/* ===== One continuous run of folders, seen from the front ===== */
+.cabinet-stack {
+    --tab-h: 2.1rem;
+    --curve-w: 2.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Front folders are the strongest tint; each step back fades toward the drawer.
+   --tab-x: where the tab ends. Never narrower than a label like "linkedin learning" needs (--tab-min), and the
+   steps (--tab-t, 0–1 from tabPosition) spread over what's left, so phones keep readable tabs. */
+.cabinet-folder {
+    --fill: color-mix(in srgb, var(--primary-color) max(5%, 20% - var(--depth, 0) * 3%), var(--card-bg));
+    --tab-min: max(9.5rem, 22%);
+    --tab-x: calc(var(--tab-min) + (100% - var(--tab-min) - var(--curve-w) - 1rem) * var(--tab-t, 0));
+}
+
+/* Everything sits a tab's height over what's behind it; only that one's top band and tab stay visible */
+.cabinet-stack > li + li {
+    margin-top: calc(-1 * var(--tab-h));
+}
+
+/* A guide card starts each group: neutral, with its tab on the right, curving away on both sides */
+.cabinet-guide {
+    --fill: color-mix(in srgb, var(--font-secondary-color) 24%, var(--card-bg));
+    position: relative;
+    padding-top: var(--tab-h);
+    filter: drop-shadow(0 -3px 5px rgba(0, 0, 0, 0.28));
+}
+
+.cabinet-guide-tab {
+    position: absolute;
+    top: 0;
+    right: calc(1.25rem + var(--curve-w));
+    display: flex;
+    align-items: center;
+    gap: 1.25ch;
+    box-sizing: border-box;
+    height: calc(var(--tab-h) + 1px);
+    margin: 0;
+    padding: 0.1rem 0.3rem 0;
+    background: var(--fill);
+    font-family: var(--mono-font-style);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-color);
+    text-transform: lowercase;
+    white-space: nowrap;
+}
+
+.cabinet-guide-tab::before,
+.cabinet-guide-tab::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--curve-w);
+    background: var(--fill);
+    -webkit-mask: var(--s-curve) 0 0 / 100% 100% no-repeat;
+    mask: var(--s-curve) 0 0 / 100% 100% no-repeat;
+}
+
+.cabinet-guide-tab::after {
+    left: 100%;
+}
+
+.cabinet-guide-tab::before {
+    right: 100%;
+    transform: scaleX(-1);
+}
+
+.cabinet-guide-count {
+    font-weight: 400;
+    color: var(--font-secondary-color);
+}
+
+.cabinet-guide-face {
+    display: block;
+    height: calc(var(--tab-h) + 0.45rem);
+    border-radius: 10px 10px 0 0;
+    background: var(--fill);
+}
+
+.cabinet-folder-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: var(--tab-h) 0 0;
+    border: none;
+    background: none;
+    color: var(--text-color);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    /* One shadow for the whole silhouette (tab + curve + face) */
+    filter: drop-shadow(0 -3px 5px rgba(0, 0, 0, 0.28));
+    transition: transform 0.25s var(--cabinet-ease);
+}
+
+/* The tab carries the name, like a real folder's. It is as wide as the name needs, but never short of its step
+   (--tab-x), and never past the edge; the S-curve rides on its right end. */
+.cabinet-folder-tab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: var(--tab-x);
+    max-width: calc(100% - var(--curve-w) - 1rem);
+    height: calc(var(--tab-h) + 1px);
+    padding: 0.15rem 0.3rem 0 1rem;
+    border-top-left-radius: 10px;
+    background: var(--fill);
+}
+
+.cabinet-folder-tab::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: var(--curve-w);
+    height: 100%;
+    background: var(--fill);
+    -webkit-mask: var(--s-curve) 0 0 / 100% 100% no-repeat;
+    mask: var(--s-curve) 0 0 / 100% 100% no-repeat;
+}
+
+/* Below the tab, just a strip of the folder: the part the next folder covers, plus a sliver that shows */
+.cabinet-folder-face {
+    display: block;
+    height: calc(var(--tab-h) + 0.5rem);
+    border-top-right-radius: 10px;
+    background: var(--fill);
+}
+
+/* The front folder of the drawer shows a little more face */
+.cabinet-stack > li:last-child .cabinet-folder-face {
+    height: 1.5rem;
+    border-radius: 0 10px 10px 10px;
+}
+
+/* The face runs on under whatever is in front, so a folder pulled up never shows a gap beneath it */
+.cabinet-folder-btn::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--fill);
+}
+
+.cabinet-stack > li:last-child .cabinet-folder-btn::after {
+    display: none;
+}
+
+.cabinet-folder-name {
+    overflow: hidden;
+    font-family: var(--font-style);
+    font-size: var(--type-desc, 0.9rem);
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: color 0.2s ease;
+}
+
+/* Hover/focus pulls the folder up out of the stack a little */
+.cabinet-folder-btn:hover,
+.cabinet-folder-btn:focus-visible {
+    transform: translateY(-6px);
+}
+
+.cabinet-folder-btn:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.cabinet-folder-btn:hover .cabinet-folder-name,
+.cabinet-folder-btn:focus-visible .cabinet-folder-name,
+.cabinet-folder-btn.is-open .cabinet-folder-name {
+    color: var(--primary-color);
+}
+
+.cabinet-empty {
+    margin-top: 1.5rem;
+}
+
+/* ===== The opened folder: the contents of its FolderWindow (the window itself: components/FolderWindow) ===== */
+.cert-window-topline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+}
+
+.cert-window-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+}
+
+.cert-window-titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.6rem;
+}
+
+.cert-window-title {
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: 1.75rem;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.cert-window-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    margin-top: 1.5rem;
+}
+
+/* ===== The certificate inside: PDF and details ===== */
+.cabinet-preview {
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: 12rem;
     overflow: hidden;
-    position: relative;
+    border: 1px solid var(--cabinet-line);
     border-radius: 8px;
+    background: color-mix(in srgb, var(--font-secondary-color) 6%, transparent);
 }
 
-.preview-placeholder {
-    opacity: 0.3;
-    font-size: 0.9rem;
+/* react-pdf sizes the canvas in px; let the frame decide */
+.cabinet-preview .react-pdf__Document,
+.cabinet-preview .react-pdf__Page {
+    width: 100%;
 }
 
-.preview-loader {
-    font-size: 0.8rem;
-    opacity: 0.5;
-}
-
-/* --- Back Styles --- */
-.back-content {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    text-align: left;
-}
-
-.back-content h3 {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--primary-color);
-    text-transform: uppercase;
-    text-align: center;
-}
-
-.back-section label {
+.cabinet-preview canvas {
     display: block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    margin-bottom: 0.6rem;
-    opacity: 0.4;
-    letter-spacing: 1px;
+    width: 100% !important;
+    height: auto !important;
 }
 
-.pill-container {
+.cabinet-preview-note {
+    padding: 2rem 1rem;
+}
+
+.cabinet-details {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+}
+
+.cabinet-detail {
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+}
+
+.cabinet-detail dt {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.cabinet-detail dd {
+    margin: 0;
+    font-size: var(--type-desc, 0.9rem);
+    line-height: 1.5;
+}
+
+.cabinet-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.cert-pill {
-    padding: 0.3rem 0.8rem;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    font-size: 0.8rem;
-    color: var(--font-highlight-color);
+.cabinet-tags li {
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--cabinet-line);
+    border-radius: 6px;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.6;
 }
 
-.cert-pill.pro {
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-}
-
-.cert-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: auto;
-}
-
-.action-btn {
-    padding: 0.8rem;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-decoration: none;
-    text-align: center;
-    transition: all 0.3s ease;
-}
-
-.action-btn.verify {
-    background: transparent;
-    border: 1px solid var(--primary-color);
-    color: var(--primary-color);
-}
-
-.action-btn.verify:hover {
-    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
-}
-
-.action-btn.open {
-    background: var(--primary-color);
-    color: var(--bg-color);
-}
-
-.action-btn.open:hover {
-    filter: brightness(1.2);
-}
-
-/* --- Flip Button --- */
-.flip-btn {
-    display: block;
-    width: 100%;
-    margin-top: 1rem;
-    padding: 0.6rem;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.cabinet-link {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-desc, 0.9rem);
     color: var(--font-secondary-color);
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    text-decoration: none;
 }
 
-.flip-btn:hover {
-    color: var(--font-highlight-color);
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.3);
+.cabinet-link:hover,
+.cabinet-link:focus-visible {
+    color: var(--primary-color);
+    outline: none;
 }
 
-/* --- Media Queries --- */
-@container site (max-width: 800px) {
-    #certificates-grid {
-        grid-template-columns: 1fr;
+/* ===== Collapse ===== */
+@container site (max-width: 640px) {
+    .cabinet-drawer {
+        padding: 1rem 0.85rem 1.5rem;
+    }
+}
+
+/* Narrow: the cabinet becomes a low unit of three drawers side by side above the contents (not sticky).
+   No lock; the feet and the pull-out stay. Must match `stacked` in CertificatesSection.jsx (760). */
+@container site (max-width: 760px) {
+    .cabinet {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
     }
 
-    .certificate-card-container {
-        height: max(var(--cert-card-min-h, 440px), 380px);
+    .cabinet-unit {
+        position: relative;
+        top: auto;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-top: 0.45rem;
+    }
+
+    /* Three drawers share ~300px on a phone: tighter fronts so `by-issuer` stays on one line */
+    .cabinet-front-face {
+        padding-inline: 0.3rem;
+    }
+
+    .cabinet-front-label {
+        padding-inline: 0.35rem;
+    }
+
+    .cabinet-unit::before {
+        display: none;
+    }
+}
+
+@container folder-window (max-width: 700px) {
+    .cert-window-sheet {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .cabinet-preview {
+        max-width: 28rem;
+    }
+
+    .cert-window-title {
+        font-size: 1.35rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cabinet-folder-btn {
+        transition: none;
     }
 }

@@ -112,7 +112,7 @@ The site pane **shrinks when ALFRED's dock opens**, so the viewport width lies t
 1. **Foundation.** Geist/Geist Mono, the backdrop, section path labels, the status line, the navbar paths. *(done)*
 2. **Hero.** The prompt. See §12. *(done, committed)*
 3. **Project folders.** See §13. *(built, in review)*
-4. **Certificate cabinet.** The existing sort dropdown becomes "switch drawer": the old drawer closes and the new one opens, with tabs grouped by issuer, year or domain. Clicking a tab lifts the folder to show the certificate. Uses `tablist` semantics. Collapses to a stack of tabs.
+4. **Certificate cabinet.** See §14. *(cabinet built, in review; FilterBar restyle next)*
 5. **Journey: globe → city.** See §10.
 6. *(deferred)* Footer status bar plus the crowd scene. See the memory notes.
 
@@ -159,6 +159,8 @@ Mobile: the map shrinks to a fixed-height strip above a stepped list. Tapping a 
 - 2026-11-29: the inline panel became a window (native modal `<dialog>`) that grows out of its folder, driven by `#projects/<slug>` links (Back closes it). Slugs tidied (`alfred`, `album`). The dense-grid backfill and scroll-into-view code are gone.
 - 2026-11-29: terminal: `ls projects` and `open <project>` (also `cd projects/<x>`, bare names, word matches). Window: screenshot moved left, date to the right of the title, status dot + word as an eyebrow over the title.
 - 2026-11-29: status dot on the folder captions too; `.git` label moved above its full-width log; `hive` short name; own fading scrim instead of `::backdrop`.
+- 2026-11-30: Phase 4. Certificates became a filing cabinet (§14): drawer handles (year / issuer / type) replace the sort and year filter, front-view stacks of S-curve-tabbed folders, and a folder-shaped window with the PDF and details. The flip cards are gone. The modal logic moved to `hooks/useModalWindow.js`, shared with the project window.
+- 2026-11-30: cabinet: one continuous run of folders with guide cards per group (no boxes), a cabinet unit of drawer fronts instead of tab handles, hover lift without a gap. Both windows became one `FolderWindow` (§15): path tab left, `cd ..` tab right with the parent-folder arrow; the projects title bar and the certificates pocket are gone.
 
 ## 12. Hero: the prompt
 
@@ -324,3 +326,62 @@ Every project is a folder in a grid. Opening one shows its "files" in a window, 
 - **The carousel is gone.** Screenshots now live in each folder as `preview.png`.
 - **Code split:** the pure helpers live in `projectUtils.js` (slug, hash ↔ slug, activity, private repo, sort order). The component renders and owns the URL/history wiring.
 - **All classes are namespaced** (`projects-*`, `folder-*`), because the Experience section reuses generic names like `.list-item-top`.
+
+## 14. Certificates: the filing cabinet
+
+```
+ ┌ by-year/ ┐ by-issuer/  by-type/          ← drawer handles (tablist), the open one joins the drawer
+ │  ═══     │
+┌┘          └──────────────────────────────┐
+│ ~/mudit/certificates/by-year/   13 files │
+│ 2024 ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ 4  │  ← group divider
+│ ▛▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ coursera ╲___       │  ← back folder (newest): tab furthest right
+│ Google AI Essentials ▛▀ oracle … ╲_______│
+│ OCI Generative AI Certification  jul 2024│
+│ ▛▀▀▀▀▀ the forage ╲______________________│  ← front folder: tab leftmost, whole face shown
+│ Accenture Development & …       jun 2024 │
+└──────────────────────────────────────────┘
+```
+
+The look follows two references Mudit supplied: a front view of stacked folders whose tabs fall away in an S-curve and step right as they go back, and a folder-shaped window (curved tab top-left with a round ↖ button, a corner glow, a pocket at the bottom).
+
+- **Drawers replace the sort dropdown and the year filter.** A steel filing cabinet seen from the front (sticky, left of the contents): a brushed body (neutral steel tones mixed from the secondary colour into the card) with a lock in the crown and two feet, three drawers flush in it with dark seams: `by-year`, `by-issuer`, `by-type`. Each front has a framed label card and a raised bar handle.
+  - **Pulled out** (the open drawer): it comes toward you (scales up from its bottom edge, casts a shadow over the drawer below) and its inside shows above the front: a dark box, narrower at the back, with three accent folder tabs standing in it. The label turns accent.
+  - **Switching:** the old drawer's contents slide back into the cabinet (clip toward the cabinet side, fade), then the new one slides out. From the side when the cabinet is on the left; from above when it sits on top.
+  - At ≤760px (site width) the cabinet becomes a low unit of three drawers side by side above the contents (no lock, not sticky). Switching closes the open drawer (slides back, fades) and opens the new one (slides out). Fronts follow the `tablist` pattern: arrow keys (both axes) / Home / End move and select; the contents are the `tabpanel`.
+- **Grouping** (`certificateUtils.js`, pure):
+  - year: newest year first.
+  - issuer: the first `issuing_auth` entry (the platform it came through: Coursera, The Forage, LinkedIn Learning…). Matched ignoring case, so `Linkedin Learning` and `LinkedIn Learning` are one group.
+  - type: the first `cat` entry (`College Curriculum`, `Online Certification`, …).
+  - Issuer and type groups: biggest first, then A–Z. Inside every group: newest first.
+- **The drawer** is recessed (darker than the card, inset shadow at the top) so the folders stand inside it.
+- **One continuous run of folders per drawer, like a real one: no boxes or dividers between groups.** Each group starts at a **guide card**, as real drawers use: neutral (secondary colour into the card), with a tab near the right edge that curves away on both sides, labelled `2024 4`. Folders in the group step their tabs from there.
+- **Folders, seen from the front.** A folder = a raised tab on the left, an S-curve (an SVG mask, fixed size) down to the folder's top edge, then its face. Every folder sits one tab-height over the one behind it, so each shows its tab and a thin strip of face (~42px per certificate); the front one shows a little more. **The tab carries the certificate's name** (Geist), like a real folder's label, and nothing else: the group is on the guide card, and date, issuer and type are in the opened folder. The tab is as wide as the name, never short of its step and never past the edge; a name that doesn't fit ends in "…" (full name in the accessible name and a `title`). The step: `tabPosition` gives 0 (front) to 1 in steps of 0.2 (smaller for big groups), and CSS maps that from `--tab-min` (`max(9.5rem, 22%)`) to the stack's right edge. Colour: the accent mixed into the card, strongest at the front (20%) and fading 3% per step back. One `drop-shadow` per folder outlines the whole silhouette.
+  - Hover/focus pulls the folder up 6px. Its face runs on 6px under whatever's in front (hidden at rest), so pulling it up never opens a gap. The open one's tab label and name turn accent.
+- **Opening a folder** opens a `FolderWindow` (§15) growing out of the folder, path `~/mudit/certificates/<file>.pdf`. Inside: eyebrow `issuer · type` with `verify ↗` / `open pdf ↗` on the right, Archivo title with the date on the right, then the PDF's first page (react-pdf, only loaded when opened, links to the PDF) beside `issuer`, `type`, `topics`. No URL hash (unlike projects) until it's wanted.
+- **Search** stays (FilterBar, search only); groups with no match hide, and the count in the drawer path shows the matches.
+- **Collapse:** on phones the tabs keep their steps (from the minimum width); long names end in "…". In the window, ≤700px (window width) the PDF stacks above the details. Checked in headless Edge at 360, 414, 600 and 768: no horizontal overflow, no clipped tab labels, drawer labels on one line.
+- **Data notes (portfolio_data, not fixed here):** `Linkedin Learning` vs `LinkedIn Learning` spelling; "Career Essentials in Generative AI" files under Microsoft because Microsoft is listed first; Coursera+Google+Credly lists three issuers.
+- **Next in this phase:** the FilterBar restyle (shared with Projects).
+
+## 15. FolderWindow: the opened-folder window
+
+`components/FolderWindow`, shared by Projects and Certificates. It owns the shape and the behaviour; each section passes what goes inside as `children`.
+
+```
+╭ ~/mudit/projects/alfred ╮                        ╭ (↰) cd .. ╮
+│                          ╰──────────────────────╯           │
+│  ● ACTIVE                                                    │
+│  Meet A.L.F.R.E.D.                          updated 3d ago   │
+│  …section content…                                           │
+╰──────────────────────────────────────────────────────────────╯
+```
+
+- **Props:** `root` + `leaf` (the path; the leaf in accent; when it doesn't fit, the root shortens first, down to `~…`, so the leaf stays readable), `labelledBy` (the title's id inside), `origin` (where it grows from), `onClose`, `closeLabel`, optional `watermark` (an image, faint, bottom-right), `children`.
+- **Shape:** two tabs over the face. The left tab holds the path (ellipsised, never pushing the right tab out) and falls to the face in an S-curve. The right tab rises from the face in the mirrored curve and is the `cd ..` button, with the parent-folder arrow (corner-up-left) in an accent circle. Between them, the face's top edge. No bottom pocket.
+  - Each tab is one element whose curve is part of its own mask (a rectangle layer + a curve layer), so its background needs no offset tricks.
+  - **Glow:** the accent (40% into the card) from the top-left corner, fading out by 65% of a 40rem circle (20rem on phones). The path tab and the face share it, the face's offset by the tab height. The `cd ..` tab is plain card colour, past where the glow ends.
+  - One `drop-shadow` around the whole silhouette; no border.
+- **Behaviour:** native modal `<dialog>` (focus trap, Esc, inert page), our own fading scrim (click to close), grows from `origin` (`hooks/useModalWindow.js` also locks the site pane's scroll and returns focus). Render it inside `<AnimatePresence>`.
+- **Layout inside** follows the window's width: `@container folder-window`. Only the body scrolls.
+- **Phones (≤600px):** almost full screen (0.5rem margin), smaller radius and curves.

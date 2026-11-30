@@ -1,10 +1,10 @@
-import React, { useState, useCallback, useEffect, useLayoutEffect, useRef, memo } from "react";
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useCallback, useEffect, useRef, memo } from "react";
+import { AnimatePresence } from 'framer-motion';
 import './ProjectsSection.css';
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FilterBar from "../../components/FilterBar/FilterBar";
 import useFiltering from "../../hooks/useFiltering";
-import { SITE_SCROLL_ID } from "../../hooks/sitePane";
+import FolderWindow from "../../components/FolderWindow/FolderWindow";
 import { getCommitsList, getCommitDetails } from "../../services/githubCache";
 import {
     isBuilding, isFeatured, toSlug, projectStatus, isPrivateRepo, featuredFirst, byDate, projectHash, slugFromHash,
@@ -161,15 +161,8 @@ const FileRow = ({ file, children }) => (
     </div>
 );
 
-/*
- * The open folder, as a modal window (native <dialog>: focus trap, Esc, top layer and inert page come free).
- * The <dialog> is a transparent full-screen layer holding our own dimmed scrim and the window: the browser's
- * ::backdrop can't animate out, so it vanished abruptly on close. The window grows out of the folder that was
- * clicked; opened from a link, it grows from the centre.
- */
+// The open folder: a FolderWindow growing out of the folder clicked (from the centre when opened by a link)
 const ProjectWindow = memo(function ProjectWindow({ project, slug, origin, onClose }) {
-    const dialogRef = useRef(null);
-    const windowRef = useRef(null);
     const { name, desc, speciality, tech_stack, kpis, planned_tasks, github, deployment, other_btns, image } = project;
     const titleId = `project-window-title-${slug}`;
     const isPrivate = isPrivateRepo(project);
@@ -181,70 +174,16 @@ const ProjectWindow = memo(function ProjectWindow({ project, slug, origin, onClo
     // Building projects' image is a stock placeholder
     const showPreview = image && !isBuilding(project);
 
-    // Before paint: open as a modal, aim the grow animation at the folder, and stop the page behind from scrolling
-    useLayoutEffect(() => {
-        const returnFocus = document.activeElement;
-        dialogRef.current.showModal();
-        if (origin) {
-            const box = windowRef.current.getBoundingClientRect();
-            windowRef.current.style.transformOrigin = `${origin.x - box.left}px ${origin.y - box.top}px`;
-        }
-        // The page scrolls inside the site pane, not the document; the gutter keeps the scrollbar's space so nothing shifts
-        const pane = document.getElementById(SITE_SCROLL_ID);
-        const paneStyle = pane && { overflowY: pane.style.overflowY, scrollbarGutter: pane.style.scrollbarGutter };
-        if (pane) Object.assign(pane.style, { overflowY: 'hidden', scrollbarGutter: 'stable' });
-        return () => {
-            if (pane) Object.assign(pane.style, paneStyle);
-            // The dialog is removed (after its exit animation) rather than closed, so focus is handed back by hand
-            returnFocus?.focus?.({ preventScroll: true });
-        };
-    }, [origin]);
-
     return (
-        <motion.dialog
-            ref={dialogRef}
-            className="project-window-layer"
-            aria-labelledby={titleId}
-            // Esc: close through the URL like every other way out, so the animation and history stay in step
-            onCancel={(event) => { event.preventDefault(); onClose(); }}
+        <FolderWindow
+            root="~/mudit/projects/"
+            leaf={slug}
+            labelledBy={titleId}
+            origin={origin}
+            onClose={onClose}
+            closeLabel={`Close ${name}`}
+            watermark={project.favicon}
         >
-            {/* AnimatePresence keeps the <dialog> mounted until both of these finish their exit */}
-            <motion.div
-                className="project-window-scrim"
-                aria-hidden="true"
-                onClick={onClose}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25, ease: 'easeOut' }}
-            />
-            <motion.div
-                ref={windowRef}
-                className="project-window"
-                initial={{ opacity: 0, scale: 0.4 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.4 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            >
-                {project.favicon && (
-                    // Watermark: the project's favicon, faint, behind the listing
-                    // eslint-disable-next-line @next/next/no-img-element -- static export, remote icon of unknown size
-                    <img
-                        src={project.favicon}
-                        alt=""
-                        aria-hidden="true"
-                        className="project-window-watermark"
-                        onError={(event) => { event.currentTarget.style.display = 'none'; }}
-                    />
-                )}
-                <div className="project-window-bar">
-                    <p className="project-window-path" aria-hidden="true">~/mudit/projects/<span>{slug}</span></p>
-                    <button type="button" className="project-window-close" onClick={onClose} aria-label={`Close ${name}`}>
-                        cd .. <span aria-hidden="true">✕</span>
-                    </button>
-                </div>
-
-                <div className="project-window-body">
                     <header className="project-window-head">
                         {status && (
                             <p className="project-window-status">
@@ -308,9 +247,7 @@ const ProjectWindow = memo(function ProjectWindow({ project, slug, origin, onClo
                             </FileRow>
                         </dl>
                     )}
-                </div>
-            </motion.div>
-        </motion.dialog>
+        </FolderWindow>
     );
 });
 

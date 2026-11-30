@@ -1,0 +1,216 @@
+/*
+ * FolderWindow (design.md §15). The <dialog> is a transparent full-screen layer in the top layer: our own scrim,
+ * then the window centred on it. It sits inside its section in the DOM, so theme and type variables inherit.
+ */
+.folder-window-layer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+}
+
+/* Only when open: a closed <dialog> must keep the browser's display: none */
+.folder-window-layer[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.folder-window-layer::backdrop {
+    background: transparent;
+}
+
+/* Dims and slightly blurs the page; clicking it closes the window */
+.folder-window-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+/*
+ * The window. Its own container, so layouts inside follow the window's width (`@container folder-window`).
+ * The shape is three pieces: the path tab, the `cd ..` tab, the face. Each tab carries its S-curve in its own mask,
+ * so the path tab and face can share one corner glow, each offset by where it sits.
+ */
+.folder-window {
+    --lip-h: 3rem;
+    --curve-w: 3rem;
+    --radius: 18px;
+    --glow-r: 40rem;
+    --glow: var(--glow-color, color-mix(in srgb, var(--primary-color) 40%, var(--card-bg))), var(--card-bg) 65%;
+    /* Filled under the curve: falling (left tab → face) and rising (face → right tab) */
+    --curve-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0C20 0 20 30 40 30H0Z'/%3E%3C/svg%3E");
+    --curve-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30C20 30 20 0 40 0V30Z'/%3E%3C/svg%3E");
+    container: folder-window / inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(1040px, calc(100vw - 3rem));
+    max-height: calc(100dvh - 3rem);
+    color: var(--text-color);
+    /* Content in the text font; mono only for metadata, per design.md §3 */
+    font-family: var(--font-style);
+    font-size: var(--type-body);
+    /* One shadow around the whole silhouette */
+    filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.5));
+}
+
+.folder-window-lip {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: var(--lip-h);
+}
+
+/* Both tabs reach 1px into the face so no seam shows */
+.folder-window-path,
+.folder-window-up {
+    display: flex;
+    align-items: center;
+    margin: 0 0 -1px;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+/* Left tab: where you are. The path ellipsises; the tab never pushes `cd ..` out */
+.folder-window-path {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0.3rem calc(var(--curve-w) + 0.25rem) 0 1.4rem;
+    border-top-left-radius: var(--radius);
+    background: radial-gradient(circle var(--glow-r) at 0 0, var(--glow));
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--curve-w)) 100% no-repeat,
+        var(--curve-down) 100% 0 / var(--curve-w) 100% no-repeat;
+    mask: linear-gradient(#000 0 0) 0 0 / calc(100% - var(--curve-w)) 100% no-repeat,
+        var(--curve-down) 100% 0 / var(--curve-w) 100% no-repeat;
+}
+
+/* When the path doesn't fit, the root gives way first (down to "~/…"), so the leaf, the part that says
+   what's open, stays readable; only then does the leaf itself ellipsise */
+.folder-window-root,
+.folder-window-leaf {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.folder-window-root {
+    flex: 0 1000 auto;
+    min-width: 3ch;
+}
+
+.folder-window-leaf {
+    flex: 0 1 auto;
+    color: var(--primary-color);
+}
+
+/* Right tab: the way out, as going up to the parent folder. Past the glow, so plain card colour */
+.folder-window-up {
+    flex: none;
+    gap: 0.6rem;
+    padding: 0.3rem 1rem 0 calc(var(--curve-w) + 0.1rem);
+    border: none;
+    border-top-right-radius: var(--radius);
+    background: var(--card-bg);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    -webkit-mask: var(--curve-up) 0 0 / var(--curve-w) 100% no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / calc(100% - var(--curve-w)) 100% no-repeat;
+    mask: var(--curve-up) 0 0 / var(--curve-w) 100% no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / calc(100% - var(--curve-w)) 100% no-repeat;
+}
+
+.folder-window-up-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--primary-color) 20%, transparent);
+    color: var(--primary-color);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.folder-window-up:hover,
+.folder-window-up:focus-visible {
+    color: var(--text-color);
+    outline: none;
+}
+
+.folder-window-up:hover .folder-window-up-icon,
+.folder-window-up:focus-visible .folder-window-up-icon {
+    background: color-mix(in srgb, var(--primary-color) 36%, transparent);
+}
+
+/* The mask would clip an outline, so the focus ring goes on the icon */
+.folder-window-up:focus-visible .folder-window-up-icon {
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+/* The face: the glow continues from the path tab above it */
+.folder-window-face {
+    position: relative;
+    /* Own stacking context: the watermark's z-index -1 goes behind the content, not behind the scrim */
+    isolation: isolate;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: radial-gradient(circle var(--glow-r) at 0 calc(-1 * var(--lip-h)), var(--glow));
+}
+
+/* Only the body scrolls; contain stops it handing the scroll on to the page at its ends */
+.folder-window-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.25rem, 3cqi, 2rem) clamp(1.25rem, 4cqi, 2.5rem) clamp(1.5rem, 4cqi, 2.5rem);
+}
+
+/* A faint, greyed watermark bleeding off the bottom-right corner */
+.folder-window-watermark {
+    position: absolute;
+    z-index: -1;
+    right: -2rem;
+    bottom: -3rem;
+    width: clamp(10rem, 28cqi, 16rem);
+    aspect-ratio: 1;
+    object-fit: contain;
+    opacity: 0.06;
+    filter: grayscale(1);
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Phones: nearly the whole screen, with a tighter glow so it fades before the `cd ..` tab */
+@media (max-width: 600px) {
+    .folder-window {
+        --glow-r: 20rem;
+        --radius: 14px;
+        --curve-w: 2.25rem;
+        width: calc(100vw - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .folder-window-path {
+        padding-left: 1rem;
+    }
+
+    .folder-window-up {
+        padding-right: 0.75rem;
+    }
+}
