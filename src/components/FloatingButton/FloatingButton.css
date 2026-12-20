@@ -1,9 +1,9 @@
 .alfred-ribbon {
   position: fixed;
-  top: 50%;
+  /* Centred in the gap below the section rail (SectionRail.css bottom) */
+  bottom: calc((6rem - 48px) / 2);
   right: 0;
   z-index: 1000;
-  transform: translateY(-50%);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -81,6 +81,12 @@
 
   .alfred-ribbon-label {
     display: none;
+  }
+}
+
+@container site (max-width: 1000px) {
+  .alfred-ribbon {
+    bottom: calc((5rem - 48px) / 2);
   }
 }
 

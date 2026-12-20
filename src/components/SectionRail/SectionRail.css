@@ -1,7 +1,8 @@
 .section-rail {
     position: fixed;
     top: 6rem;
-    bottom: 1.5rem;
+    /* Mirrors the top gap; the ALFRED ribbon sits in it */
+    bottom: 6rem;
     right: 0;
     z-index: 30;
     display: flex;
@@ -20,7 +21,7 @@
 .section-rail::before {
     content: '';
     position: absolute;
-    inset: -6rem 0 -1.5rem 0;
+    inset: -6rem 0;
     z-index: -1;
     background: color-mix(in srgb, var(--bg-color) 70%, transparent);
     backdrop-filter: blur(8px);
@@ -180,6 +181,7 @@
 @container site (max-width: 1000px) {
     .section-rail {
         top: 5rem;
+        bottom: 5rem;
         padding-left: 0;
         gap: 0;
     }
