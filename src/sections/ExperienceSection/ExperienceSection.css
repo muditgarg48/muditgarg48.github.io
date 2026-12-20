@@ -1,262 +1,696 @@
+/*
+ * ===== Journey: `git log --graph` of what was done, with where it happened as a guiding light (design.md §10) =====
+ * The log leads (dates + place | the graph | the entry); beside it, a glimpse of the planet's edge, as tall as the
+ * screen and held there for the length of the section, turns to the entry being read. Each entry opens a FolderWindow.
+ */
 #experience-section {
+    --journey-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    --graph-line: color-mix(in srgb, var(--font-secondary-color) 45%, transparent);
+    --journey-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --lane: 14px;
+    --row-pad: clamp(1rem, 0.8rem + 0.8cqi, 1.5rem);
+    /* from the journey's edge out to the site pane's: the globe bleeds into it */
+    --bleed: calc((100cqi - min(1100px, 90cqi)) / 2);
     min-height: 90vh;
-    height: fit-content;
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
-    overflow-x: hidden;
-    color: var(--font-primary-color);
+    color: var(--text-color);
     padding: 5%;
+    /* clip, not hidden: hidden would make a scroller and break the globe's sticky */
+    overflow-x: clip;
 }
 
-.experience-list-container {
-    max-width: 900px;
-    margin: 20px auto;
-    padding: 20px 10px 40px 30px;
-    border-left: 2px solid rgba(255, 255, 255, 0.1);
-    animation: listEntry 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+.journey {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 3cqi, 2.5rem);
+    max-width: 1100px;
+    margin: 1.5rem auto 0;
 }
 
-.no-results {
-    text-align: center;
-    padding: 40px 0;
+.journey-muted {
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
     color: var(--font-secondary-color);
-    font-style: italic;
 }
 
-@keyframes listEntry {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.journey-cmd,
+.trail-cmd {
+    margin: 0 0 0.5rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
 }
 
-.experience-list-item {
-    padding: 30px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    transition: all 0.3s ease;
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    position: relative;
-}
-
-.experience-list-item::before {
-    content: '';
-    position: absolute;
-    left: -37px; /* Align precisely over the container's left border */
-    top: 45px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 5px var(--bg-color); 
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
-    z-index: 1;
-}
-
-.experience-item::before {
-    background: #9b59b6;
-}
-.experience-item:hover::before {
-    box-shadow: 0 0 15px rgba(155, 89, 182, 0.4), 0 0 0 5px var(--bg-color);
-}
-
-.education-item::before {
-    background: #e5c07b;
-}
-.education-item:hover::before {
-    box-shadow: 0 0 15px rgba(229, 192, 123, 0.4), 0 0 0 5px var(--bg-color);
-}
-
-.experience-list-item:hover {
-    border-bottom-color: rgba(255, 255, 255, 0.15);
-}
-
-.experience-list-item:last-child {
-    border-bottom: none;
-}
-
-.list-item-top {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    cursor: pointer;
-    user-select: none;
-    transition: opacity 0.2s ease;
-}
-
-.list-item-top:hover {
-    opacity: 0.85;
-}
-
-.item-title-group {
-    flex: 14;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.experience-logo-container {
-    flex: 1;
-}
-
-.pill-line {
-    width: 100%;
-}
-
-.category-pill {
-    font-size: 0.75rem;
-    padding: 2.5px 10px;
-    border-radius: 50px;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    display: inline-block;
-}
-
-.pill-period {
-    background: rgba(52, 152, 219, 0.08);
-    color: #3498db;
-    border: 1px solid rgba(52, 152, 219, 0.2);
-}
-
-.pill-category.experience {
-    background: rgba(155, 89, 182, 0.08);
-    color: #9b59b6;
-    border: 1px solid rgba(155, 89, 182, 0.2);
-}
-
-.pill-category.education {
-    background: var(--card-bg);
-    color: #e5c07b; /* Gold/yellowish to contrast */
-    border: 1px solid rgba(229, 192, 123, 0.2);
-}
-
-.pill-location {
-    background: rgba(231, 76, 60, 0.08);
-    color: #e74c3c;
-    border: 1px solid rgba(231, 76, 60, 0.2);
-}
-
-.item-title-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.item-role-title {
-    margin: 0;
-    font-size: var(--type-role, 1.25rem);
-    font-weight: 800;
+.journey-cmd span,
+.trail-cmd span {
     color: var(--font-primary-color);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    line-height: 1.2;
 }
 
-.item-company-subtitle {
+/* ===== The log ===== */
+.journey-log {
+    min-width: 0;
+}
+
+.log {
     margin: 0;
-    font-size: var(--type-role-sub, 0.95rem);
-    font-weight: 500;
-    color: var(--font-highlight-color);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    padding: 0;
+    list-style: none;
 }
 
-.item-company-subtitle a {
-    text-decoration: none;
-    color: inherit;
-    transition: opacity 0.2s ease;
+/* Scrolling settles each entry at the middle of the screen, where "being read" is decided. The site pane is the
+   scroller, so it takes the snap; proximity, and only these rows are snap points, so the rest of the site scrolls freely. */
+.site-pane:has(#experience-section) {
+    scroll-snap-type: y proximity;
 }
 
-.item-company-subtitle a:hover {
+.log-row {
+    scroll-snap-align: center;
+}
+
+/* graph | entry (when and where ride on the entry's first line). Rows touch (padding, not gaps) so the graph's lines
+   run on from one to the next. */
+.log-row {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: calc(var(--lanes) * var(--lane)) minmax(0, 1fr);
+    grid-template-areas: "graph body";
+    column-gap: clamp(0.75rem, 0.5rem + 1cqi, 1.25rem);
+}
+
+/* The organisation's logo, faint behind its entry. Flattened to a light silhouette: logos come in any colour. */
+.log-logo {
+    position: absolute;
+    z-index: -1;
+    /* bottom right: where the entry's lines run short */
+    bottom: var(--row-pad);
+    right: 0;
+    height: clamp(2.75rem, 2rem + 3cqi, 4.5rem);
+    max-width: 40%;
+    object-fit: contain;
+    object-position: right bottom;
+    opacity: 0.07;
+    filter: brightness(0) invert(1);
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.3s ease;
+}
+
+.log-row.is-active .log-logo {
+    opacity: 0.13;
+}
+
+/* ▭ experience · remote ……… jan '26 – present · dublin.ie */
+.log-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.1rem 1.5rem;
+    margin-bottom: 0.3rem;
+}
+
+/* plain text, so a narrow line breaks between words (before "⇢ las-palmas.es"), never leading with the "·" */
+.log-when {
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    color: var(--font-secondary-color);
+}
+
+.log-dates {
+    text-transform: lowercase;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.log-row.is-active .log-dates {
+    color: var(--font-primary-color);
+}
+
+.log-where {
     opacity: 0.8;
 }
 
-.experience-content-wrapper {
-    flex-grow: 1;
-    min-width: 0;
-    /* Prevents overflow in flex child */
+.log-team {
+    white-space: nowrap;
 }
 
-.experience-logo-img {
-    height: 48px;
-    width: 48px;
+/* ===== The graph: the main line, branches beside it while an entry overlaps newer ones ===== */
+.log-graph {
+    grid-area: graph;
+    position: relative;
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    --dot-y: calc(var(--row-pad) + 0.75em);
+}
+
+.log-seg {
+    position: absolute;
+    left: calc(var(--at) * var(--lane) + var(--lane) / 2 - 0.75px);
+    width: 1.5px;
+    background: var(--graph-line);
+}
+
+.log-seg.is-full {
+    top: 0;
+    bottom: 0;
+}
+
+.log-seg.is-top {
+    top: 0;
+    height: var(--dot-y);
+}
+
+.log-seg.is-bottom {
+    top: var(--dot-y);
+    bottom: 0;
+}
+
+/* off the main line, across to its lane, then down */
+.log-seg.is-fork {
+    left: calc(var(--lane) / 2 - 0.75px);
+    top: var(--dot-y);
+    bottom: 0;
+    width: calc(var(--at) * var(--lane));
+    border: 1.5px solid var(--graph-line);
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 10px;
+    background: none;
+}
+
+/* two roles at one organisation: a dotted detour off the road from one stop to the next, out to the right and back */
+.log-detour {
+    position: absolute;
+    left: 0;
+    top: var(--dot-y);
+    width: calc(var(--w) * var(--lane));
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: color-mix(in srgb, var(--font-primary-color) 55%, transparent);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 4;
+    stroke-linecap: round;
+}
+
+/* experience: a filled commit; education: a ring */
+.log-dot {
+    position: absolute;
+    left: calc(var(--at) * var(--lane) + var(--lane) / 2);
+    top: var(--dot-y);
+    width: 9px;
+    height: 9px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--font-secondary-color);
     border-radius: 50%;
-    object-fit: contain;
-    background: white;
-    /* Optional: provides contrast for dark logos on dark bg */
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    transition: transform 0.3s ease, border-color 0.3s ease;
+    background: var(--font-secondary-color);
+    translate: -50% -50%;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.education-logo {
-    background: transparent;
+.log-row.is-study .log-dot {
+    background: var(--bg-color);
 }
 
-.experience-list-item:hover .experience-logo-img {
-    transform: scale(1.05);
-    border-color: var(--font-highlight-color);
+.log-row.is-active .log-dot {
+    border-color: var(--font-primary-color);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--font-primary-color) 18%, transparent);
 }
 
-.list-item-content {
-    margin-top: 20px;
+.log-row.is-work.is-active .log-dot {
+    background: var(--font-primary-color);
 }
 
-.experience-chevron {
-    color: var(--font-secondary-color);
+/* ===== The entry ===== */
+.log-body {
+    grid-area: body;
+    min-width: 0;
+    padding-block: var(--row-pad);
+}
+
+.log-kind {
     display: flex;
     align-items: center;
-    justify-content: center;
-    margin-left: auto; /* push to the right edge */
-    padding-left: 15px;
+    gap: 0.4rem;
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    color: var(--font-secondary-color);
 }
 
-.experience-desc {
-    list-style-type: "👉";
-    padding-left: 20px;
-    margin-bottom: 20px;
+.log-title {
+    margin: 0;
+    font-family: var(--font-style);
+    font-size: var(--type-role);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--font-highlight-color);
+    text-wrap: balance;
 }
 
-.experience-desc li {
+.log-org {
+    margin: 0.15rem 0 0;
+    font-size: var(--type-desc);
+    color: var(--font-secondary-color);
+}
+
+.log-org a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.log-org a:hover,
+.log-org a:focus-visible {
+    color: var(--font-primary-color);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.log-points,
+.journey-desc {
+    margin: 0.75rem 0 0;
+    padding-left: 1rem;
+    list-style: '– ';
+}
+
+.log-points {
+    max-width: 68ch;
+}
+
+.log-points li,
+.journey-desc li {
+    margin-bottom: 0.4rem;
     font-size: var(--type-desc, 0.95rem);
     line-height: 1.6;
-    color: var(--font-primary-color);
-    opacity: 0.9;
-    margin-bottom: 8px;
-    padding-left: 8px;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
+    text-wrap: pretty;
 }
 
-.experience-tech {
+.log-points li::marker,
+.journey-desc li::marker {
+    color: var(--font-secondary-color);
+}
+
+/* the figures in a line: what a skim should catch */
+.log-points strong,
+.journey-desc strong {
+    font-weight: 600;
+    color: var(--font-highlight-color);
+}
+
+.journey-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
 }
 
-.tech-pill {
-    font-size: 0.75rem;
-    font-weight: 500;
+.log-tags {
+    margin: 0.75rem 0 0;
+}
+
+.journey-tags li {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--journey-line);
+    border-radius: 6px;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.6;
     color: var(--font-secondary-color);
-    background: rgba(255, 255, 255, 0.03);
-    padding: 3px 12px;
-    border-radius: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-@container site (max-width: 600px) {
-    .list-item-top {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
+/* > cat general-motors   1 testimonial · +7 tech */
+.log-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25ch;
+    margin: 0.75rem 0 0;
+}
+
+.log-cat {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.log-cat-prompt {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
+    color: var(--font-primary-color);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.log-cat:hover,
+.log-cat:focus-visible {
+    color: var(--font-primary-color);
+}
+
+.log-cat:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+.log-cat:hover .log-cat-prompt,
+.log-cat:focus-visible .log-cat-prompt {
+    opacity: 1;
+}
+
+/* ===== The guiding light: a glimpse of the planet, as tall as the screen, held for the section's length =====
+   It spans the whole journey, behind the log: its edge curves down behind the entries, the place sits in the right
+   column. Fades in from the left (so the text stays readable), out before the section's right edge, and at the top
+   and bottom of its screen-tall band. */
+.journey-log {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.trail {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    font-family: var(--mono-font-style);
+}
+
+.trail-globe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--mono-font-style);
+    /* read by the canvas: the planet's edge and the place, as shares of the width */
+    --limb: 0.36;
+    --focus-x: 0.78;
+    /* land dots fade in past the log's text: behind the entries only the curved edge and its glow */
+    --dots-from: 0.6;
+    --dots-full: 0.74;
+    mask-image:
+        linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+        linear-gradient(to right, transparent 15%, #000 52%, #000 85%, transparent 99%);
+    mask-composite: intersect;
+    pointer-events: none;
+}
+
+/* the place you were: a slow ping on its city light (the canvas sets where) */
+.trail-ping {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border: 1px solid var(--font-primary-color);
+    border-radius: 50%;
+    animation: trail-ping 2.4s ease-out infinite;
+    pointer-events: none;
+}
+
+@keyframes trail-ping {
+    from {
+        opacity: 0.8;
+        scale: 0.4;
     }
 
-    .item-role-title {
-        font-size: 1.25rem;
+    to {
+        opacity: 0;
+        scale: 1.5;
+    }
+}
+
+/* a city: a map pin with what you did there (mortarboard, briefcase), its tip on the city (the canvas sets where) */
+.trail-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--font-secondary-color);
+    pointer-events: none;
+}
+
+/* a square with one sharp corner, turned so the corner points down onto the city */
+.trail-pin-head {
+    position: absolute;
+    left: -10px;
+    top: -24px; /* the corner sits 10·√2 px below the centre */
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid currentColor;
+    border-radius: 50% 50% 50% 0;
+    background: var(--bg-color);
+    rotate: -45deg;
+}
+
+.trail-pin-head svg {
+    rotate: 45deg;
+}
+
+.trail-pin-label {
+    position: absolute;
+    left: 13px;
+    top: -21px;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 0 3px var(--bg-color), 0 0 3px var(--bg-color);
+}
+
+.trail-pin[data-flip="true"] .trail-pin-label {
+    left: auto;
+    right: 13px;
+}
+
+.trail-pin.is-seen {
+    color: var(--text-color);
+}
+
+.trail-pin.is-team,
+.trail-pin.is-here {
+    color: var(--font-primary-color);
+}
+
+.trail-pin.is-here .trail-pin-head {
+    background: var(--font-primary-color);
+    border-color: var(--font-primary-color);
+    color: var(--bg-color);
+}
+
+/* $ whereami and its answer, one block at the top of the right column */
+.trail-head {
+    position: absolute;
+    top: 5.5rem;
+    left: 66%;
+    right: 0;
+}
+
+.trail-head .trail-cmd {
+    margin-bottom: 0.35rem;
+}
+
+.trail-readout {
+    margin: 0;
+    font-size: var(--type-meta);
+    line-height: 1.6;
+}
+
+.trail-readout div {
+    display: flex;
+    gap: 1ch;
+}
+
+.trail-readout dt {
+    min-width: 4ch;
+    color: var(--font-secondary-color);
+    text-transform: uppercase;
+}
+
+.trail-readout dd {
+    margin: 0;
+    color: var(--font-secondary-color);
+}
+
+.trail-readout strong {
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.trail-total {
+    margin: 0.4rem 0 0;
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+/* only on small screens */
+.journey-peek {
+    display: none;
+}
+
+/* ===== Inside an entry's FolderWindow ===== */
+.journey-window-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.journey-window-titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.journey-window-title {
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--font-highlight-color);
+}
+
+.journey-window-org {
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-desc, 0.9rem);
+}
+
+.journey-window-org a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.journey-window-org a:hover,
+.journey-window-org a:focus-visible {
+    text-decoration: underline;
+}
+
+.journey-desc {
+    margin: 0 0 1rem;
+}
+
+@container folder-window (max-width: 700px) {
+    .journey-window-title {
+        font-size: 1.35rem;
+    }
+}
+
+/* ===== Collapse ===== */
+/* Small screens: the log has the whole width. The globe waits off to the right, its edge peeking in; a swipe left
+   (or the ‹ tab) slides it over the log, a swipe right or a tap on the log slides it back. */
+@container site (max-width: 900px) {
+    .journey {
+        grid-template-columns: minmax(0, 1fr);
+        touch-action: pan-y;
+    }
+
+    .journey-log,
+    .trail,
+    .journey-peek {
+        grid-area: 1 / 1;
+    }
+
+    .journey-log {
+        transition: translate 0.45s var(--journey-ease), opacity 0.45s ease;
+    }
+
+    .trail {
+        z-index: 2;
+        margin-inline: calc(-1 * var(--bleed));
+        background: color-mix(in srgb, var(--bg-color) 88%, transparent);
+        translate: calc(100% - var(--bleed)) 0;
+        transition: translate 0.45s var(--journey-ease), background-color 0.45s ease;
+    }
+
+    .journey.is-map-open .trail {
+        translate: 0 0;
+    }
+
+    /* slid in, it's the whole screen: only the top and bottom fade */
+    .trail-globe {
+        --limb: 0.03;
+        --focus-x: 0.52;
+        --dots-from: 0;
+        --dots-full: 0;
+        mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    }
+
+    .journey:not(.is-map-open) .trail {
+        background: transparent;
+    }
+
+    .journey.is-map-open .journey-log {
+        translate: -18% 0;
+        opacity: 0.15;
+    }
+
+    .trail-head {
+        top: 5rem;
+        left: calc(var(--bleed) + 0.5rem);
+    }
+
+    /* sideways text on the right edge, a third of the way down (ALFRED's button holds the middle), for the section's
+       length; lit from behind like the globe's edge, so something reads as being there */
+    .journey-peek {
+        position: sticky;
+        z-index: 3;
+        top: 32dvh;
+        justify-self: end;
+        display: block;
+        margin-right: calc(-1 * var(--bleed));
+        padding: 1.25rem 0.3rem 1.25rem 1rem;
+        border: none;
+        background: radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--font-primary-color) 28%, transparent), transparent);
+        font-family: var(--mono-font-style);
+        font-size: var(--type-meta);
+        letter-spacing: 0.08em;
+        color: var(--font-primary-color);
+        cursor: pointer;
+    }
+
+    /* sideways on the text only: on the button it would change how the grid places it */
+    .journey-peek span {
+        display: block;
+        writing-mode: vertical-rl;
+    }
+
+    .journey-peek:focus-visible {
+        outline: 1px dashed var(--font-primary-color);
+        outline-offset: -2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trail-ping {
+        animation: none;
+        opacity: 0.5;
+    }
+
+    .log-dot,
+    .log-dates,
+    .log-logo,
+    .journey-log,
+    .trail {
+        transition: none;
     }
 }

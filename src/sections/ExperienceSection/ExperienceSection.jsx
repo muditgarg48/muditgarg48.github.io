@@ -1,203 +1,234 @@
-import { memo, useState, useMemo } from "react";
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useMemo, useRef, useEffect, useId, Fragment } from "react";
+import { AnimatePresence } from 'framer-motion';
 import './ExperienceSection.css';
 import SectionHeading from '../../components/SectionHeading/SectionHeading';
-import FilterBar from "../../components/FilterBar/FilterBar";
-import useFiltering from "../../hooks/useFiltering";
+import FolderWindow from '../../components/FolderWindow/FolderWindow';
 import TestimonialCarousel from './TestimonialCarousel';
-import ChevronIcon from "../../assets/svg/ChevronIcon";
+import JourneyTrail from './JourneyTrail';
+import KindIcon, { KIND } from './KindIcon';
+import { buildJourney, entryLeaf, FIGURE } from './journeyUtils';
 
-const ItemEyebrow = memo(({ start, end, category, location }) => {
-    return (
-        <div className="pill-line" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
-            {category && (
-                <span className={`category-pill pill-category ${category}`}>
-                    {category}
-                </span>
-            )}
-            {(start || end) && (
-                <span className="category-pill pill-period">
-                    {start ? `${start} - ` : ''}{end}
-                </span>
-            )}
-            {location && (
-                <span className="category-pill pill-location">
-                    📍 {location}
-                </span>
-            )}
-        </div>
-    );
-});
+const list = (value) => [].concat(value ?? []);
+const TAGS_SHOWN = 6;
+const count = (n, word) => n > 0 && `${n} ${word}${n === 1 ? '' : 's'}`;
 
-const ProjectTechStack = memo(({ tech_stack }) => {
-    if (!tech_stack || tech_stack.length === 0) return null;
-    return (
-        <div className="experience-tech">
-            {
-                tech_stack.map((tech, index) => (
-                    <span key={index} className="tech-pill">{tech}</span>
-                ))
-            }
-        </div>
-    );
-});
+// The numbers in a line, set apart so a skim catches them
+const Figures = ({ text }) => text.split(FIGURE).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>));
 
-const ExperienceListItem = memo(({ item, isExpanded, onToggle }) => {
-    const { category, name, domain, website, start, end, desc, tech, testimonials, location, logo } = item;
+const dates = (entry) => `${entry.start || 'until'}${entry.start ? ' – ' : ' '}${entry.end}`;
 
-    let displayTitle = item.role;
-    if (category === 'education') {
-        displayTitle = item.major ? `${item.degree} in ${item.major}` : item.degree;
-    }
+// What the log shows of an entry, and what only its window has
+function split(entry) {
+    const desc = list(entry.desc);
+    // a coursework list is a transcript, not something done: window only
+    const points = entry.kind === 'study' ? desc.filter((line) => !/^relevant coursework/i.test(line)) : desc;
+    const tech = list(entry.tech);
+    const testimonials = count(list(entry.testimonials).length, 'testimonial');
+    // expanded: what the window adds; collapsed: what the window holds
+    const more = [desc.length > points.length && 'coursework', tech.length > TAGS_SHOWN && `+${tech.length - TAGS_SHOWN} tech`, testimonials].filter(Boolean);
+    const summary = [count(points.length, 'point'), tech.length > 0 && `${tech.length} tech`, testimonials].filter(Boolean);
+    return { points, tags: tech.slice(0, TAGS_SHOWN), more, summary };
+}
 
-    const logoLink = logo || (domain ? `https://cdn.brandfetch.io/${domain}` : null);
+// The whole entry: ~/mudit/journey/dublin.ie/general-motors
+const EntryWindow = ({ row, origin, onClose }) => {
+    const { entry, where, team } = row;
+    const titleId = useId();
+    const mode = entry.mode?.toLowerCase();
+    const desc = list(entry.desc);
+    const tech = list(entry.tech);
+    const testimonials = list(entry.testimonials);
 
     return (
-        <div className={`experience-list-item ${category}-item ${isExpanded ? 'active' : ''}`}>
-
-            <div className="experience-content-wrapper">
-                <div className="list-item-top" onClick={onToggle}>
-                    {logoLink && (
-                        <div className="experience-logo-container">
-                            <img
-                                src={logoLink}
-                                alt={`${name} logo`}
-                                className={`experience-logo-img ${category}-logo`}
-                                loading="lazy"
-                                onError={(e) => { e.target.style.display = 'none'; }}
-                            />
-                        </div>
-                    )}
-                    <div className="item-title-group">
-                        <ItemEyebrow start={start} end={end} category={category} location={location} />
-                        <div className="item-title-wrapper">
-                            <h3 className="item-role-title">
-                                {displayTitle}
-                            </h3>
-                            {name && (
-                                <h4 className="item-company-subtitle">
-                                    {website ? (
-                                        <a href={website} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}>{name}</a>
-                                    ) : (
-                                        name
-                                    )}
-                                </h4>
-                            )}
-                        </div>
-                    </div>
-                    <div className="experience-chevron">
-                        <ChevronIcon style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s ease' }} />
-                    </div>
+        <FolderWindow
+            root={`~/mudit/journey/${where?.host ?? '*'}/`}
+            leaf={entryLeaf(entry)}
+            labelledBy={titleId}
+            origin={origin}
+            onClose={onClose}
+            closeLabel={`Close ${entry.title}`}
+            watermark={entry.logo}
+        >
+            <header className="journey-window-head">
+                <p className="journey-muted">
+                    {[KIND[entry.kind].label, mode && (team ? `${mode}, team in ${team.name.toLowerCase()}` : mode)].filter(Boolean).join(' · ')}
+                </p>
+                <div className="journey-window-titlerow">
+                    <h2 id={titleId} className="journey-window-title">{entry.title}</h2>
+                    <p className="journey-muted">{dates(entry)}</p>
                 </div>
-
-                <AnimatePresence initial={false}>
-                    {isExpanded && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: "easeInOut" }}
-                            style={{ overflow: 'hidden' }}
-                        >
-                            <div className="list-item-content">
-                                {desc && desc.length > 0 && (
-                                    <ul className="experience-desc">
-                                        {desc.map((line, index) => (
-                                            <li key={index}>{line}</li>
-                                        ))}
-                                    </ul>
-                                )}
-
-                                <ProjectTechStack tech_stack={tech} />
-
-                                {testimonials && testimonials.length > 0 && (
-                                    <TestimonialCarousel testimonials={testimonials} />
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-        </div>
+                <p className="journey-window-org">
+                    {entry.website
+                        ? <a href={entry.website} target="_blank" rel="noreferrer">{entry.name} ↗</a>
+                        : entry.name}
+                    {entry.location && <span className="journey-muted"> · {entry.location}</span>}
+                </p>
+            </header>
+            {desc.length > 0 && <ul className="journey-desc">{desc.map((line) => <li key={line}><Figures text={line} /></li>)}</ul>}
+            {tech.length > 0 && <ul className="journey-tags">{tech.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {testimonials.length > 0 && <TestimonialCarousel testimonials={testimonials} />}
+        </FolderWindow>
     );
-});
-
-const parseDate = (dateStr) => {
-    if (!dateStr) return -Infinity; // Early school dates often missing or just ""
-    if (dateStr.toLowerCase() === 'present') return Infinity;
-    const match = dateStr.match(/([a-zA-Z]+)\s*'(\d{2})/);
-    if (match) {
-        const monthMap = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
-        const monthStr = match[1].slice(0, 4).toLowerCase(); // 'sept' is 4 chars
-        let monthIndex = monthMap[monthStr];
-        if (monthIndex === undefined) monthIndex = monthMap[match[1].slice(0, 3).toLowerCase()] || 0;
-        const year = 2000 + parseInt(match[2], 10);
-        return new Date(year, monthIndex).getTime();
-    }
-    return 0; // Fallback if format is entirely unmatched
 };
 
+// Roles one after another at the same organisation (Gravitad: two roles) are two stops on one stretch of road
+const sameOrg = (a, b) => Boolean(a && b && a.entry.kind === b.entry.kind && a.entry.name === b.entry.name);
+
+// The dotted detour from this role's commit to the next (older) one at the same organisation: out to the right of
+// the graph and back. Both dots sit at --dot-y in their rows, so it spans exactly this row's height. Lane units across.
+const Detour = ({ from, to }) => {
+    const out = Math.max(from, to) + 1.3;
+    return (
+        <svg className="log-detour" viewBox={`0 0 ${out + 0.2} 100`} preserveAspectRatio="none" style={{ '--w': out + 0.2 }}>
+            <path
+                d={`M${from + 0.5} 0 C${out} 0 ${out} 0 ${out} 18 L${out} 82 C${out} 100 ${out} 100 ${to + 0.5} 100`}
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
+    );
+};
+
+// One entry in the log: its commit on the graph | what was done. Only the latest is open; the rest are a heading and
+// a `cat` into their window. Roles at one organisation share a detour, and only the last shows the logo.
+const Row = ({ row, index, open, detourTo, showLogo, active, onActive, onOpen }) => {
+    const { entry, where, team } = row;
+    const { points, tags, more, summary } = split(entry);
+    const kind = KIND[entry.kind];
+    const mode = entry.kind === 'work' && entry.mode?.toLowerCase();
+    const note = open ? more : summary;
+
+    return (
+        <li
+            className={`log-row is-${entry.kind}${active ? ' is-active' : ''}${open ? '' : ' is-closed'}`}
+            data-index={index}
+            onPointerEnter={() => onActive(index)}
+            onFocus={() => onActive(index)}
+        >
+            {showLogo && entry.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="log-logo" src={entry.logo} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            )}
+            <div className="log-graph" aria-hidden="true">
+                {row.segs.map((seg) => (
+                    <span key={`${seg.lane}${seg.kind}`} className={`log-seg is-${seg.kind}`} style={{ '--at': seg.lane }} />
+                ))}
+                {detourTo != null && <Detour from={row.lane} to={detourTo} />}
+                <span className="log-dot" style={{ '--at': row.lane }} />
+            </div>
+
+            <div className="log-body">
+                {/* what kind on the left, when and where on the right; they stack when there's no room */}
+                <div className="log-head">
+                    <p className="log-kind">
+                        <KindIcon kind={entry.kind} />
+                        {[kind.label, mode].filter(Boolean).join(' · ')}
+                    </p>
+                    <p className="log-when">
+                        <span className="log-dates">{dates(entry)}</span>{' '}
+                        <span className="log-where">
+                            {/* no geo: work with no single place (clients anywhere) */}
+                            · {where ? where.host : 'anywhere'}
+                            {team && <span className="log-team"> ⇢ {team.host}</span>}
+                        </span>
+                    </p>
+                </div>
+                <h3 className="log-title">{entry.title}</h3>
+                <p className="log-org">
+                    {entry.website ? <a href={entry.website} target="_blank" rel="noreferrer">{entry.name}<span aria-hidden="true"> ↗</span></a> : entry.name}
+                </p>
+                {open && points.length > 0 && (
+                    <ul className="log-points">
+                        {points.map((line) => <li key={line}><Figures text={line} /></li>)}
+                    </ul>
+                )}
+                {open && tags.length > 0 && <ul className="journey-tags log-tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+                {(!open || more.length > 0) && (
+                    <p className="log-more">
+                        <button type="button" className="log-cat" onClick={(e) => onOpen(row, e.currentTarget.getBoundingClientRect())}>
+                            <span className="log-cat-prompt" aria-hidden="true">&gt;</span>
+                            cat {entryLeaf(entry)}
+                        </button>
+                        {note.length > 0 && <span className="journey-muted">{note.join(' · ')}</span>}
+                    </p>
+                )}
+            </div>
+        </li>
+    );
+};
+
+// design.md §10: the journey as `git log --graph`. What was done leads; where it happened is the guiding light beside it.
 const ExperienceSection = ({ experience_data, education_history }) => {
-    const [expandedIndex, setExpandedIndex] = useState(0);
+    const journey = useMemo(() => buildJourney(experience_data, education_history), [experience_data, education_history]);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [opened, setOpened] = useState(null); // { row, origin }
+    const [mapOpen, setMapOpen] = useState(false); // small screens: the globe slid in over the log
+    const logRef = useRef(null);
+    const touchRef = useRef(null);
 
-    const unifiedData = useMemo(() => {
-        const exps = (experience_data || []).map(e => ({ ...e, category: 'experience' }));
-        const edus = (education_history || []).map(e => ({ ...e, category: 'education' }));
-        return [...exps, ...edus];
-    }, [experience_data, education_history]);
-
-    const filteringConfig = useMemo(() => ({
-        searchFields: ['name', 'role', 'degree', 'major', 'desc'],
-        filterLogic: {
-            'Experiences': (item) => item.category === 'experience',
-            'Education': (item) => item.category === 'education'
-        },
-        sortLogic: {
-            'Newest': (a, b) => parseDate(b.end) - parseDate(a.end),
-            'Oldest': (a, b) => parseDate(a.end) - parseDate(b.end)
-        }
-    }), []);
-
-    const {
-        searchTerm, setSearchTerm,
-        sortBy, setSortBy,
-        filter, setFilter,
-        filteredData
-    } = useFiltering(unifiedData, filteringConfig);
-
-    const toggleExpand = (index) => {
-        setExpandedIndex(current => current === index ? null : index);
+    // Small screens: a sideways swipe slides the globe in (left) or out (right); vertical scrolling is left alone
+    const onTouchStart = (e) => { touchRef.current = [e.touches[0].clientX, e.touches[0].clientY]; };
+    const onTouchEnd = (e) => {
+        if (!touchRef.current) return;
+        const dx = e.changedTouches[0].clientX - touchRef.current[0];
+        const dy = e.changedTouches[0].clientY - touchRef.current[1];
+        touchRef.current = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setMapOpen(dx < 0);
     };
+
+    // The entry crossing the middle of the screen is the one being read. Viewport root: the site pane isn't the
+    // scroller in every layout, and a root that isn't an ancestor never fires.
+    useEffect(() => {
+        const rows = logRef.current?.querySelectorAll('.log-row');
+        if (!rows?.length) return;
+        const observer = new IntersectionObserver(
+            (seen) => seen.forEach((e) => e.isIntersecting && setActiveIndex(Number(e.target.dataset.index))),
+            { rootMargin: '-45% 0px -50% 0px' }
+        );
+        rows.forEach((row) => observer.observe(row));
+        return () => observer.disconnect();
+    }, [journey]);
 
     return (
         <div id="experience-section">
             <SectionHeading section_name="JOURNEY" />
 
-            <FilterBar 
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                sortBy={sortBy}
-                setSortBy={setSortBy}
-                sortOptions={['Newest', 'Oldest']}
-                filter={filter}
-                setFilter={setFilter}
-                filterOptions={['All', 'Experiences', 'Education']}
-                placeholder="Search journey..."
-            />
-
-            <div className="experience-list-container" key={filter}>
-                {filteredData.map((item, index) => (
-                    <ExperienceListItem 
-                        key={`${item.category}-${item.name}-${index}`} 
-                        item={item} 
-                        isExpanded={expandedIndex === index}
-                        onToggle={() => toggleExpand(index)}
-                    />
-                ))}
-                {filteredData.length === 0 && (
-                    <div className="no-results">No journey items found matching your criteria.</div>
-                )}
+            <div className={`journey${mapOpen ? ' is-map-open' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+                <div className="journey-log" onClickCapture={(e) => { if (mapOpen) { e.preventDefault(); e.stopPropagation(); setMapOpen(false); } }}>
+                    <p className="journey-cmd" aria-hidden="true"><span>$</span> git log --graph</p>
+                    <ol ref={logRef} className="log" style={{ '--lanes': journey.lanes }}>
+                        {journey.rows.map((row, i, rows) => {
+                            const next = rows[i + 1];
+                            return (
+                                <Row
+                                    key={row.entry.key}
+                                    row={row}
+                                    index={i}
+                                    open={i === 0}
+                                    detourTo={sameOrg(row, next) ? next.lane : null}
+                                    showLogo={!sameOrg(row, next)}
+                                    active={i === activeIndex}
+                                    onActive={setActiveIndex}
+                                    onOpen={(r, rect) => setOpened({ row: r, origin: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } })}
+                                />
+                            );
+                        })}
+                    </ol>
+                </div>
+                <JourneyTrail journey={journey} active={journey.rows[activeIndex]} />
+                <button
+                    type="button"
+                    className="journey-peek"
+                    aria-expanded={mapOpen}
+                    aria-label={mapOpen ? 'Back to the log' : 'Show where this happened'}
+                    onClick={() => setMapOpen(!mapOpen)}
+                >
+                    <span aria-hidden="true">{mapOpen ? 'git log' : 'whereami'}</span>
+                </button>
             </div>
+
+            <AnimatePresence>
+                {opened && <EntryWindow key={opened.row.entry.key} row={opened.row} origin={opened.origin} onClose={() => setOpened(null)} />}
+            </AnimatePresence>
         </div>
     );
 };

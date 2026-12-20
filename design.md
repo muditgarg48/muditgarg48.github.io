@@ -19,7 +19,7 @@ Three rules hold it together:
 | Hero / Welcome | boot screen, spec sheet | `~/mudit` | 2 |
 | About | `README` | `~/mudit/about` | — |
 | Skills (SkillGraph) | dependency graph | inside about | — |
-| Journey (Experience) | geolocated log: globe → city | `~/mudit/journey` | 5 |
+| Journey (Experience) | `git log --graph`, with a `whereami` map beside it | `~/mudit/journey` | 5 |
 | Projects | folders on a desk | `~/mudit/projects` | 3 |
 | Certificates | filing cabinet, drawers by sort key | `~/mudit/certificates` | 4 |
 | Footer | status bar / crowd scene | — | deferred |
@@ -103,7 +103,7 @@ The site pane **shrinks when ALFRED's dock opens**, so the viewport width lies t
 | `md` | 640–1000px | two columns where it makes sense; metaphors fully on |
 | `lg` | > 1000px | full layouts |
 
-4. **Every metaphor has a collapsed form.** Folders → a list (`ls -l`). Cabinet → a stack of tabs. Globe → a stepped list of cities with a small map. Collapse; don't cram.
+4. **Every metaphor has a collapsed form.** Folders → a list (`ls -l`). Cabinet → a stack of tabs. Journey → the map moves above the log, the dates above each entry. Collapse; don't cram.
 5. **Touch has no hover.** Every hover reveal also opens on tap or focus.
 6. **Reduced motion:** the state changes still happen, just without the motion.
 
@@ -113,33 +113,87 @@ The site pane **shrinks when ALFRED's dock opens**, so the viewport width lies t
 2. **Hero.** The prompt. See §12. *(done, committed)*
 3. **Project folders.** See §13. *(built, in review)*
 4. **Certificate cabinet.** See §14. *(cabinet built, in review; FilterBar restyle next)*
-5. **Journey: globe → city.** See §10.
+5. **Journey: the log.** See §10. *(rebuilt 2026-12-19, in review; the interactive globe it replaced is in the changelog)*
 6. *(deferred)* Footer status bar plus the crowd scene. See the memory notes.
 
-## 10. Journey: geolocation detail
+## 10. Journey: the log, with where as a guiding light
 
-The globe has to zoom into **city level**, not just country. That rules out globe-only libraries (cobe, globe.gl). The plan is **MapLibre GL v5**, which does globe projection and street-level zoom in a single engine, with free vector tiles (OpenFreeMap, no API key) and a dark/light style tinted to the palette. It is lazy-loaded only when the Journey section gets near the viewport.
+**Why it changed (2026-12-19):** the interactive globe gave the drama to the least important part (school → college flights) and squeezed the career into one zoomed-in city; what was done sat behind clicks as a one-line tooltip; and the geography kept fighting the story (a remote job drawn as a trip). What was done leads now; where is a small light beside it.
 
-On scroll, each timeline entry flies the camera: globe → country → city → campus/office pin, with a mono readout (`DUBLIN 53.3438°N 6.2546°W`). An arc is drawn between consecutive stops.
+```
+$ git log --graph                                              ┌ $ whereami ──────────────┐
+jan '26 – present   ●  ▭ experience · remote                   │  · · · ·· · · · · ·      │
+        dublin.ie   │  Software Engineer, Consultant and …     │ ·· ◉ dublin.ie ·· · ·    │
+                    │  Self Employed ↗                         │  ⇣ ·  ·  ·   ╲  · ·     │
+                    │  – Consulted clients … up to 60-80% …    │  ○ las-palmas.es ╲ · ·   │
+                    │  [Web Development] [App Development] …   │  · ·   ·    patiala.in ● │
+                    │                                          │              ● kanpur.in│
+jan '23 – aug '23   ●╮╮ ▭ experience · hybrid                  │ LOC  dublin.ie 53.35°N … │
+        dublin.ie   ││││ Software Engineer Intern              │ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  │
+                    │││  General Motors ↗ · 3 points · tags    │ 3 cities · 7,461 km · 1… │
+                    │││  > cat general-motors  1 testimonial   └──────────────────────────┘
+sept '21 – aug '23  │○│ ⌂ education  B.A.I. in Computer Engineering …
+aug '19 – aug '23   │ ○ ⌂ education  B.Tech. in Computer Engineering …
+```
 
-Stops (from experience_data.json and education_history.json):
+- **The log** (`<ol>`, newest first, by start date): every entry from experience_data + education_history, placed or not. A row is two columns: **the graph** | **the entry**. (2026-12-20: the 8.5rem dates column is gone; its width went to the content.) **When and where** ride on the entry's first line, right of the kicker: `▭ experience · hybrid ……… jan '23 – aug '23 · dublin.ie` (mono, lowercase, dates accent on the row being read, `⇢ las-palmas.es` for a remote team). Narrow, they wrap under the kicker as plain text.
+- **Roles at one organisation are two stops on one stretch of road** (2026-12-20): neighbouring rows with the same `name` and kind get a dotted detour (accent, 55%) from one commit out to the right of the graph and back into the next (a free-floating side bulge was tried and looked detached; an SVG in the upper row's graph, `preserveAspectRatio="none"` with a non-scaling stroke; both dots sit at `--dot-y`, so it spans exactly that row). Each role keeps its org line; only the last shows the logo. (A shared company heading row was tried first and dropped: it floated.) It's not a branch: branches mean time overlap only (an entry still running when a newer one started), so the graph keeps saying what ran in parallel.
+- **Only the latest entry is open** (2026-12-20). The rest show their kicker, when and where, title and org, then `> cat <leaf>  3 points · 13 tech · 1 testimonial`; the window has the rest.
+- **The entry:** a mono kicker (glyph + `experience · hybrid` / `education`), the role or degree (Geist 600, `--type-role`), the org (links out), then **every point inline**: what was done is the content, not a tooltip. Figures in a line (`96.4%`, `top 10`, `200+`, `60-80%`; regex `FIGURE`) are set in highlight colour so a skim catches them. Education drops its `Relevant Coursework` line from the log (a transcript, not something done). Tech: the first 6 as hairline tags.
+- **`> cat <leaf>`** opens the entry's FolderWindow (`~/mudit/journey/<host>/<leaf>`: every point, every tag, testimonials, the logo watermark). On the open entry it only shows when the window has more than the row: `coursework · +7 tech · 1 testimonial`.
+- **The graph is `git log --graph` for a life:** each entry is a commit at its start date. An entry still running when newer ones started (the B.Tech and B.A.I. during the IEP years, both alongside GM) becomes a **branch**: it forks off the main line at the newest row it overlaps and ends at its own row. Lanes are assigned greedily (`layoutGraph`), three here. Filled dot = experience, ring = education; the row being read turns its dot accent with a soft halo. The lines are spans in the row (rows touch, padding not gaps) and a fork is one bordered, rounded corner, so there's no SVG and nothing to measure.
+- **Which row is "being read":** the one crossing the middle of the viewport (IntersectionObserver, `-45% 0px -50%`), or whichever the pointer or focus is on.
+- **Scroll snap (2026-12-20):** each row settles centred on the screen, right in the "being read" band. `scroll-snap-type: y proximity` on the site pane (it's the scroller) via `:has(#experience-section)`, `scroll-snap-align: center` on rows only, so the rest of the site scrolls freely and nav jumps still land.
+- **The guiding light (`JourneyTrail`, `aria-hidden`: it repeats the log):** a glimpse of the planet's edge (2026-12-20, after a photo of Earth's limb at night, mirrored), no card. It's as tall as the screen and sticky for the length of the section (`top: 0; height: 100dvh`), and spans the whole journey **behind the log** (both grid columns, log above it): the planet's edge curves down behind the entries (`--limb: 0.36` of the width), the place sits in the open right column (`--focus-x: 0.78`). It fades in from the left so the text stays readable, out before the section's right edge, and at its top and bottom (one CSS mask, two gradients intersected). The canvas reads `--limb`/`--focus-x` from CSS, so each layout sets its own. **Calm behind the text (2026-12-20):** land dots only come in past the log (`--dots-from: 0.6` → `--dots-full: 0.74` of the width; 0 on small screens), so behind the entries just the curved edge and its glow show; land is dim (alpha 0.1–0.48) so the cities lead; labels get a page-colour halo; the readout sits under `$ whereami` as one block at the top of the right column.
+  - **Canvas 2D, drawn only on change** (a turn, a resize): no frame loop at rest. Orthographic projection done by hand: turn the focus to face you, then swing it left of centre so the planet's left edge (with a thin 16px rim of lit air, kept inside the canvas) shows. Night-side body gradient; land as dots that shrink and fade toward the edge.
+  - **Land:** the whole world at 1° on an equal-area grid (round(360·cos lat) cells per row), 11,866 dots, baked into `journeyUtils.js` as a 3.9 KB run-length mask from world-atlas land-50m. Islands smaller than a cell (Gran Canaria) get no dot. No tiles, no WebGL, no fetch.
+  - **Turning:** the focus is the entry's city (between it and the remote team's city when there is one). A move eases in/out (cubic), 0.7–1.6s by distance, pulling back up to 40% on long ones; reduced motion jumps. **Work with no place** (freelance: clients anywhere) pulls back to the whole route: the globe shrinks 60% around the mean of the cities, and the readout says `LOC anywhere remote`.
+  - **Cities are map pins** (HTML, moved by the draw; 2026-12-20): a teardrop with the kind icon (mortarboard / briefcase, `KindIcon.jsx`, shared with the log) of what you did there: the entry being read, `work` for a remote team, else the latest entry there. Here: accent fill; remote team: accent outline; visited: text colour; not yet: muted. Mono host label to the right, flipped left when another city sits just to its right (patiala.in). Pins fade in with the land dots (`--dots-from`), so none land on the text. The canvas keeps a soft city light under visited ones and the ping on the current one.
+  - **Legs**, bowed toward the top, light up as the reading reaches them. A remote job somewhere else is a **link, not a move**: dashed, lit only while that entry is read, and you stay where you were (no flight there and back). `km` counts only what was travelled.
+  - **Readout:** `LOC dublin.ie 53.35°N 6.26°W`, `TEAM las-palmas.es remote` when there is one, then `3 cities · 7,461 km travelled · 1 remote`.
+- **Data (2026-12-20): one source, no journey file.** Each entry in experience_data / education_history says where you were in its own `geo` (`{ city, host, lat, lng }`, city centre), and a remote team elsewhere in `team_geo` (Gravitad → Las Palmas). The journey's order is the entries' `start` dates. A new job = one entry in one file. Fields are **added only** (nothing renamed or reshaped), so the old site and v2 keep working and the RAG gets the places as text; both files' `_meta` describe them. They're live in portfolio_data (2026-12-20); `page.js` fetches them like every other file (the `data-drafts/` stand-ins are gone). New fields get drafted the same way: a copy in `data-drafts/` until pasted into portfolio_data. An entry without `geo` is work with no single place: its row says `anywhere` (Self Employed: `location: "Remote"`, no `geo`). `journey_data.json` is gone.
+- **Logos:** each organisation's logo sits faint behind its entry, bottom right, where the lines run short (light silhouette, 7%, 13% on the row being read). From the entry's `logo` field only (experience_data gained them: GM's wordmark SVG from Wikimedia, Gravitad's white PNG). Not by domain: brandfetch now redirects unregistered sites to its hotlinking guidelines, which read as a grey box. Hidden if it fails to load.
+- **Collapse:** ≤900px (site width) the log takes the whole width and the globe waits off to the right, its lit edge peeking into the section's right padding, with a tab on the right edge (sticky, a third down the screen; ALFRED holds the middle): sideways mono text, `whereami` (`git log` when open), on an accent glow from the edge like the globe's lit air. A swipe left (horizontal, >50px, clearly more sideways than down) or the tab slides it over the log; a swipe right, the tab or a tap on the dimmed log slides it back.- **Motion:** colour transitions only; the ping stops under reduced motion.
+- **Removed with the globe:** MapLibre (the dependency), the WebGL flight layer, OSRM walking routes, the whois card, the traceroute strip, full screen, 2D/3D.
 
-| # | When | Place | Pin | Coords (approx., verify) |
-|---|---|---|---|---|
-| 1 | –Jun '19 | Kanpur, Uttar Pradesh, IN | Sheiling House School | 26.45°N, 80.33°E (city) |
-| 2 | Aug '19–Aug '21 | Patiala, Punjab, IN | Thapar Institute | 30.355°N, 76.365°E |
-| 3 | Sept '21–Jun '24 | Dublin, IE | Trinity College Dublin | 53.3438°N, 6.2546°W |
-| 3a | Jan–Aug '23 | Dublin, IE | General Motors | ? (office location needed) |
-| 4 | Jan '25–Jan '26 | Ireland (remote) | Gravitad Systems | ? (city needed) |
-| 5 | Jan '26– | New Delhi, IN (remote) | Self-employed | 28.61°N, 77.21°E |
+### Superseded: the interactive globe (2026-11-30 → 2026-12-18), kept for the record
 
-Open data questions (answer before phase 5):
-- GM's office: which part of Dublin?
-- Gravitad (remote, "Ireland"): which city were you in?
-- Where were you between Jun '24 and Jan '25?
-- Should coordinates go into portfolio_data (a `geo: {lat, lng}` field) or stay local to this repo? Recommendation: portfolio_data, so ALFRED can use them too.
+**Data + paths (2026-12-05), on top of step A:**
+- **One source for places:** `journey_data.json` (portfolio_data; draft in `data-drafts/` until pushed, `page.js` falls back to it). It holds `cities` (centre + `host`), `places` inside each city (exact site, or null = centre; `~` = home, kept city level), and `stops` in journey order, each pointing at its entry (`from`, `name`, `start` when the name repeats) plus an optional `team`. No coordinates, city names or team locations in code. A stop with a bad reference is dropped and its entry shows as `* * *`.
+- **Stops, not cities:** the strip lists one stop per entry (`dublin.ie/trinity`, `dublin.ie/gm` …). City pins stay weather-map style; sites with coordinates get a ringed dot that shows from z11, where the city halo steps back. Cards exist for a city (everything there) and for a place.
+- **Legs:** different city = flight, a ribbon raised off the globe (custom WebGL layer, peak 12% of the distance) over a faint dashed ground shadow. In 2D a flight bows north instead (height can't show from above). Same city = a solid path on the ground, along the streets (walking route from the public OSRM server, fetched per pair of places; straight until it answers or if it fails). Moving between two places in one city is a straight glide at the current zoom (following the road's turns felt shaky), pulling back at most one level to keep the road in view. Across cities, flyTo's default curve: it pulls back only as far as the distance needs. Strip: same-city hops shorten to `/gm`, each hop carries an education (mortarboard) or experience (briefcase) glyph, and the strip wraps so every hop shows (phones scroll); the readout rides on the strip. Same place = nothing.
+- **Motion:** every camera move eases in, runs fast, eases out (cubic).
 
-Mobile: the map shrinks to a fixed-height strip above a stepped list. Tapping a stop flies there. There's no scroll-jacking.
+**Step A (2026-11-30), replaces the layout below:** the map is the section, one interactive panel like the skill graph.
+- **Panel** = a `<dialog>`: `open` in place on the page (attribute, not `show()`, which would pull focus), `showModal()` for full screen (top layer, so the Reveal/mode transforms can't trap it). The map element never moves, so MapLibre only resizes. Esc leaves full screen. The site pane's scroll is held while full screen.
+- **Toolbar** (mirrors the skill graph): 2D (flat mercator, top-down) | 3D (globe; flights to a city tilt 45°; buildings extrude from z14), whole route, full screen.
+- **Gestures:** drag/rotate/zoom are on. On the page MapLibre's cooperative gestures (ctrl/⌘ + scroll, two fingers on touch) keep the page scrolling; full screen turns them off.
+- **Pins** open a `whois dublin.ie` card (a MapLibre popup, always above the pin; the camera parks the city low so it fits). Its entries hang as a tree; each opens the shared **FolderWindow** at `~/mudit/journey/<host>/<org>[/<degree>]` with role, org link, dates, mode, description, tech and testimonials, the company logo as watermark.
+- **The traceroute** became a strip along the bottom of the panel (`$ traceroute 1 kanpur.in › 2 patiala.in › …`): the keyboard/screen-reader way in (picking a hop by keyboard moves focus into its card), and the future `replay` timeline (step B). Credits are an ⓘ at its end.
+- Readout bottom-left; the old list beside the map, its tree and per-entry accordion are gone.
+
+**Superseded first build (kept for the record):** a `traceroute` beside a globe.
+
+```
+$ traceroute mudit                              ┌──────── map ────────┐
+traceroute to new-delhi.in, 4 hops, city level  │   globe → city      │
+ 1  kanpur.in     26.45°N 80.33°E      –2019     │        ◉ DUBLIN     │
+    └ Higher Secondary … · Sheiling House        │                     │
+ 2  patiala.in    30.34°N 76.39°E  2019–2023     │ DUBLIN 53.3498°N …  │
+ 3  dublin.ie     53.35°N  6.26°W  2021–2026     └─────────────────────┘
+    ├ B.A.I. · Trinity   ├ Intern · General Motors · hybrid
+    ├ M.A.I. · Trinity   └ Consultant · Gravitad · remote, team in las palmas, es
+ 4  new-delhi.in  28.61°N 77.21°E   2026–now
+```
+
+- **City level only.** One hop per city, ordered by when you first got there. A pin sits at the city centre, the way a weather presenter marks a city: a dot, a soft pulsing halo over the vicinity, the name. No campus/office pins until within-city jumps are designed.
+- **Mapping data to cities** (`journeyUtils.js`, `CITIES`): matched on the entry's `location` text, city before country. `Ireland` → Dublin (Gravitad was remote from Dublin), `India` → New Delhi. `REMOTE_TEAM` adds "team in las palmas, es" for Gravitad. An unmatched location becomes a `* * *  request timed out` hop rather than vanishing. Coordinates live in this repo for now (`shortcut:` comment marks moving them to portfolio_data).
+- **The gap** (Oct '24 graduation → Jan '25 Gravitad) gets no hop and no label; it only shows in the dates.
+- **Interaction:** click a hop to fly there, click it again (or `whole route`) to return to the globe. Opening an entry also flies to its city. Pins on the map are clickable too. No scroll-driven camera and no map gestures (`interactive: false`), so nothing traps the page scroll.
+- **Map:** MapLibre GL v6 globe, a custom minimal style on OpenFreeMap vector tiles in the site palette (land = card, water = surface, settled country borders, dashed state lines, accent-tinted built-up areas, neighbouring town names from z7). The route is a dashed great-circle line. The worker loads from unpkg (same pattern as react-pdf). Credit line: OpenFreeMap © OpenMapTiles © OpenStreetMap.
+- **Loading:** `JourneyMap` is its own `next/dynamic` chunk (`ssr: false`), mounted once the map box is within 800px of the viewport. Until then the box shows its glow and the readout.
+- **Collapse:** ≤900px the map is a 16rem strip above the hops (not sticky); ≤560px 13rem, hop coordinates hidden (the map readout has them), entry dates wrap under the title, the credit drops to the bottom edge.
+- **Only dark:** Journey shows only in recruiter mode, so the style has one (dark) palette, read from the CSS variables at mount.
 
 ## 11. Changelog
 
@@ -161,6 +215,15 @@ Mobile: the map shrinks to a fixed-height strip above a stepped list. Tapping a 
 - 2026-11-29: status dot on the folder captions too; `.git` label moved above its full-width log; `hive` short name; own fading scrim instead of `::backdrop`.
 - 2026-11-30: Phase 4. Certificates became a filing cabinet (§14): drawer handles (year / issuer / type) replace the sort and year filter, front-view stacks of S-curve-tabbed folders, and a folder-shaped window with the PDF and details. The flip cards are gone. The modal logic moved to `hooks/useModalWindow.js`, shared with the project window.
 - 2026-11-30: cabinet: one continuous run of folders with guide cards per group (no boxes), a cabinet unit of drawer fronts instead of tab handles, hover lift without a gap. Both windows became one `FolderWindow` (§15): path tab left, `cd ..` tab right with the parent-folder arrow; the projects title bar and the certificates pocket are gone.
+- 2026-11-30: Phase 5. Journey became a `traceroute` of cities beside a MapLibre globe (§10). The accordion, search, sort and filter pills are gone.
+- 2026-11-30: Journey step A: the map became the whole section (interactive, 2D/3D, full screen via `<dialog>`), pins open a `whois` card, entries open a FolderWindow, the traceroute is a strip along the bottom. Next: step B (flights + `replay` timeline).
+- 2026-12-05: Journey data moved to one `journey_data.json` (draft in `data-drafts/`); stops per entry with within-city places; raised flight arcs across cities, ground paths within one; cubic ease on every camera move.
+- 2026-12-06: Ground paths follow the streets (OSRM walking route); same-city moves glide straight without zooming; education/experience glyphs; strip wraps.
+- 2026-12-06: whois card docked top left (under the toolbar on phones) instead of a popup on the pin; the camera pads around it. A place's logo sits behind the card as a faint light-silhouette watermark (none for a city with several organisations).
+- 2026-12-06: Letting the map breathe: flights and their shadows fade out between city zoom (9) and street zoom (11); the card is flat (no shadow, 17.5rem), headed by the place name set like its pin label, entries show glyph + dates (org only when it isn't the place), dates never break; the readout fades while a card is open; the logo signs off the card's bottom in its own band (hidden on the inline phone map, with the coordinates); strip hops tightened to fit one row at 1280.
+- 2026-12-19: Journey rebuilt as `git log --graph` (§10): every entry's points inline with their figures set apart, branches for overlapping entries, and a small sticky `whereami` dot-matrix map as the guiding light (remote work drawn as a link, not a trip). The MapLibre globe and its dependency are gone.
+- 2026-12-20: the `whereami` card became a screen-tall glimpse of the planet's edge (canvas, whole-world dot mask) that turns to each entry, fading out within the section's width; logos as watermarks behind entries; on small screens the globe slides in from the right on a swipe.
+- 2026-12-20: cities became map pins with the kind icon; only the latest entry is open, the rest `cat` into their window; freelance has no place (globe pulls back to the whole route, `anywhere`); logos come from `logo` fields in experience_data instead of brandfetch.
 
 ## 12. Hero: the prompt
 
