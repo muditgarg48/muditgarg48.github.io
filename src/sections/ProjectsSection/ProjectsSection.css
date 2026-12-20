@@ -3,7 +3,7 @@
     min-height: 90vh;
     width: 100%;
     box-sizing: border-box;
-    padding: 5%;
+    padding: 2.5% 5%;
     color: var(--text-color);
     /* Neutral surfaces + hairlines; the accent is kept for hover text, the open folder's name and the path's last segment */
     --folder-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
@@ -67,15 +67,18 @@
 .folder-scene {
     position: relative;
     display: block;
-    height: 12rem;
+    height: 13.5rem;
     perspective: 900px;
     opacity: 0.8;
 }
 
-/* Back panel with its tab (the only tab: a second one on the front cluttered the top edge) */
+/*
+ * Back panel with its tab (the only tab: a second one on the front cluttered the top edge).
+ * Its top edge and tab sit above the sheets' tops, else the sheets cover it and the folder has no back.
+ */
 .folder-back {
     position: absolute;
-    inset: 2.75rem 0.5rem 0.75rem;
+    inset: 1.5rem 0 0.75rem;
     border: 1px solid var(--folder-line);
     border-radius: 14px;
     background: var(--card-bg);
@@ -95,15 +98,16 @@
 }
 
 /*
- * Paper sheets rise above the back panel, each one stepped lower than the one behind it so its file title
+ * Paper sheets sit just inside the back panel's top edge and rise past it on hover, each one stepped lower than the one behind it so its file title
  * peeks out; barely tilted at rest, fanned on hover/open. No sheet pokes past the front's sides (the blur smeared any edge that did).
  */
 .folder-paper {
     position: absolute;
-    top: 0.2rem;
-    left: 14%;
-    right: 14%;
-    height: 7.5rem;
+    top: 2rem;
+    /* Nearly the folder's full width and down to its floor, so it reads as stuffed full */
+    left: 5%;
+    right: 5%;
+    height: 8.75rem;
     display: flex;
     flex-direction: column;
     padding: 0.4rem 0.75rem 0.75rem;
@@ -151,7 +155,7 @@
 }
 
 .folder-paper-preview {
-    top: 2rem;
+    top: 3.8rem;
     padding: 0.3rem;
     overflow: hidden;
     transform: translateX(3px) rotate(1deg);
@@ -185,20 +189,22 @@
 }
 
 .folder-paper-front {
-    top: 1.1rem;
+    top: 2.9rem;
     transform: translateX(2px) rotate(-1deg);
 }
 
 /*
- * Frosted front: papers show through, blurred. Full height, so it reads as a folder; the favicon is its
- * centred emblem and the name sits below the folder, like a desktop folder icon.
+ * Frosted front: papers show through, blurred. Full height, so it reads as a folder; it carries the label,
+ * favicon in the left fifth, name and caption in the rest.
  */
 .folder-front {
     position: absolute;
-    inset: 5.25rem 0 0.25rem;
-    display: flex;
+    inset: 6.75rem 0 0.25rem;
+    display: grid;
+    grid-template-columns: 20% minmax(0, 1fr);
     align-items: center;
-    justify-content: center;
+    column-gap: 0.75rem;
+    padding: 0 1rem;
     box-sizing: border-box;
     border: 1px solid var(--folder-line);
     border-radius: 14px;
@@ -211,9 +217,16 @@
 }
 
 .folder-icon-slot {
-    flex: none;
-    width: 3.25rem;
-    height: 3.25rem;
+    justify-self: center;
+    width: 100%;
+    max-width: 3rem;
+    aspect-ratio: 1;
+}
+
+/* Always the right column, so names line up across folders even when one has no favicon */
+.folder-label {
+    grid-column: 2;
+    min-width: 0;
 }
 
 /* Always a circle, whatever the icon's own shape; the disc behind shows through transparent icons */
@@ -229,17 +242,17 @@
 /* Open (its window is up): papers fan out, front flap tilts toward the viewer */
 .project-folder.is-open .folder-paper-back,
 .project-folder:focus-visible .folder-paper-back {
-    transform: translate(-12px, -12px) rotate(-6deg);
+    transform: translate(-14px, -30px) rotate(-6deg);
 }
 
 .project-folder.is-open .folder-paper-front,
 .project-folder:focus-visible .folder-paper-front {
-    transform: translate(10px, -14px) rotate(4deg);
+    transform: translate(12px, -40px) rotate(4deg);
 }
 
 .project-folder.is-open .folder-paper-preview,
 .project-folder:focus-visible .folder-paper-preview {
-    transform: translateY(-22px) rotate(-1.5deg);
+    transform: translateY(-50px) rotate(-1.5deg);
 }
 
 .project-folder.is-open .folder-front,
@@ -249,15 +262,15 @@
 
 @media (hover: hover) {
     .project-folder:hover .folder-paper-back {
-        transform: translate(-12px, -12px) rotate(-6deg);
+        transform: translate(-14px, -30px) rotate(-6deg);
     }
 
     .project-folder:hover .folder-paper-front {
-        transform: translate(10px, -14px) rotate(4deg);
+        transform: translate(12px, -40px) rotate(4deg);
     }
 
     .project-folder:hover .folder-paper-preview {
-        transform: translateY(-22px) rotate(-1.5deg);
+        transform: translateY(-50px) rotate(-1.5deg);
     }
 
     .project-folder:hover .folder-front {
@@ -265,19 +278,17 @@
     }
 }
 
-/* Name and category, centred under the folder like a desktop icon's label */
+/* Name and category, on the front flap beside the favicon */
 .folder-name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     overflow: hidden;
-    padding: 0.7rem 0.5rem 0;
     font-family: var(--font-style);
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.3;
-    text-align: center;
     text-wrap: balance;
     color: var(--font-highlight-color);
     transition: color 0.2s ease;
@@ -290,10 +301,12 @@
 
 .folder-caption {
     display: block;
-    padding: 0.25rem 0.5rem 0;
+    padding-top: 0.25rem;
     font-size: var(--type-meta);
-    text-align: center;
     color: var(--font-secondary-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .folder-caption .projects-dot {

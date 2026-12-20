@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useRef, useId, useCallback, memo } from "react";
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useMemo, useRef, useId, useCallback, memo } from "react";
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import './CertificatesSection.css';
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FilterBar from "../../components/FilterBar/FilterBar";
@@ -32,10 +32,37 @@ const CertificateFolder = memo(({ cert, index, count, isOpen, onOpen }) => (
 ));
 CertificateFolder.displayName = 'CertificateFolder';
 
+/*
+ * Taking the folder out of the drawer, then opening it. The closed folder slides up out of its place in the drawer
+ * into the window (FolderWindow's `from`) and stays shut, a spinner on its tab, until the PDF has drawn; then its
+ * front cover swings down on a bottom hinge and the papers inside fade in. Closing runs it backwards: papers out,
+ * cover shut, folder back into the drawer (the window's slide waits for the cover, its fade for the slide).
+ */
+const SLID_IN = 550; // ms, FolderWindow's slide
+const PULL_OUT = {
+    initial: { opacity: 0 },
+    animate: { opacity: 1 },
+    exit: { opacity: 0, transition: { default: { delay: 0.3, duration: 0.45, ease: EASE }, opacity: { delay: 0.7, duration: 0.1 } } },
+    transition: { duration: 0.15 },
+};
+const COVER = { shut: { rotateX: 0 }, open: { rotateX: -100 } };
+const CONTENTS = { shut: { opacity: 0 }, open: { opacity: 1 } };
+const CONTENTS_REVERSED = { shut: CONTENTS.open, open: CONTENTS.shut }; // reduced motion: the cover fades instead of swinging
+
 // The opened folder: the certificate inside a FolderWindow
-const CertificateWindow = ({ cert, origin, onClose }) => {
+const CertificateWindow = ({ cert, from, onClose }) => {
     const titleId = useId();
-    const [pdfFailed, setPdfFailed] = useState(false);
+    // Reduced motion: no slide, and the cover fades rather than swings
+    const reduceMotion = useReducedMotion();
+    const [pdf, setPdf] = useState('loading'); // loading | ready | failed
+    const [slidIn, setSlidIn] = useState(false);
+    useEffect(() => {
+        const timer = setTimeout(() => setSlidIn(true), SLID_IN);
+        return () => clearTimeout(timer);
+    }, []);
+    const pdfFailed = pdf === 'failed';
+    const loading = pdf === 'loading';
+    const opened = !loading && (slidIn || reduceMotion) ? 'open' : 'shut';
 
     const url = certUrl(cert);
     const issuers = list(cert.issuing_auth);
@@ -47,10 +74,36 @@ const CertificateWindow = ({ cert, origin, onClose }) => {
             root="~/mudit/certificates/"
             leaf={cert.file_name}
             labelledBy={titleId}
-            origin={origin}
+            from={reduceMotion ? undefined : from}
             onClose={onClose}
             closeLabel={`Close ${cert.name}`}
+            windowMotion={reduceMotion ? undefined : PULL_OUT}
+            cover={
+                <motion.div
+                    className="cert-window-cover"
+                    aria-hidden="true"
+                    style={{ transformPerspective: 3200 }}
+                    variants={reduceMotion ? CONTENTS_REVERSED : COVER}
+                    initial="shut"
+                    animate={opened}
+                    exit={{ ...COVER.shut, ...CONTENTS.open, transition: { delay: 0.1, duration: 0.25, ease: 'easeIn' } }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                >
+                    <span className="cert-window-cover-label">
+                        {loading && <span className="cert-window-spinner" />}
+                        {cert.name}
+                    </span>
+                </motion.div>
+            }
         >
+          <motion.div
+              aria-busy={loading}
+              variants={CONTENTS}
+              initial="shut"
+              animate={opened}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              transition={{ delay: reduceMotion ? 0 : 0.25, duration: 0.3 }}
+          >
                         <header className="cert-window-head">
                             <div className="cert-window-topline">
                                 <p className="cabinet-muted">{[issuers[0], types[0]].filter(Boolean).join(' · ').toLowerCase()}</p>
@@ -73,10 +126,17 @@ const CertificateWindow = ({ cert, origin, onClose }) => {
                                     <Document
                                         file={url}
                                         loading={<span className="cabinet-muted cabinet-preview-note">loading pdf…</span>}
-                                        onLoadError={() => setPdfFailed(true)}
+                                        onLoadError={() => setPdf('failed')}
                                         error={null}
                                     >
-                                        <Page pageNumber={1} width={720} renderAnnotationLayer={false} renderTextLayer={false} />
+                                        <Page
+                                            pageNumber={1}
+                                            width={720}
+                                            renderAnnotationLayer={false}
+                                            renderTextLayer={false}
+                                            onRenderSuccess={() => setPdf('ready')}
+                                            onRenderError={() => setPdf('failed')}
+                                        />
                                     </Document>
                                 )}
                             </a>
@@ -91,6 +151,7 @@ const CertificateWindow = ({ cert, origin, onClose }) => {
                                 )}
                             </dl>
                         </div>
+          </motion.div>
         </FolderWindow>
     );
 };
@@ -98,7 +159,7 @@ const CertificateWindow = ({ cert, origin, onClose }) => {
 const CertificatesSection = ({ certificates_data = [] }) => {
     const [drawerId, setDrawerId] = useState(DRAWERS[0].id);
     const [searchTerm, setSearchTerm] = useState('');
-    const [open, setOpen] = useState(null); // { cert, origin }
+    const [open, setOpen] = useState(null); // { cert, from }
     const handleRefs = useRef({});
     const panelId = useId();
 
@@ -115,7 +176,7 @@ const CertificatesSection = ({ certificates_data = [] }) => {
     const groups = useMemo(() => groupCertificates(matches, drawer), [matches, drawer]);
 
     const openFolder = useCallback((cert, rect) => {
-        setOpen({ cert, origin: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } });
+        setOpen({ cert, from: rect });
     }, []);
     const closeFolder = useCallback(() => setOpen(null), []);
 
@@ -211,7 +272,7 @@ const CertificatesSection = ({ certificates_data = [] }) => {
             </div>
 
             <AnimatePresence>
-                {open && <CertificateWindow key={certKey(open.cert)} cert={open.cert} origin={open.origin} onClose={closeFolder} />}
+                {open && <CertificateWindow key={certKey(open.cert)} cert={open.cert} from={open.from} onClose={closeFolder} />}
             </AnimatePresence>
         </div>
     );

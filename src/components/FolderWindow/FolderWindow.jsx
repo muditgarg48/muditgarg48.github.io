@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { motion, animate, useMotionValue } from 'framer-motion';
 import useModalWindow from '../../hooks/useModalWindow';
 import './FolderWindow.css';
 
@@ -20,10 +20,46 @@ const ParentFolderIcon = () => (
  * layer holding our own scrim (the browser's ::backdrop can't animate out) and the window, which grows out of
  * `origin` (the clicked thing's centre), or the centre when there is none. Render it inside <AnimatePresence>.
  */
-export default function FolderWindow({ root, leaf, labelledBy, origin, onClose, closeLabel = 'Close', watermark, children }) {
+const GROW = {
+    initial: { opacity: 0, scale: 0.4 },
+    animate: { opacity: 1, scale: 1 },
+    exit: { opacity: 0, scale: 0.4 },
+    transition: { duration: 0.32, ease: EASE },
+};
+
+const SLIDE = { duration: 0.55, ease: EASE };
+
+/*
+ * Options for sections with their own entrance:
+ * `windowMotion` replaces the default grow ({ initial, animate, exit, transition }).
+ * `from` (the clicked thing's rect) makes the window start as that thing, at its place and width, slide up into the
+ * window and slide back on close; pair it with a windowMotion that leaves x, y and scale alone.
+ * `cover` is drawn over the face (outside its clip).
+ */
+export default function FolderWindow({ root, leaf, labelledBy, origin, from, onClose, closeLabel = 'Close', watermark, windowMotion = GROW, cover, children }) {
     const dialogRef = useRef(null);
     const windowRef = useRef(null);
     useModalWindow(dialogRef, windowRef, origin);
+
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+    const scale = useMotionValue(1);
+    const [back, setBack] = useState(null);
+    useLayoutEffect(() => {
+        if (!from) return;
+        // Measured before paint, at rest; the motion values reach the style in the frame before that paint, so no flash
+        const box = windowRef.current.getBoundingClientRect();
+        const start = { x: from.left - box.left, y: from.top - box.top, scale: from.width / box.width };
+        windowRef.current.style.transformOrigin = '0 0';
+        x.set(start.x);
+        y.set(start.y);
+        scale.set(start.scale);
+        animate(x, 0, SLIDE);
+        animate(y, 0, SLIDE);
+        animate(scale, 1, SLIDE);
+        setBack(start);
+    }, [from, x, y, scale]);
+    const exit = back ? { ...windowMotion.exit, ...back } : windowMotion.exit;
 
     return (
         <motion.dialog
@@ -45,10 +81,9 @@ export default function FolderWindow({ root, leaf, labelledBy, origin, onClose, 
             <motion.div
                 ref={windowRef}
                 className="folder-window"
-                initial={{ opacity: 0, scale: 0.4 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.4 }}
-                transition={{ duration: 0.32, ease: EASE }}
+                {...windowMotion}
+                exit={exit}
+                style={{ x, y, scale }}
             >
                 <div className="folder-window-lip">
                     <p className="folder-window-path" aria-hidden="true">
@@ -74,6 +109,7 @@ export default function FolderWindow({ root, leaf, labelledBy, origin, onClose, 
                     )}
                     <div className="folder-window-body">{children}</div>
                 </div>
+                {cover}
             </motion.div>
         </motion.dialog>
     );

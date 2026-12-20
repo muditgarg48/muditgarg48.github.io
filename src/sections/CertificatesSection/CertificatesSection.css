@@ -3,7 +3,7 @@
     min-height: 90vh;
     width: 100%;
     box-sizing: border-box;
-    padding: 5%;
+    padding: 2.5% 5%;
     color: var(--text-color);
     --cabinet-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
     --cabinet-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -420,6 +420,55 @@
 }
 
 /* ===== The opened folder: the contents of its FolderWindow (the window itself: components/FolderWindow) ===== */
+/* The folder's front cover, over the window's face; it swings down open on a bottom hinge and is gone past 90° */
+.cert-window-cover {
+    position: absolute;
+    inset: var(--lip-h) 0 0 0;
+    display: grid;
+    place-items: center;
+    border-radius: 0 var(--radius) var(--radius) var(--radius);
+    background: color-mix(in srgb, var(--primary-color) 20%, var(--card-bg));
+    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+    transform-origin: 50% 100%;
+    backface-visibility: hidden;
+    pointer-events: none;
+}
+
+/* A label stuck on the front, like the folder tab in the drawer; the spinner sits on it while the PDF loads */
+.cert-window-cover-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 70%;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--primary-color);
+    text-align: center;
+}
+
+.cert-window-spinner {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border: 2px solid color-mix(in srgb, var(--primary-color) 25%, transparent);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: cert-window-spin 0.8s linear infinite;
+}
+
+@keyframes cert-window-spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cert-window-spinner {
+        animation-duration: 2.4s;
+    }
+}
+
 .cert-window-topline {
     display: flex;
     flex-wrap: wrap;

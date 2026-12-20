@@ -15,7 +15,7 @@
     width: 100%;
     box-sizing: border-box;
     color: var(--text-color);
-    padding: 5%;
+    padding: 2.5% 5%;
     /* clip, not hidden: hidden would make a scroller and break the globe's sticky */
     overflow-x: clip;
 }
@@ -415,6 +415,12 @@
         linear-gradient(to right, transparent 15%, #000 52%, #000 85%, transparent 99%);
     mask-composite: intersect;
     pointer-events: none;
+}
+
+.trail-globe canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 /* the place you were: a slow ping on its city light (the canvas sets where) */

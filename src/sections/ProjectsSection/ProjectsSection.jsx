@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef, memo } from "react";
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import './ProjectsSection.css';
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FilterBar from "../../components/FilterBar/FilterBar";
@@ -26,6 +26,19 @@ const LinedPaper = ({ className, label }) => (
 
 // Folders shown before `ls -a`
 const INITIAL_FOLDERS = 6;
+
+// Folders past INITIAL_FOLDERS print in one after another on `ls -a`, and leave last-first on `ls`
+const HIDDEN_FOLDER = { opacity: 0, y: 14, scale: 0.97 };
+const FOLDER_EASE = [0.22, 1, 0.36, 1];
+const revealMotion = (index, count) => {
+    if (index < INITIAL_FOLDERS) return {};
+    const step = (n) => Math.min(n, 5) * 0.06;
+    return {
+        initial: HIDDEN_FOLDER,
+        animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease: FOLDER_EASE, delay: step(index - INITIAL_FOLDERS) } },
+        exit: { ...HIDDEN_FOLDER, transition: { duration: 0.3, ease: 'easeIn', delay: step(count - 1 - index) } },
+    };
+};
 
 // The status dot (building / active / recent / archived), the same on the folder and in its window. Colour only, so it's decorative.
 const StatusDot = ({ status }) => <span className={`projects-dot is-${status}`} aria-hidden="true" />;
@@ -63,7 +76,7 @@ const ProjectFolder = memo(function ProjectFolder({ project, isOpen, onOpen }) {
                         </>
                     )}
                 </span>
-                {/* Frosted front: the papers show through it, blurred. The favicon is its centred emblem; no favicon, a plain folder */}
+                {/* Frosted front: the papers show through it, blurred. Favicon on the left, name and caption on the right */}
                 <span className="folder-front">
                     {favicon && (
                         <span className="folder-icon-slot">
@@ -77,13 +90,15 @@ const ProjectFolder = memo(function ProjectFolder({ project, isOpen, onOpen }) {
                             />
                         </span>
                     )}
+                    {/* Name, then its status dot and category */}
+                    <span className="folder-label">
+                        <span className="folder-name">{title}</span>
+                        <span className="folder-caption" title={status ?? undefined}>
+                            {status && <StatusDot status={status} />}
+                            {caption}
+                        </span>
+                    </span>
                 </span>
-            </span>
-            {/* Name under the folder, like a desktop folder icon, then its status dot and category */}
-            <span className="folder-name" aria-hidden="true">{title}</span>
-            <span className="folder-caption" aria-hidden="true" title={status ?? undefined}>
-                {status && <StatusDot status={status} />}
-                {caption}
             </span>
         </button>
     );
@@ -342,14 +357,17 @@ const ProjectsSection = memo(function ProjectsSection({ projects_data }) {
             />
 
             <div className="projects-grid">
-                {visibleList.map((project) => (
-                    <ProjectFolder
-                        key={project.name}
-                        project={project}
-                        isOpen={openEntry === project}
-                        onOpen={openProject}
-                    />
-                ))}
+                <AnimatePresence initial={false}>
+                    {visibleList.map((project, index) => (
+                        <motion.div key={project.name} {...revealMotion(index, visibleList.length)}>
+                            <ProjectFolder
+                                project={project}
+                                isOpen={openEntry === project}
+                                onOpen={openProject}
+                            />
+                        </motion.div>
+                    ))}
+                </AnimatePresence>
             </div>
             {filteredList.length === 0 && <p className="projects-muted projects-empty">no projects match.</p>}
             {!isNarrowed && filteredList.length > INITIAL_FOLDERS && (

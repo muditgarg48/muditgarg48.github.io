@@ -231,14 +231,17 @@ const JourneyTrail = ({ journey, active }) => {
 
     return (
         <aside className="trail" aria-hidden="true">
-            <canvas ref={canvasRef} className="trail-globe" />
-            <span ref={pingRef} className="trail-ping" />
-            {cities.map((city) => (
-                <span key={city.id} ref={(el) => { pinsRef.current[city.id] = el; }} className={`trail-pin ${stateOf(city)}`} style={{ display: 'none' }}>
-                    <span className="trail-pin-head"><KindIcon kind={kindAt(city)} size={11} /></span>
-                    <span className="trail-pin-label">{city.host}</span>
-                </span>
-            ))}
+            {/* pins and ping inside the globe's mask, so they fade at its edges with it */}
+            <div className="trail-globe">
+                <canvas ref={canvasRef} />
+                <span ref={pingRef} className="trail-ping" />
+                {cities.map((city) => (
+                    <span key={city.id} ref={(el) => { pinsRef.current[city.id] = el; }} className={`trail-pin ${stateOf(city)}`} style={{ display: 'none' }}>
+                        <span className="trail-pin-head"><KindIcon kind={kindAt(city)} size={11} /></span>
+                        <span className="trail-pin-label">{city.host}</span>
+                    </span>
+                ))}
+            </div>
             <div className="trail-head">
                 <p className="trail-cmd"><span>$</span> whereami</p>
                 <dl className="trail-readout">
