@@ -1,24 +1,23 @@
 import './Footer.css';
 
+// sv-SE gives an ISO-like "2026-12-20 22:19", which reads as a timestamp in mono
 function formatDate(dateString) {
-  const options = { year: 'numeric', month: 'short', day: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true };
-  return new Date(dateString).toLocaleDateString('en-US', options);
+  return new Date(dateString).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+// Status bar (design.md §3, §7): uppercase keys, muted mono values, no container
 function Footer({ dataLastUpdated }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: 'var(--font-secondary-color)', padding: '1rem' }}>
-      <div id="footer">
-        Powered By
-        <hr id="footer-divider" />
-        <div id="footer-icons">
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" alt="react" loading="lazy" />
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/npm/npm-original-wordmark.svg" alt="npm" loading="lazy" />
-          <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg" alt="github" loading="lazy" />
-        </div>
-      </div>
-      {dataLastUpdated && `Last Updated: ${formatDate(dataLastUpdated)}`}
-    </div>
+    <footer className="footer-bar">
+      <span><span className="footer-key">BUILT</span>next.js · react</span>
+      <span><span className="footer-key">HOST</span>github pages</span>
+      {dataLastUpdated && (
+        <span>
+          <span className="footer-key">SYNC</span>
+          <time dateTime={dataLastUpdated}>{formatDate(dataLastUpdated)}</time>
+        </span>
+      )}
+    </footer>
   );
 }
 

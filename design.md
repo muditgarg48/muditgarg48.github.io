@@ -22,7 +22,7 @@ Three rules hold it together:
 | Journey (Experience) | `git log --graph`, with a `whereami` map beside it | `~/mudit/journey` | 5 |
 | Projects | folders on a desk | `~/mudit/projects` | 3 |
 | Certificates | filing cabinet, drawers by sort key | `~/mudit/certificates` | 4 |
-| Footer | status bar / crowd scene | — | deferred |
+| Footer | status bar (`BUILT` / `HOST` / `SYNC`, mono, centred); crowd scene still deferred | — | status bar built |
 | Freelance sections | same system, same labels | `~/mudit/<name>` | — |
 
 The path label comes from the section name (`SectionHeading`), so a new section gets one for free.
