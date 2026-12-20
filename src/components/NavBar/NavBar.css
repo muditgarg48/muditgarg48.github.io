@@ -34,10 +34,9 @@
     position: absolute;
     inset: 0;
     background: var(--nav-bg);
+    /* unprefixed only: with the -webkit- copy beside it the build drops both (the blur never applied) */
     backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0) 100%);
     z-index: -1;
     pointer-events: none;
 }
@@ -70,7 +69,6 @@
     align-items: stretch;
     background: var(--nav-bg);
     backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
 }
 
 /* Terminal fills the menu under the navbar row; the mode toggle stays pinned below it */
@@ -79,13 +77,23 @@
     flex-direction: column;
     width: min(100%, 34rem);
     height: 100%;
-    padding: 5.5rem max(2.5%, 1.25rem) 1.5rem;
+    /* the bottom keeps clear of ALFRED's fixed button, as the footer does */
+    padding: 5.5rem max(2.5%, 1.25rem) 5.5rem;
     box-sizing: border-box;
 }
 
+/* As wide as the tree (36ch of the meta-size mono = 21.6em of it) and centred, so the prompt, the tree and the
+   toggle share one centre line instead of hugging the left edge */
 .fullscreen-terminal {
     flex: 1;
     min-height: 0;
+    width: min(100%, calc(var(--type-meta) * 21.6));
+    align-self: center;
+}
+
+/* touch scrollbars overlay the content, so no gutter: it would push the column's content off centre */
+.fullscreen-terminal .site-terminal-log {
+    padding-right: 0;
 }
 
 /* ===== Mobile Toggle Container ===== */

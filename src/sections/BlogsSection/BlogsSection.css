@@ -4,7 +4,7 @@
     width: 100%;
     box-sizing: border-box;
     /* No bottom padding: the skyline's water runs straight into the footer bar */
-    padding: 2.5% 0 0;
+    padding: 1rem 0 0;
     /* Column, so the footer scene can take whatever height is left */
     display: flex;
     flex-direction: column;

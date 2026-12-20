@@ -1,9 +1,8 @@
 #skills-section {
-    min-height: 90vh;
     width: 100%;
     box-sizing: border-box;
     color: var(--font-primary-color);
-    padding: 2.5% 5%;
+    padding: 1rem 5%;
 }
 
 #skills-section-content {

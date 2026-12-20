@@ -1,9 +1,8 @@
 /* Certificates: a filing cabinet (design.md §14). Drawer handles on top, the open drawer below, stacks of folders inside. */
 #certificates-section {
-    min-height: 90vh;
     width: 100%;
     box-sizing: border-box;
-    padding: 2.5% 5%;
+    padding: 1rem 5%;
     color: var(--text-color);
     --cabinet-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
     --cabinet-ease: cubic-bezier(0.22, 1, 0.36, 1);

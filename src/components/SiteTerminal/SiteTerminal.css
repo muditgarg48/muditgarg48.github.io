@@ -128,6 +128,19 @@
     }
 }
 
+/* The glyph's own stroke is only one line tall; a 1px trunk under it runs the row's full height, so taller touch
+   rows don't break the tree into dashes. The last row (└──) only reaches its middle. */
+.site-terminal-branch {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(currentColor, currentColor) calc(0.5ch - 0.5px) 0 / 1px 100% no-repeat;
+}
+
+.site-terminal-tree li:last-child .site-terminal-branch {
+    background-size: 1px 50%;
+}
+
 .site-terminal-meta {
     padding-left: 1ch;
     transition: color 0.2s ease;
@@ -172,7 +185,6 @@
     inset: 0;
     background: var(--nav-bg);
     backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 100%);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 100%);
 }

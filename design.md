@@ -74,6 +74,8 @@ PROJECTS                  ← Archivo, existing style
 ```
 The path is `aria-hidden`, because it decorates the heading and doesn't replace it. Left-aligned (the section rail in §7 carries the names on the right).
 
+**Spacing between sections (2026-12-21):** every section is `padding: 1rem 5%` (vertical fixed, not a % of the width) and has no `min-height`, so the gap from one section's last content to the next heading's path is the same everywhere: 1rem + 1rem + the heading's top margin = 80px (48px on phones, where the heading's margin is 2rem). Only the last section (blog wall) keeps a minimum height, so the rail can land its name. A section that needs more room says so inside itself, never with outer padding.
+
 **Navbar (since 2026-12-21): the logo and the mode toggle, nothing else.** The section rail (§7) carries the section names and blogs became the last section (§2: a strip that opens `/blogs`), so every link left the bar. The mobile menu is unchanged (the terminal + toggle). The rest of this paragraph is the old link style, kept for the record. Items were mono, lowercase and relative to the logo: `./about`, `./journey`, `./projects`, `./certificates`, `./blogs`. The `./` is always muted. The name is highlight colour, and turns accent when hovered or active. On hover, focus or active, an accent `>` prompt slides in to the left (`> ./projects`), as if that path is the command being run. It's positioned outside the flow, so nothing shifts. Both the desktop bar and the mobile fullscreen menu use this. Items are left-aligned like a listing: on desktop they pack from the left with a fluid gap, and on mobile they stack on a shared left edge while the column stays centred. Both lists keep `2ch` of left padding for the first `>`.
 
 ## 7. Status line (home page)
@@ -232,6 +234,8 @@ traceroute to new-delhi.in, 4 hops, city level  │   globe → city      │
 - 2026-12-21: blogs became the last recruiter section (a strip that opens `/blogs`, so it's on the rail too); the navbar is now just the logo and the mode toggle.
 - 2026-12-21: the empty space under the blogs strip became the footer scene: an ASCII `skyline` from ascii.rest in accent ink. This replaces the deferred footer crowd scene (no walkers, no photo of Mudit).
 - 2026-12-21: About rebuilt as a README (§16) on the journey's 1100px column (it was 900px and off-centre against every other section); tabs, pills, accordion and the refresh icon are gone.
+- 2026-12-21: About: portrait and project `preview.png` lost their frames (file name faded onto the image); on small screens the portrait slides in from the right like the journey's globe.
+- 2026-12-21: section spacing made even (§6): vertical padding fixed at 1rem instead of 2.5% of the width, and the 90vh minimum height dropped from every section but the last. Gaps were 112–173px, growing with screen width and height; now 80px everywhere.
 - 2026-12-21: the city went full width but low (own `skyline.js`, the npm package dropped); the section became `BLOG WALL`; the strip lost its dashed borders and the footer bar its top border; a sign-off line over the city and an aside under it end the page.
 
 ## 12. Hero: the prompt
@@ -301,7 +305,9 @@ guest@mudit:~$ tree
 - **Rhythm:** 0.25rem between a command and its output, 1.25rem between entries. Tree rows are 2rem tall (2.75rem on touch screens).
 - **Where it lives:**
   - **≥ 920px:** the hero's right column, capped at `min(62dvh, 34rem)`. While the hero is on screen, the desktop nav links fade out (space kept, nothing shifts), because the terminal is the nav there. They return once the visitor has scrolled past 60% of the hero.
-  - **< 920px:** the hamburger menu is this terminal, plus the mode toggle. Running anything that navigates closes the menu.
+  - **< 920px:** the hamburger menu is this terminal, plus the mode toggle. Running anything that navigates closes the menu. The menu is frosted (page colour at 93% + 24px blur) so the hero never reads through it, and keeps 5.5rem clear at the bottom so the toggle sits above ALFRED's fixed button. The terminal column is exactly as wide as the tree (36ch at meta size) and centred, so the prompt, the tree and the toggle share one centre line; no scrollbar gutter in the menu (touch scrollbars overlay).
+  - **Tree trunk:** a 1px line under each `├──` runs the row's full height (half for `└──`), so the 44px touch rows don't break the tree into dashes.
+  - **Build note:** never pair `backdrop-filter` with `-webkit-backdrop-filter` in one rule; the CSS build drops both (found 2026-12-21: the navbar and menu blur had never applied). The build adds prefixes itself.
 - The hero and the menu are separate instances, so their histories aren't shared.
 
 **Responsive:** the name is `clamp(3.25rem, 0.5rem + 14cqi, 10.5rem)`. Command rows are at least 44px tall and run full width below 480px. The input is at least 16px, so iOS doesn't zoom on focus. On phones the whole hero fits one screen.
@@ -387,7 +393,7 @@ Every project is a folder in a grid. Opening one shows its "files" in a window, 
   - **`.git` is out of the columns:** its own row under both, full window width (no 62ch cap), so commit messages get the room. Its name sits **above** the log like a section label (no label column), so the log starts at the window's left edge, under the screenshot. Set off by a dashed rule (secondary colour at 45%) with equal 1.75rem space above and below; the folder hairline was too faint to read as a divider.
   - File names sit on the content's first line (`align-items: baseline`) in a 10ch column.
   - `stack` is a row of hairline mono tags.
-  - **`preview.png` is a framed window** left of the listing (columns 1fr / 1.25fr; it comes first in the DOM too): a title bar (`preview.png`, `open ↗` on hover) over the screenshot cropped to 16:10 from the top, linking to full size. At ≤760px (window width) it stacks above the listing. Hidden for building projects, whose image is a stock placeholder.
+  - **`preview.png`** sits left of the listing (columns 1fr / 1.25fr; it comes first in the DOM too): the screenshot cropped to 16:10 from the top, linking to full size, **no frame** (2026-12-21, like the About portrait): 10px corners, and `preview.png` / `open ↗` (on hover) in highlight colour on its top edge over the card colour, solid at the top and fading out by the bottom of the text. At ≤760px (window width) it stacks above the listing. Hidden for building projects, whose image is a stock placeholder.
 - **Later: case studies (not built; no placeholders until the first one exists).** Each project can get a `CASE_STUDY.md`:
   - **Where it's written:** as a blog post with a `case-study:<slug>` tag. That reuses the existing editor, publishing, `blogs/[id]` static pages and SEO, instead of building a second writing pipeline. (Alternative: a `case_study` field in portfolio_data pointing at markdown, which ALFRED could also read.)
   - **In the folder:** `CASE_STUDY.md` becomes the back sheet's title, and the caption gains `case study`.
@@ -475,9 +481,8 @@ $ ps --all
 ● hive running                          ● freelance running
 Actively handling … Hive onhive.app ↗   Providing … startups muditgarg48.vercel.app ↗
 ○ tanukrit exited 0                     ○ dsa-prep exited 0
-$ fortune
-<one fact>
-fortune   3 of 16
+$ fortune                                                   ↻ fortune   3 of 16
+<one fact, full width>
 ```
 
 - **Same grid as the journey:** 1100px column, `1.45fr / 1fr`, so the README lines up with the log and the portrait with `whereami`. Body text in `--text-color`, not accent.
@@ -485,7 +490,7 @@ fortune   3 of 16
 - **Portrait:** no frame, square crop, 10px corners. `portrait.jpg` (highlight colour) sits on the photo's top edge over a page-colour backdrop that's solid at the top and fades out by the bottom of the text.
 - **Facts** (`basic_info`): one readout across both columns, hairlines between cells, key (mono, muted, uppercase) over value (Geist 600, highlight), `footer` as a mono note. One column per fact (3 since 2026-12-21: work authorizations dropped, based in India); 2 per row at ≤760px.
 - **`ps --all`** merges `currently` (`● running`, accent) and `recently_concluded` (`○ exited 0`, muted). The `[1]`/`[2]` markers in a line become the links themselves, labelled by host (`onhive.app ↗`); unreferenced links trail the line. Each item's `name` is the process name (draft field, see below). Two columns; one at ≤760px.
-- **`fortune`** replaces "did you know": one fact, the `↻ fortune` command (the old refresh icon, a half turn on hover) draws a different one, `n of N` beside it. Fades only.
+- **`fortune`** replaces "did you know": one fact across the section's whole width (no measure cap). `↻ fortune` (the old refresh icon, a half turn on hover; draws a different fact) and `n of N` sit right-aligned on the `$ fortune` heading's row; ≤480px they drop to their own line under it, still right-aligned. Fades only.
 - **Freelance (`ABOUT ME`)** shares the README block (no facts or contacts in its data); credentials and services below are unchanged for now.
-- **Collapse (≤760px):** one column, portrait first at 16rem so the README starts on the first screen.
-- **Data:** `name` on each `currently` / `recently_concluded` item is new (additive). Draft in `data-drafts/about_data.json` until it's in portfolio_data; `page.js` reads the draft (`shortcut:` comment). Without `name` a row just shows its state.
+- **Collapse (≤760px):** the README takes the whole width; the portrait works like the journey's globe. It waits off to the right; a sideways `portrait.jpg` tab on the right edge (sticky, a third down, on an accent glow) or a swipe left (>50px, clearly more sideways than down) slides it in, full pane width (no corners, bleeds into the padding), sticky under the navbar for the README's length, while the README slides 18% left and dims to 15%. The tab (now `README.md`), a swipe right or a tap on the README slides it back. Reduced motion: no slide.
+- **Data:** `name` on each `currently` / `recently_concluded` item is new (additive, documented in the file's `_meta`), live in portfolio_data since 2026-12-21; `page.js` fetches `about_data.json` like every other file (the draft is gone). Without `name` a row just shows its state.

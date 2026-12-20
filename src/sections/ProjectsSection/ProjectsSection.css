@@ -1,9 +1,8 @@
 /* Projects as folders (design.md §13). Everything is namespaced: Experience reuses some generic class names. */
 #projects-section {
-    min-height: 90vh;
     width: 100%;
     box-sizing: border-box;
-    padding: 2.5% 5%;
+    padding: 1rem 5%;
     color: var(--text-color);
     /* Neutral surfaces + hairlines; the accent is kept for hover text, the open folder's name and the path's last segment */
     --folder-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
@@ -543,22 +542,25 @@
     line-height: 1.6;
 }
 
-/* preview.png as a framed window: a title bar, then the screenshot cropped to a fixed ratio from the top */
+/* preview.png, no frame (like the About portrait): the screenshot cropped to a fixed ratio from the top, its file name
+   on the top edge over the window's colour, solid at the top and fading out by the bottom of the text */
 .projects-preview {
+    position: relative;
     display: block;
     overflow: hidden;
-    border: 1px solid var(--folder-line);
     border-radius: 10px;
-    background: var(--card-bg);
-    color: var(--font-secondary-color);
+    color: var(--font-highlight-color);
     text-decoration: none;
 }
 
 .projects-preview-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
-    padding: 0.45rem 0.75rem;
-    border-bottom: 1px solid var(--folder-line);
+    padding: 0.6rem 0.75rem 1.4rem;
+    background: linear-gradient(to bottom, var(--card-bg) 15%, color-mix(in srgb, var(--card-bg) 60%, transparent) 55%, transparent);
     font-family: var(--mono-font-style);
     font-size: var(--type-meta);
 }

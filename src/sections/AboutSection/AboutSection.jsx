@@ -82,12 +82,24 @@ const Cmd = ({ cmd, label, as: Tag = 'h3' }) => (
 
 const Readme = ({ about, sectionName }) => {
     const { intro_para, outer_para, portrait_link, my_quote, basic_info = [] } = about;
+    // Small screens: the portrait waits off to the right, like the journey's globe. A swipe left (or the tab) slides it
+    // in, a swipe right, the tab or a tap on the README slides it back. Vertical scrolling is left alone.
+    const [portraitOpen, setPortraitOpen] = useState(false);
+    const touchRef = useRef(null);
+    const onTouchStart = (e) => { touchRef.current = [e.touches[0].clientX, e.touches[0].clientY]; };
+    const onTouchEnd = (e) => {
+        if (!touchRef.current) return;
+        const dx = e.changedTouches[0].clientX - touchRef.current[0];
+        const dy = e.changedTouches[0].clientY - touchRef.current[1];
+        touchRef.current = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setPortraitOpen(dx < 0);
+    };
 
     return (
         <>
             <SectionHeading section_name={sectionName} />
-            <div className="about-readme">
-                <div className="about-prose">
+            <div className={`about-readme${portraitOpen ? ' is-portrait-open' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+                <div className="about-prose" onClickCapture={(e) => { if (portraitOpen) { e.preventDefault(); e.stopPropagation(); setPortraitOpen(false); } }}>
                     <Cmd cmd="cat README.md" label="Introduction" />
                     <p className="about-lead"><Figures text={intro_para.trim()} /></p>
                     {my_quote && (
@@ -103,6 +115,17 @@ const Readme = ({ about, sectionName }) => {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={portrait_link} alt="Portrait of Mudit Garg" loading="lazy" decoding="async" />
                 </figure>
+
+                {/* only on small screens */}
+                <button
+                    type="button"
+                    className="about-peek"
+                    aria-expanded={portraitOpen}
+                    aria-label={portraitOpen ? 'Back to the README' : 'Show the portrait'}
+                    onClick={() => setPortraitOpen(!portraitOpen)}
+                >
+                    <span aria-hidden="true">{portraitOpen ? 'README.md' : 'portrait.jpg'}</span>
+                </button>
 
                 {basic_info.length > 0 && (
                     <dl className="about-facts">
@@ -166,7 +189,17 @@ const Fortune = ({ facts }) => {
 
     return (
         <section className="about-block" aria-label="Did you know">
-            <Cmd cmd="fortune" label="Did you know" />
+            <div className="about-fortune-head">
+                <Cmd cmd="fortune" label="Did you know" />
+                <p className="about-fortune-more">
+                    <button type="button" className="about-run" onClick={next}>
+                        <span className="about-run-prompt" aria-hidden="true">&gt;</span>
+                        <RefreshIcon size={14} className="about-run-icon" />
+                        fortune<span className="about-sr"> (another fact)</span>
+                    </button>
+                    <span className="about-muted">{index + 1} of {facts.length}</span>
+                </p>
+            </div>
             <div className="about-fortune">
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.p
@@ -181,14 +214,6 @@ const Fortune = ({ facts }) => {
                     </motion.p>
                 </AnimatePresence>
             </div>
-            <p className="about-fortune-more">
-                <button type="button" className="about-run" onClick={next}>
-                    <span className="about-run-prompt" aria-hidden="true">&gt;</span>
-                    <RefreshIcon size={14} className="about-run-icon" />
-                    fortune<span className="about-sr"> (another fact)</span>
-                </button>
-                <span className="about-muted">{index + 1} of {facts.length}</span>
-            </p>
         </section>
     );
 };
