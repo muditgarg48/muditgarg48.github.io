@@ -12,7 +12,7 @@
 :HL["/_next/static/chunks/0ohy4zia-4a3~.css","style"]
 :HL["/_next/static/chunks/01tdqc6h94af5.css","style"]
 :HL["/_next/static/chunks/0vlbf6.bsq18r.css","style"]
-:HL["/_next/static/chunks/0wkcsyt1d2umx.css","style"]
+:HL["/_next/static/chunks/02yzw3de5ldu5.css","style"]
 :HL["/_next/static/chunks/0et13cp1mdr3_.css","style"]
 :HL["/_next/static/chunks/0yu51ike.e4u_.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":20,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}},"staleTime":300,"buildId":"NtVvz0Iz9YI12mOB43GFa"}
+0:{"tree":{"name":"","param":null,"prefetchHints":20,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}},"staleTime":300,"buildId":"nqyOhMZzBnDQkiKrKjJVI"}
