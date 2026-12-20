@@ -661,7 +661,7 @@
         left: calc(var(--bleed) + 0.5rem);
     }
 
-    /* sideways text on the right edge, a third of the way down (ALFRED's button holds the middle), for the section's
+    /* sideways text on the right edge, a third of the way down, for the section's
        length; lit from behind like the globe's edge, so something reads as being there */
     .journey-peek {
         position: sticky;

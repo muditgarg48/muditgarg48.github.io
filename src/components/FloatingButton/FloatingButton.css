@@ -1,98 +1,91 @@
+/* A command on the rail, not a pill: `// hint` over `> alfred`, lit from the screen edge like the Journey peek tab */
 .alfred-ribbon {
   position: fixed;
   /* Centred in the gap below the section rail (SectionRail.css bottom) */
-  bottom: calc((6rem - 48px) / 2);
+  bottom: calc((6rem - 64px) / 2);
   right: 0;
   z-index: 1000;
-  box-sizing: border-box;
   display: flex;
-  align-items: center;
-  height: 48px;
-  width: 48px;
-  padding: 0 14px;
-  overflow: hidden;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 64px;
+  padding: 0 1.1rem 0 3rem;
   border: none;
-  border-radius: 12px 0 0 12px;
-  background: linear-gradient(135deg, var(--font-primary-color) 0%, var(--secondary-color) 100%);
-  color: var(--bg-color);
-  font-family: var(--font-style);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  background: none;
+  font-family: var(--mono-font-style);
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
+  color: var(--font-highlight-color);
   cursor: pointer;
-  box-shadow: -4px 4px 20px color-mix(in srgb, var(--primary-color) 35%, transparent);
-  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-              gap 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.28s ease;
+  transition: color 0.2s ease;
+}
+
+/* Frosted backing (same recipe as the open section rail) with the edge glow on top, fading out to the left */
+.alfred-ribbon::before,
+.alfred-ribbon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(to left, black 45%, transparent);
+}
+
+.alfred-ribbon::before {
+  background:
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--font-primary-color) 32%, transparent), transparent),
+    color-mix(in srgb, var(--bg-color) 70%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* Brighter glow on hover; gradients don't transition, so it fades in as a layer */
+.alfred-ribbon::after {
+  background: radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--font-primary-color) 45%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.alfred-ribbon-hint {
+  font-size: var(--type-meta);
+  color: var(--font-secondary-color);
+}
+
+.alfred-ribbon-command {
+  display: flex;
+  gap: 1ch;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+
+.alfred-ribbon-prompt {
+  color: var(--font-primary-color);
 }
 
 .alfred-ribbon:hover,
 .alfred-ribbon:focus-visible {
-  width: 148px;
-  gap: 8px;
-  box-shadow: -6px 6px 28px color-mix(in srgb, var(--primary-color) 50%, transparent);
-  outline: none;
+  color: var(--font-primary-color);
 }
 
-.alfred-ribbon:active {
-  box-shadow: -3px 3px 14px color-mix(in srgb, var(--primary-color) 40%, transparent);
-}
-
-.alfred-ribbon-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.alfred-ribbon-icon svg {
-  width: 100%;
-  height: 100%;
-  stroke-width: 2;
-}
-
-.alfred-ribbon-label {
-  white-space: nowrap;
-  opacity: 0;
-  max-width: 0;
-  overflow: hidden;
-  transition: opacity 0.2s ease 0.05s,
-              max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.alfred-ribbon:hover .alfred-ribbon-label,
-.alfred-ribbon:focus-visible .alfred-ribbon-label {
+.alfred-ribbon:hover::after,
+.alfred-ribbon:focus-visible::after {
   opacity: 1;
-  max-width: 100px;
 }
 
-@media (max-width: 800px) {
-  .alfred-ribbon,
-  .alfred-ribbon:hover,
-  .alfred-ribbon:focus-visible {
-    width: 44px;
-    height: 44px;
-    padding: 0 12px;
-    gap: 0;
-  }
-
-  .alfred-ribbon-label {
-    display: none;
-  }
+.alfred-ribbon:focus-visible {
+  outline: 1px dashed var(--font-primary-color);
+  outline-offset: -2px;
 }
 
 @container site (max-width: 1000px) {
   .alfred-ribbon {
-    bottom: calc((5rem - 48px) / 2);
+    bottom: calc((5rem - 64px) / 2);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .alfred-ribbon,
-  .alfred-ribbon-label {
+  .alfred-ribbon::after {
     transition: none;
   }
 }

@@ -11,7 +11,7 @@ import WebsiteLogo from "../WebsiteLogo/WebsiteLogo";
 import redirect_icon from "../../assets/icons/recruiter/redirect.json";
 import { useSiteMode } from "../../context/SiteModeContext";
 import { SITE_SCROLL_ID, useSitePaneWidth } from "../../hooks/sitePane";
-import { RECRUITER_NAV_ITEMS, FREELANCE_NAV_ITEMS, NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
+import { NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
 import SiteTerminal from "../SiteTerminal/SiteTerminal";
 
 export { SITE_SCROLL_ID };
@@ -80,7 +80,6 @@ const NavBar = ({ terminal }) => {
 
 const DesktopNavBar = () => {
     const { isFreelance } = useSiteMode();
-    const navItems = isFreelance ? FREELANCE_NAV_ITEMS : RECRUITER_NAV_ITEMS;
     const linksClass = useInHero() ? 'nav-hidden' : '';
 
     return (
@@ -95,15 +94,7 @@ const DesktopNavBar = () => {
                 >
                     <WebsiteLogo />
                 </ScrollLink>
-                <div id="navlist-full" className={linksClass}>
-                    {navItems.map(item => (
-                        <DesktopNavItem
-                            key={item.content}
-                            content={item.content}
-                            dest={item.dest}
-                        />
-                    ))}
-                </div>
+                {/* Section links live on the section rail now; the navbar keeps only blogs and the mode toggle */}
                 {!isFreelance && (
                     <div id="blog-nav-item-container" className={linksClass}>
                         <DesktopBlogItem />
@@ -116,21 +107,6 @@ const DesktopNavBar = () => {
         </div>
     );
 };
-
-const DesktopNavItem = ({ content, dest }) => (
-    <ScrollLink
-        to={dest}
-        className="navlistItem"
-        activeClass="activeTab"
-        containerId={SITE_SCROLL_ID}
-        spy={true}
-        smooth={true}
-        duration={500}
-    >
-        <NavPathPrefix />
-        {content.toLowerCase()}
-    </ScrollLink>
-);
 
 const DesktopBlogItem = () => (
     <Link href="/blogs" className="blogNavItem">

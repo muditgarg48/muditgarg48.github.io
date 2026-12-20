@@ -1,6 +1,5 @@
 import React, { memo } from 'react';
 import './FloatingButton.css';
-import ChatIcon from '../../assets/svg/ChatIcon';
 
 const FloatingButton = ({
   onClick,
@@ -8,6 +7,7 @@ const FloatingButton = ({
   onFocus,
   isVisible = true,
   text = "A.L.F.R.E.D.",
+  hint,
   title,
   className = ''
 }) => {
@@ -25,10 +25,11 @@ const FloatingButton = ({
       title={buttonTitle}
       aria-label={buttonTitle}
     >
-      <span className="alfred-ribbon-icon" suppressHydrationWarning>
-        <ChatIcon />
+      {hint && <span className="alfred-ribbon-hint" aria-hidden="true">{`// ${hint}`}</span>}
+      <span className="alfred-ribbon-command">
+        <span className="alfred-ribbon-prompt" aria-hidden="true">&gt;</span>
+        {text && <span className="alfred-ribbon-label">{text}</span>}
       </span>
-      {text && <span className="alfred-ribbon-label">{text}</span>}
     </button>
   );
 };

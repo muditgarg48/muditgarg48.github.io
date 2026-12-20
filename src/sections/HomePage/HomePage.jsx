@@ -298,7 +298,8 @@ const HomePage = ({
           onPointerEnter={preloadAlfred}
           onFocus={preloadAlfred}
           isVisible={!isAlfredOpen}
-          text="A.L.F.R.E.D."
+          text="alfred"
+          hint={isFreelance ? 'ask me how mudit can help' : 'ask me about mudit'}
           title="Chat with A.L.F.R.E.D."
         />
       </div>

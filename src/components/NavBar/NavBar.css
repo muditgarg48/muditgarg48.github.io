@@ -42,40 +42,13 @@
     pointer-events: none;
 }
 
-/* ===== Desktop Nav List ===== */
-#navlist-full {
-    flex: 4;
-    min-width: 0;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: clamp(1rem, 0.4rem + 2cqi, 2.5rem);
-    /* Room for the first item's ">" prompt */
-    padding-left: 2ch;
-}
-
+/* Sits beside the mode toggle on the right; the logo takes the rest of the row */
 #blog-nav-item-container {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-/* ===== Desktop Nav Items ===== */
-.navlistItem {
-    color: var(--font-highlight-color);
-    cursor: pointer;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    padding: 0 var(--nav-item-pad-x, 0.5rem);
-    transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    white-space: nowrap;
-    font-family: var(--mono-font-style);
-    font-size: var(--type-nav, 0.78rem);
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    /* Room for the ">" prompt */
+    padding-left: 2ch;
 }
 
 /* "./" stays muted like the eyebrow root; only the name takes hover/active colour */
@@ -96,9 +69,6 @@
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.navlistItem:hover .nav-prompt,
-.navlistItem:focus-visible .nav-prompt,
-.activeTab .nav-prompt,
 .blogNavItem:hover .nav-prompt,
 .blogNavItem:focus-visible .nav-prompt {
     opacity: 1;
@@ -106,7 +76,6 @@
 }
 
 /* Links step aside while the hero's terminal is on screen (space kept, so nothing shifts) */
-#navlist-full,
 #blog-nav-item-container {
     transition: opacity 0.3s ease, visibility 0.3s ease;
 }
@@ -114,11 +83,6 @@
 .nav-hidden {
     opacity: 0;
     visibility: hidden;
-}
-
-.navlistItem:hover,
-.activeTab {
-    color: var(--primary-color);
 }
 
 /* ===== Desktop Blog Item ===== */

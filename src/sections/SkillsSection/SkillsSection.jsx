@@ -9,7 +9,7 @@ const SkillGraph = dynamic(() => import("../../components/SkillGraph/SkillGraph"
 const SkillsSection = ({ skills }) => (
     <div id="skills-section">
         <div id="skills-section-content">
-            <SectionHeading section_name="SKILLS" />
+            <SectionHeading section_name="SKILL GRAPH" />
             <SkillGraph graph={skills} />
         </div>
     </div>
