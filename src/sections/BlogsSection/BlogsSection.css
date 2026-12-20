@@ -1,0 +1,160 @@
+#blogs-section {
+    /* Last section: tall enough that its heading can scroll past 40% of the pane, where the section rail lands its name */
+    min-height: 70vh;
+    width: 100%;
+    box-sizing: border-box;
+    /* No bottom padding: the skyline's water runs straight into the footer bar */
+    padding: 2.5% 0 0;
+    /* Column, so the footer scene can take whatever height is left */
+    display: flex;
+    flex-direction: column;
+    color: var(--text-color);
+}
+
+/* The city ends the page, so the footer bar sits right under it (freelance mode keeps the bar's own gap) */
+.site-pane:has(#blogs-section) .footer-bar {
+    margin-top: 0;
+}
+
+/* The content width every section uses, set outright: as flex items with auto margins they'd otherwise shrink to
+   their text, and width plus side padding would overflow the pane */
+.blogs-section-heading,
+.blogs-signoff {
+    width: min(1100px, 90%);
+    margin: 0 auto;
+}
+
+/* The city's caption, part of the scene: right-aligned over the towers in the city's ink, a step below the blog line */
+.blogs-signoff {
+    margin-top: 3rem;
+    text-align: right;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-subhead);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--font-primary-color);
+}
+
+/* Edge to edge of the site pane, short: a strip, not a card */
+.blogs-strip {
+    position: relative;
+    display: block;
+    margin-top: 1.5rem;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+/* Accent glow from the left edge, fades in on hover (gradients don't transition) */
+.blogs-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, color-mix(in srgb, var(--font-primary-color) 16%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.blogs-strip-inner {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.6rem 5%;
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1rem, 0.5rem + 2cqi, 2.5rem);
+}
+
+.blogs-strip-command {
+    flex: 0 0 auto;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    color: var(--font-secondary-color);
+}
+
+.blogs-strip-prompt {
+    color: var(--font-primary-color);
+}
+
+.blogs-strip-line {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role);
+    font-weight: 700;
+    color: var(--font-highlight-color);
+    transition: color 0.2s ease;
+}
+
+.blogs-strip-arrow {
+    flex: 0 0 auto;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-role);
+    color: var(--font-primary-color);
+    transition: transform 0.25s ease;
+}
+
+.blogs-strip:hover::before,
+.blogs-strip:focus-visible::before {
+    opacity: 1;
+}
+
+.blogs-strip:hover .blogs-strip-line,
+.blogs-strip:focus-visible .blogs-strip-line {
+    color: var(--font-primary-color);
+}
+
+.blogs-strip:hover .blogs-strip-arrow,
+.blogs-strip:focus-visible .blogs-strip-arrow {
+    transform: translate(3px, -3px);
+}
+
+/* Touch has no hover (design.md §8): show the hovered look at rest, so the strip reads as a button, and press on tap */
+@media (hover: none) {
+    .blogs-strip::before {
+        opacity: 0.7;
+    }
+
+    .blogs-strip .blogs-strip-line {
+        color: var(--font-primary-color);
+    }
+
+    .blogs-strip .blogs-strip-arrow {
+        transform: translate(3px, -3px);
+    }
+
+    .blogs-strip:active::before {
+        opacity: 1;
+    }
+
+    .blogs-strip:active .blogs-strip-arrow {
+        transform: translate(6px, -6px);
+    }
+}
+
+.blogs-strip:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: -3px;
+}
+
+/* xs: the command drops above the line */
+@container site (max-width: 480px) {
+    .blogs-strip-inner {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .blogs-strip-command {
+        flex-basis: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blogs-strip::before,
+    .blogs-strip-line,
+    .blogs-strip-arrow {
+        transition: none;
+    }
+}

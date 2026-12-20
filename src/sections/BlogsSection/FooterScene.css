@@ -1,0 +1,20 @@
+/* Same content width as the other sections; fills the rest of the blogs section with the art at its bottom */
+.footer-scene {
+    flex: 1;
+    width: min(1100px, 90%);
+    margin: 1rem auto 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    font-family: var(--mono-font-style);
+    font-size: 10px; /* replaced by the fit in FooterScene.jsx */
+    line-height: 1.1; /* LINE in FooterScene.jsx */
+    color: var(--font-primary-color);
+}
+
+.footer-scene pre {
+    margin: 0;
+    font: inherit;
+    line-height: inherit;
+}

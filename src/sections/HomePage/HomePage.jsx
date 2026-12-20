@@ -10,6 +10,7 @@ import { SITE_SCROLL_ID } from '../../hooks/sitePane';
 import WelcomeSection from '../WelcomeSection/WelcomeSection';
 import AboutSection from '../AboutSection/AboutSection';
 import SkillsSection from '../SkillsSection/SkillsSection';
+import BlogsSection from '../BlogsSection/BlogsSection';
 import Footer from '../Footer/Footer';
 import FloatingButton from '../../components/FloatingButton/FloatingButton';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
@@ -285,11 +286,18 @@ const HomePage = ({
               <Reveal>
                 <CertificatesSection certificates_data={certificatesData} />
               </Reveal>
+              <Reveal>
+                <BlogsSection />
+              </Reveal>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <Footer dataLastUpdated={portfolioDataLastUpdated} />
+        {/* The aside signs off under the blog wall's city, so only in recruiter mode */}
+        <Footer
+          dataLastUpdated={portfolioDataLastUpdated}
+          aside={isFreelance ? null : '// end of the road. nice view, though.'}
+        />
 
         <StatusLine />
         <SectionRail />

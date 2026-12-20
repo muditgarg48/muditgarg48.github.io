@@ -1,15 +1,33 @@
+/* One row on the content width (like the section headings): the aside left, the status right */
 .footer-bar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: baseline;
     gap: 0.6em 2.5em;
-    margin-top: 2rem;
-    padding: 1rem;
-    border-top: 1px solid var(--grid-line-major);
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding: 1rem 5%;
     font-family: var(--mono-font-style);
     font-size: var(--type-meta);
     font-variant-numeric: tabular-nums;
     color: var(--font-secondary-color);
+}
+
+/* Right-aligned even when there's no aside (freelance mode) */
+.footer-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6em 2.5em;
+    margin-left: auto;
+}
+
+/* Narrow: the row wraps, and ALFRED's fixed button (bottom right) would cover it, so leave its gap clear */
+@container site (max-width: 640px) {
+    .footer-bar {
+        padding-bottom: 5.5rem;
+    }
 }
 
 .footer-key {

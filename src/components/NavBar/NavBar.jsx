@@ -2,55 +2,16 @@
 
 import { useState, useEffect, useRef } from "react";
 import './NavBar.css';
-import AnimatedIcon from "../AnimatedIcon/AnimatedIcon";
 import { Link as ScrollLink } from "react-scroll";
-import Link from "next/link";
 import { Twirl as Hamburger } from 'hamburger-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import WebsiteLogo from "../WebsiteLogo/WebsiteLogo";
-import redirect_icon from "../../assets/icons/recruiter/redirect.json";
 import { useSiteMode } from "../../context/SiteModeContext";
 import { SITE_SCROLL_ID, useSitePaneWidth } from "../../hooks/sitePane";
 import { NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
 import SiteTerminal from "../SiteTerminal/SiteTerminal";
 
 export { SITE_SCROLL_ID };
-
-// True while most of the hero is on screen: the hero's terminal does the nav's job there
-const useInHero = () => {
-    const [inHero, setInHero] = useState(true);
-
-    useEffect(() => {
-        const pane = document.getElementById(SITE_SCROLL_ID);
-        if (!pane) return undefined;
-        let frame = 0;
-        // Hero is looked up each time: it remounts on mode switch
-        const sync = () => {
-            frame = 0;
-            const hero = document.getElementById('welcome-section');
-            setInHero(Boolean(hero) && pane.scrollTop < hero.offsetHeight * 0.6);
-        };
-        const schedule = () => {
-            if (!frame) frame = requestAnimationFrame(sync);
-        };
-        schedule();
-        pane.addEventListener('scroll', schedule, { passive: true });
-        return () => {
-            cancelAnimationFrame(frame);
-            pane.removeEventListener('scroll', schedule);
-        };
-    }, []);
-
-    return inHero;
-};
-
-// Nav items read as paths relative to the logo, matching the section eyebrows (design.md §6)
-// The ">" prompt shows on hover/focus/active, as if that path is the command being run
-const NavPathPrefix = () => (
-    <span className="nav-path-prefix" aria-hidden="true">
-        <span className="nav-prompt">&gt;</span>./
-    </span>
-);
 
 const ModeToggle = () => {
     const { isFreelance, toggleMode } = useSiteMode();
@@ -78,10 +39,8 @@ const NavBar = ({ terminal }) => {
     return isMobile ? <MobileNavBar terminal={terminal} /> : <DesktopNavBar />;
 };
 
+// Sections live on the section rail and blogs is the last of them, so the bar is just the logo and the mode toggle
 const DesktopNavBar = () => {
-    const { isFreelance } = useSiteMode();
-    const linksClass = useInHero() ? 'nav-hidden' : '';
-
     return (
         <div className="navbar-sticky-slot">
             <div id="navbar">
@@ -94,12 +53,6 @@ const DesktopNavBar = () => {
                 >
                     <WebsiteLogo />
                 </ScrollLink>
-                {/* Section links live on the section rail now; the navbar keeps only blogs and the mode toggle */}
-                {!isFreelance && (
-                    <div id="blog-nav-item-container" className={linksClass}>
-                        <DesktopBlogItem />
-                    </div>
-                )}
                 <div id="mode-toggle-desktop-container">
                     <ModeToggle />
                 </div>
@@ -107,14 +60,6 @@ const DesktopNavBar = () => {
         </div>
     );
 };
-
-const DesktopBlogItem = () => (
-    <Link href="/blogs" className="blogNavItem">
-        <NavPathPrefix />
-        blogs
-        <AnimatedIcon icon={redirect_icon} class_name="nocss" icon_size={14} />
-    </Link>
-);
 
 const MobileNavBar = ({ terminal }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -181,7 +126,7 @@ export function useScrollToTopOnModeSwitch() {
     useEffect(() => {
         if (prevMode.current === mode) return;
 
-        const recruiterSections = ['skills-section', 'experience-section', 'projects-section', 'certificates-section'];
+        const recruiterSections = ['skills-section', 'experience-section', 'projects-section', 'certificates-section', 'blogs-section'];
         const freelanceSections = ['works-section', 'process-section', 'testimonials-section', 'about-section'];
         const removedSections = mode === 'freelance' ? recruiterSections : freelanceSections;
 
