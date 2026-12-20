@@ -11,24 +11,26 @@ import './SiteTerminal.css';
 
 const ENTRY_TRANSITION = { duration: 0.35, ease: [0.22, 1, 0.36, 1] };
 
-// Opens as if `tree` was already run; that first output is an ordinary history entry (clear removes it, tree brings it back)
-const INITIAL_HISTORY = [{ id: 0, command: 'tree', output: '', tree: true }];
-
-// Renders the history and performs actions; what a command means lives in commands.js
-export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, projects = [], onAction, onAlfred, className = '' }) {
+// Renders the history and performs actions; what a command means lives in commands.js.
+// Opens as if initialCommand was already run; that first output is an ordinary history entry (clear removes it)
+export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, projects = [], onAction, onAlfred, className = '', initialCommand = 'tree' }) {
     const { isFreelance, setMode } = useSiteMode();
     const reduceMotion = useReducedMotion();
     const router = useRouter();
     const scrollRef = useRef(null);
     const inputRef = useRef(null);
-    const [history, setHistory] = useState(INITIAL_HISTORY);
-    const [input, setInput] = useState('');
-    const [hasMore, setHasMore] = useState(false);
-    const nextId = useRef(0);
 
     const navItems = isFreelance ? FREELANCE_NAV_ITEMS : RECRUITER_NAV_ITEMS;
     const ctaKey = isFreelance ? 'whatsapp' : 'resume';
     const ctaHref = isFreelance ? ctaLinks.freelance : ctaLinks.recruiter;
+
+    const [history, setHistory] = useState(() => {
+        const { output, tree, listing } = runCommand(initialCommand, { navItems, ctaKey, ctaHref, projects });
+        return [{ id: 0, command: initialCommand, output, tree, listing }];
+    });
+    const [input, setInput] = useState('');
+    const [hasMore, setHasMore] = useState(false);
+    const nextId = useRef(0);
 
     const treeRows = buildTree({ navItems, isFreelance, treeCounts });
 

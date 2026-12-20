@@ -4,13 +4,7 @@
     bottom: 1rem;
     z-index: 40;
     display: flex;
-    align-items: center;
-    gap: 0.9em;
-    padding: 0.4em 0.75em;
-    border: 1px solid var(--grid-line-major);
-    border-radius: 6px;
-    background: var(--nav-bg);
-    backdrop-filter: blur(6px);
+    gap: 1.2em;
     font-family: var(--mono-font-style);
     font-size: var(--type-meta);
     font-variant-numeric: tabular-nums;
@@ -19,32 +13,14 @@
     user-select: none;
 }
 
-.status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--font-primary-color);
-    color: var(--font-primary-color);
-    animation: pulse-glow-badge 2.4s ease-in-out infinite;
-}
-
-.status-path {
-    color: var(--text-color);
-}
-
-/* Fixed width so the strip doesn't jitter as numbers change */
-.status-coords {
-    min-width: 15ch;
-}
-
-.status-pct {
+/* Fixed width so y doesn't shift as x changes length */
+.status-line span:first-child {
     min-width: 4ch;
-    text-align: right;
 }
 
 /* No cursor on touch: coordinates would be meaningless */
 @media not ((hover: hover) and (pointer: fine)) {
-    .status-coords {
+    .status-line {
         display: none;
     }
 }

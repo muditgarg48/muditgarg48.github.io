@@ -15,6 +15,10 @@
 .certificates-header {
     position: relative;
     z-index: 1;
+    /* Same column as .cabinet, so the heading sits on the cabinet's left edge */
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 10px;
 }
 
 /* The cabinet unit on the left, the open drawer's contents beside it */

@@ -20,6 +20,12 @@
     overflow-x: clip;
 }
 
+/* Heading sits on the journey's left edge */
+#experience-section > .section-heading {
+    max-width: 1100px;
+    margin-inline: auto;
+}
+
 .journey {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 1fr);

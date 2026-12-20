@@ -111,7 +111,8 @@ const WelcomeSection = ({ welcome_data, freelance_welcome_data, terminal, titles
                 </div>
 
                 <motion.div className="hero-terminal" {...reveal(3)}>
-                    <SiteTerminal {...terminal} />
+                    {/* Opens on `help`, not `tree`: the section rail already lists the sections */}
+                    <SiteTerminal {...terminal} initialCommand="help" />
                 </motion.div>
             </div>
         </div>

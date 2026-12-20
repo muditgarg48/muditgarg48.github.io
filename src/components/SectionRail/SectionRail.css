@@ -1,0 +1,207 @@
+.section-rail {
+    position: fixed;
+    top: 6rem;
+    bottom: 1.5rem;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    gap: 0.6rem;
+    padding-left: 1.5rem;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Follow the site pane's right edge when ALFRED's dock opens */
+.app-layout.alfred-open:not(.alfred-fullscreen) .section-rail {
+    right: var(--alfred-dock-width);
+}
+
+/* While open the rail sits over content: frost it, fading out to the left */
+.section-rail::before {
+    content: '';
+    position: absolute;
+    inset: -6rem 0 -1.5rem 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg-color) 70%, transparent);
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(to left, black 55%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.section-rail.is-open {
+    pointer-events: auto;
+}
+
+.section-rail.is-open::before {
+    opacity: 1;
+}
+
+.rail-labels {
+    position: relative;
+    width: 240px;
+}
+
+.rail-label {
+    display: contents;
+}
+
+/* Positioned per frame by SectionRail.jsx; font-size must match its BIG constant */
+.rail-letter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    font-family: var(--heading-font-style);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    /* Counted in each letter's measured width, which is what spaces them out */
+    letter-spacing: 0.08em;
+    color: var(--text-color);
+    opacity: 0;
+    will-change: transform;
+    transition: color 0.15s ease;
+    /* Clickable in every state; the rail itself lets the pointer through */
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.rail-label:hover .rail-letter {
+    color: var(--font-primary-color);
+}
+
+/* Always takes the pointer: hovering it opens the rail */
+.rail-ruler {
+    position: relative;
+    width: 44px;
+    overflow: hidden;
+    pointer-events: auto;
+    cursor: crosshair;
+    touch-action: none;
+    font-family: var(--mono-font-style);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+}
+
+.rail-tick {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+}
+
+.rail-tick-line {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 1px;
+    background: var(--font-secondary-color);
+    opacity: 0.4;
+    transform-origin: right center;
+}
+
+.rail-tick.is-major .rail-tick-line {
+    width: 20px;
+    opacity: 0.8;
+}
+
+.rail-tick-num {
+    position: absolute;
+    right: 24px;
+    top: 0;
+    transform: translateY(-50%);
+    color: var(--font-secondary-color);
+    opacity: 0.5;
+}
+
+/* The part of the page on screen, shown while open */
+.rail-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: color-mix(in srgb, var(--font-secondary-color) 14%, transparent);
+    opacity: 0;
+}
+
+.rail-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--text-color);
+    opacity: 0;
+}
+
+.rail-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--font-primary-color);
+    box-shadow: 0 0 6px var(--font-primary-color);
+    will-change: transform;
+}
+
+.rail-pct {
+    position: absolute;
+    right: 2px;
+    top: 4px;
+    display: flex;
+    color: var(--font-primary-color);
+}
+
+.rail-digit {
+    height: 1em;
+    line-height: 1;
+    overflow: hidden;
+}
+
+.rail-digit-col {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rail-digit-col,
+    .section-rail::before {
+        transition: none;
+    }
+}
+
+/* Compact below md: no gutter for the names, so only a slim ruler (marker, %, scrub) */
+@container site (max-width: 1000px) {
+    .section-rail {
+        top: 5rem;
+        padding-left: 0;
+        gap: 0;
+    }
+
+    .rail-labels,
+    .rail-tick-num {
+        display: none;
+    }
+
+    .rail-ruler {
+        width: 26px;
+    }
+
+    .rail-tick-line {
+        width: 5px;
+    }
+
+    .rail-tick.is-major .rail-tick-line {
+        width: 10px;
+    }
+
+    .rail-pct {
+        font-size: 8px;
+    }
+}

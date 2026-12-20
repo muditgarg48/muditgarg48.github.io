@@ -71,22 +71,21 @@ A **blueprint cutting mat**: a fixed grid behind everything.
 ~/mudit/projects          ← mono, --type-meta, muted; last segment in accent
 PROJECTS                  ← Archivo, existing style
 ```
-The path is `aria-hidden`, because it decorates the heading and doesn't replace it.
+The path is `aria-hidden`, because it decorates the heading and doesn't replace it. Left-aligned (the section rail in §7 carries the names on the right).
 
 **Navbar uses the same language.** Items are mono, lowercase and relative to the logo: `./about`, `./journey`, `./projects`, `./certificates`, `./blogs`. The `./` is always muted. The name is highlight colour, and turns accent when hovered or active. On hover, focus or active, an accent `>` prompt slides in to the left (`> ./projects`), as if that path is the command being run. It's positioned outside the flow, so nothing shifts. Both the desktop bar and the mobile fullscreen menu use this. Items are left-aligned like a listing: on desktop they pack from the left with a fluid gap, and on mobile they stack on a shared left edge while the column stays centred. Both lists keep `2ch` of left padding for the first `>`.
 
 ## 7. Status line (home page)
 
-A fixed mono strip in the bottom-left of the site pane:
+Bare mono numbers in the bottom-left of the site pane, no container, no labels:
 
 ```
-● ~/mudit/projects   x 812  y 2,340   42%
+812   2,340
 ```
-- **Path**: the section that sits under 40% of the pane's height (read from the section headings, so new sections just work).
-- **x / y**: the cursor position in page coordinates. Shown only on fine pointers (`hover: hover and pointer: fine`).
-- **%**: how far the pane has been scrolled.
+- The cursor position in page coordinates. Shown only on fine pointers (`hover: hover and pointer: fine`).
 - Hidden when the site pane is narrower than 640px (see §8). It's `aria-hidden`, since it is decoration.
-- The ALFRED button sits right-middle, so the bottom-left corner is free.
+
+**Section rail** (right edge, after getartcraft.com). Section names come from the section headings, so new sections just work. Upcoming names sit stacked small at the bottom. As a section's heading scrolls in from below the fold, its name peels off the stack letter by letter, rides up the rail rotated (reading bottom-up), and lands large at the top once the heading reaches 40% of the pane, while the previous name shrinks into the list of past sections above it. Every letter's pose is a pure function of a slightly eased scroll position, so scrolling up plays it backwards. Beside it, a ruler: a tape with a tick per 1% of the page (numbered every 5) that scrolls with the page, lined up so the tick under the accent marker reads the scroll %, shown as a rolling-digit odometer (`023%`). Ticks swell around the marker while scrolling. **Hovering the ruler opens the rail**: the tape zooms out to fit 0–100, a shaded box shows the part of the page on screen, a line follows the cursor, the rail frosts over the content, and every section name moves to its spot on the ruler at one size. Names are clickable in every state, open or not (smooth scroll to the section); only the ruler opens the map, so names stay put under the cursor. Clicking or dragging the ruler scrolls to that point. Reduced motion: names jump between the stacks without travelling, and the ruler zooms without easing. The ruler replaces the site pane's native scrollbar, which is hidden. Below 1000px of pane width there's no gutter for the names, so the rail compacts to a slim 26px ruler (marker, %, no numbers); on touch, a finger on it zooms the ruler out and drags to scrub, and lifting it collapses the ruler again. `aria-hidden`.
 
 ## 8. Responsiveness: the rules every component follows
 
@@ -224,6 +223,7 @@ traceroute to new-delhi.in, 4 hops, city level  │   globe → city      │
 - 2026-12-19: Journey rebuilt as `git log --graph` (§10): every entry's points inline with their figures set apart, branches for overlapping entries, and a small sticky `whereami` dot-matrix map as the guiding light (remote work drawn as a link, not a trip). The MapLibre globe and its dependency are gone.
 - 2026-12-20: the `whereami` card became a screen-tall glimpse of the planet's edge (canvas, whole-world dot mask) that turns to each entry, fading out within the section's width; logos as watermarks behind entries; on small screens the globe slides in from the right on a swipe.
 - 2026-12-20: cities became map pins with the kind icon; only the latest entry is open, the rest `cat` into their window; freelance has no place (globe pulls back to the whole route, `anywhere`); logos come from `logo` fields in experience_data instead of brandfetch.
+- 2026-12-20: status line cut to bare cursor coordinates (no path, no %, no container); a section rail on the right carries section names from bottom to top as you scroll, with a progress ruler; hovering the ruler opens a clickable, draggable map of the page (§7).
 
 ## 12. Hero: the prompt
 
@@ -273,7 +273,7 @@ GARG />                      ← the name is a self-closing tag; brackets 0.6em,
 
 **Layout:** at ≥ 920px (the same breakpoint as the desktop navbar), the hero and the terminal are two **equal** columns, each as wide as the left block. The grid is `1fr 1fr` at `width: fit-content`, and the terminal adds no width because of size containment. The pair is centred with a `clamp(4rem, 12cqi, 14rem)` gap. Terminal text keeps 1.5rem clear of the scrollbar. Below that the hero is a single column, and the terminal lives in the hamburger menu.
 
-**`SiteTerminal`** (`src/components/SiteTerminal/`) is the one and only terminal. Command interpretation lives in `commands.js` (`runCommand`, `buildTree`, `formatUptime`, link constants), which has no React or DOM in it. `SiteTerminal.jsx` only renders the history and carries out the action that comes back. A new command goes in `commands.js`. It opens with `tree` already run, as an ordinary first history entry styled like every other output (meta size, secondary colour; rows light up on hover):
+**`SiteTerminal`** (`src/components/SiteTerminal/`) is the one and only terminal. Command interpretation lives in `commands.js` (`runCommand`, `buildTree`, `formatUptime`, link constants), which has no React or DOM in it. `SiteTerminal.jsx` only renders the history and carries out the action that comes back. A new command goes in `commands.js`. In the hamburger menu it opens with `tree` already run (the hero's terminal opens with `help` instead, since the section rail in §7 already lists the sections; `initialCommand="help"`), as an ordinary first history entry styled like every other output (meta size, secondary colour; rows light up on hover):
 ```
 guest@mudit:~$ tree
 ~/

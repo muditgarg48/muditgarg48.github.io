@@ -43,10 +43,16 @@ body:has(.app-layout) {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* The section rail's ruler is the scrollbar */
+  scrollbar-width: none;
   position: relative;
   container-type: inline-size;
   container-name: site;
   /* Instant width change only — animating this with cqi thrashs layout every frame */
+}
+
+.site-pane::-webkit-scrollbar {
+  display: none;
 }
 
 .app-layout.alfred-open:not(.alfred-fullscreen) .site-pane {

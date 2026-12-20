@@ -13,6 +13,10 @@
 .projects-header {
     position: relative;
     z-index: 1;
+    /* Same column as .projects-grid, so the heading sits on the folders' left edge */
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 10px;
 }
 
 /* ===== Grid ===== */

@@ -15,6 +15,7 @@ import AlfredDock from '../../components/AlfredDock/AlfredDock';
 import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
 import Reveal from '../../components/Reveal/Reveal';
 import StatusLine from '../../components/StatusLine/StatusLine';
+import SectionRail from '../../components/SectionRail/SectionRail';
 import { toSlug, isFeatured, isBuilding } from '../ProjectsSection/projectUtils';
 import './HomePage.css';
 
@@ -289,6 +290,7 @@ const HomePage = ({
         <Footer dataLastUpdated={portfolioDataLastUpdated} />
 
         <StatusLine />
+        <SectionRail />
         <FloatingButton
           onClick={openAlfred}
           onPointerEnter={preloadAlfred}
