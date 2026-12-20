@@ -1,6 +1,7 @@
 // Sections per site mode, shared by the navbar and the site terminal
 export const RECRUITER_NAV_ITEMS = [
     { content: "ABOUT", dest: "about-section" },
+    { content: "SKILLS", dest: "skills-section" },
     { content: "JOURNEY", dest: "experience-section" },
     { content: "PROJECTS", dest: "projects-section" },
     { content: "CERTIFICATES", dest: "certificates-section" },

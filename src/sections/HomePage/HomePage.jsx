@@ -9,6 +9,7 @@ import NavBar from '../../components/NavBar/NavBar';
 import { SITE_SCROLL_ID } from '../../hooks/sitePane';
 import WelcomeSection from '../WelcomeSection/WelcomeSection';
 import AboutSection from '../AboutSection/AboutSection';
+import SkillsSection from '../SkillsSection/SkillsSection';
 import Footer from '../Footer/Footer';
 import FloatingButton from '../../components/FloatingButton/FloatingButton';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
@@ -102,7 +103,7 @@ const HomePage = ({
 
   // Real counts shown beside each folder in the hero's `tree` pane, keyed by section id
   const treeCounts = {
-    'about-section': `${Object.values(skillsData?.skills ?? {}).flat().length} skills`,
+    'skills-section': `${Object.values(skillsData?.skills ?? {}).flat().length} skills`,
     'experience-section': `${(experienceData?.length ?? 0) + (educationHistoryData?.length ?? 0)} entries`,
     'projects-section': `${projectsData?.length ?? 0} items`,
     'certificates-section': `${certificatesData?.length ?? 0} files`,
@@ -239,7 +240,6 @@ const HomePage = ({
               <Reveal>
                 <AboutSection
                   facts={factsData}
-                  skills={skillsData}
                   about_me={aboutMeData}
                   freelance_about_me={freelanceAboutData}
                   freelance_services={freelanceServicesData}
@@ -266,10 +266,12 @@ const HomePage = ({
               <Reveal>
                 <AboutSection
                   facts={factsData}
-                  skills={skillsData}
                   about_me={aboutMeData}
                   forcedMode="recruiter"
                 />
+              </Reveal>
+              <Reveal>
+                <SkillsSection skills={skillsData} />
               </Reveal>
               <Reveal>
                 <ExperienceSection

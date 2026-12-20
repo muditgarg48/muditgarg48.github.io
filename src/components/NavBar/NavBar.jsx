@@ -205,7 +205,7 @@ export function useScrollToTopOnModeSwitch() {
     useEffect(() => {
         if (prevMode.current === mode) return;
 
-        const recruiterSections = ['experience-section', 'projects-section', 'certificates-section'];
+        const recruiterSections = ['skills-section', 'experience-section', 'projects-section', 'certificates-section'];
         const freelanceSections = ['works-section', 'process-section', 'testimonials-section', 'about-section'];
         const removedSections = mode === 'freelance' ? recruiterSections : freelanceSections;
 

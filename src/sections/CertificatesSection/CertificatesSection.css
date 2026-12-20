@@ -16,7 +16,7 @@
     position: relative;
     z-index: 1;
     /* Same column as .cabinet, so the heading sits on the cabinet's left edge */
-    max-width: 1040px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 0 10px;
 }
@@ -27,7 +27,7 @@
     grid-template-columns: 10.5rem minmax(0, 1fr);
     gap: 1.25rem;
     align-items: start;
-    max-width: 1040px;
+    max-width: 1100px;
     margin: 2.5rem auto 0;
     padding: 0 10px;
 }

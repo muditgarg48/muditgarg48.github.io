@@ -1,6 +1,5 @@
-import { useState, memo, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from 'framer-motion';
-import dynamic from 'next/dynamic';
 import './AboutSection.css';
 import { useSiteMode } from '../../context/SiteModeContext';
 
@@ -20,13 +19,9 @@ import LightbulbIcon from "../../assets/svg/LightbulbIcon";
 import LayersIcon from "../../assets/svg/LayersIcon";
 
 import did_you_know_icon from "../../assets/icons/recruiter/interesting.json";
-import skillset_icon from "../../assets/icons/recruiter/skillset.json";
 import services_offered_icon from "../../assets/icons/freelance/services_offered.json";
 import credentials_icon from "../../assets/icons/freelance/credentials.json";
 import { getSitePaneWidth } from "../../hooks/sitePane";
-
-// WebGL graph: client-only, and kept out of the main bundle.
-const SkillGraph = dynamic(() => import("../../components/SkillGraph/SkillGraph"), { ssr: false });
 
 function scrollActiveTabIntoView(tabsContainer) {
     if (!tabsContainer || getSitePaneWidth() > 800) return;
@@ -36,7 +31,7 @@ function scrollActiveTabIntoView(tabsContainer) {
     tabsContainer.scrollTo({ left, behavior: 'smooth' });
 }
 
-const AboutSection = ({ facts, skills, about_me, freelance_about_me, freelance_services, forcedMode }) => {
+const AboutSection = ({ facts, about_me, freelance_about_me, freelance_services, forcedMode }) => {
     const { isFreelance: contextIsFreelance } = useSiteMode();
     const isFreelance = forcedMode ? (forcedMode === 'freelance') : contextIsFreelance;
 
@@ -46,11 +41,7 @@ const AboutSection = ({ facts, skills, about_me, freelance_about_me, freelance_s
                 {isFreelance ? (
                     <FreelanceContent about_me={freelance_about_me} services={freelance_services} />
                 ) : (
-                    <RecruiterContent 
-                        about_me={about_me} 
-                        skills={skills} 
-                        facts={facts} 
-                    />
+                    <RecruiterContent about_me={about_me} facts={facts} />
                 )}
             </div>
         </div>
@@ -59,7 +50,7 @@ const AboutSection = ({ facts, skills, about_me, freelance_about_me, freelance_s
 
 // ==================== RECRUITER MODE ====================
 
-const RecruiterContent = ({ about_me, skills, facts }) => {
+const RecruiterContent = ({ about_me, facts }) => {
     const {
         intro_para,
         basic_info,
@@ -112,7 +103,6 @@ const RecruiterContent = ({ about_me, skills, facts }) => {
                 </div>
             </div>
             &nbsp;
-            <SkillSection skills={skills} />
             <DidYouKnowSection facts={facts} />
         </>
     );
@@ -412,15 +402,5 @@ const DidYouKnowSection = ({ facts }) => {
         </div>
     );
 }
-
-const SkillSection = memo(({ skills }) => (
-    <div id="skills-section-wrapper">
-        <h3 className="about-subheading">
-            <AnimatedIcon icon={skillset_icon} link="" icon_size={24} />
-            MY SKILLSET
-        </h3>
-        <SkillGraph graph={skills} />
-    </div>
-));
 
 export default AboutSection;
