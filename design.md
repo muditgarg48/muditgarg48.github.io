@@ -17,7 +17,7 @@ Three rules hold it together:
 | Section | Metaphor | Path label | Phase |
 |---|---|---|---|
 | Hero / Welcome | boot screen, spec sheet | `~/mudit` | 2 |
-| About | `README` | `~/mudit/about` | — |
+| About | `README` (§16) | `~/mudit/about` | built 2026-12-21, in review |
 | Skill graph | dependency graph | `~/mudit/skill-graph` | — |
 | Journey (Experience) | `git log --graph`, with a `whereami` map beside it | `~/mudit/journey` | 5 |
 | Projects | folders on a desk | `~/mudit/projects` | 3 |
@@ -231,6 +231,7 @@ traceroute to new-delhi.in, 4 hops, city level  │   globe → city      │
 - 2026-12-21: skills section renamed `SKILL GRAPH` (`./skill-graph`, `cd skill-graph`). Desktop navbar section links removed (the rail has them); only `./blogs` and the mode toggle remain.
 - 2026-12-21: blogs became the last recruiter section (a strip that opens `/blogs`, so it's on the rail too); the navbar is now just the logo and the mode toggle.
 - 2026-12-21: the empty space under the blogs strip became the footer scene: an ASCII `skyline` from ascii.rest in accent ink. This replaces the deferred footer crowd scene (no walkers, no photo of Mudit).
+- 2026-12-21: About rebuilt as a README (§16) on the journey's 1100px column (it was 900px and off-centre against every other section); tabs, pills, accordion and the refresh icon are gone.
 - 2026-12-21: the city went full width but low (own `skyline.js`, the npm package dropped); the section became `BLOG WALL`; the strip lost its dashed borders and the footer bar its top border; a sign-off line over the city and an aside under it end the page.
 
 ## 12. Hero: the prompt
@@ -456,3 +457,35 @@ The look follows two references Mudit supplied: a front view of stacked folders 
 - **Behaviour:** native modal `<dialog>` (focus trap, Esc, inert page), our own fading scrim (click to close), grows from `origin` (`hooks/useModalWindow.js` also locks the site pane's scroll and returns focus). Render it inside `<AnimatePresence>`.
 - **Layout inside** follows the window's width: `@container folder-window`. Only the body scrolls.
 - **Phones (≤600px):** almost full screen (0.5rem margin), smaller radius and curves.
+
+## 16. About: the README
+
+```
+~/mudit/about
+ABOUT
+$ cat README.md                                    portrait.jpg  (fades into the photo)
+Software Engineer with … 2+ years …                [ square photo, no frame ]
+▎ Lets hope for the best and plan for the worst
+I am always eager to collaborate …
+──────────────────────────────────────────────────────────────────────────────
+WORK STATUS              │ BASED IN                 │ OPEN TO RELOCATION
+#OpenToHire              │ India                    │ TRUE
+──────────────────────────────────────────────────────────────────────────────
+$ ps --all
+● hive running                          ● freelance running
+Actively handling … Hive onhive.app ↗   Providing … startups muditgarg48.vercel.app ↗
+○ tanukrit exited 0                     ○ dsa-prep exited 0
+$ fortune
+<one fact>
+fortune   3 of 16
+```
+
+- **Same grid as the journey:** 1100px column, `1.45fr / 1fr`, so the README lines up with the log and the portrait with `whereami`. Body text in `--text-color`, not accent.
+- **README:** `intro_para` (figures set in highlight colour, the journey's `FIGURE`), `my_quote` as a blockquote in Passion One with an accent rule, `outer_para` muted. No contact links: the hero already has them (`contact_info` stays in the data, unused here).
+- **Portrait:** no frame, square crop, 10px corners. `portrait.jpg` (highlight colour) sits on the photo's top edge over a page-colour backdrop that's solid at the top and fades out by the bottom of the text.
+- **Facts** (`basic_info`): one readout across both columns, hairlines between cells, key (mono, muted, uppercase) over value (Geist 600, highlight), `footer` as a mono note. One column per fact (3 since 2026-12-21: work authorizations dropped, based in India); 2 per row at ≤760px.
+- **`ps --all`** merges `currently` (`● running`, accent) and `recently_concluded` (`○ exited 0`, muted). The `[1]`/`[2]` markers in a line become the links themselves, labelled by host (`onhive.app ↗`); unreferenced links trail the line. Each item's `name` is the process name (draft field, see below). Two columns; one at ≤760px.
+- **`fortune`** replaces "did you know": one fact, the `↻ fortune` command (the old refresh icon, a half turn on hover) draws a different one, `n of N` beside it. Fades only.
+- **Freelance (`ABOUT ME`)** shares the README block (no facts or contacts in its data); credentials and services below are unchanged for now.
+- **Collapse (≤760px):** one column, portrait first at 16rem so the README starts on the first screen.
+- **Data:** `name` on each `currently` / `recently_concluded` item is new (additive). Draft in `data-drafts/about_data.json` until it's in portfolio_data; `page.js` reads the draft (`shortcut:` comment). Without `name` a row just shows its state.

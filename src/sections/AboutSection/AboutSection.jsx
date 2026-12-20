@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from 'framer-motion';
 import './AboutSection.css';
 import { useSiteMode } from '../../context/SiteModeContext';
@@ -13,15 +13,15 @@ import WebIcon from "../../assets/svg/WebIcon";
 import MobileIcon from "../../assets/svg/MobileIcon";
 import AIIcon from "../../assets/svg/AIIcon";
 import BackendIcon from "../../assets/svg/BackendIcon";
-import RefreshIcon from "../../assets/svg/RefreshIcon";
 import InfoIcon from "../../assets/svg/InfoIcon";
+import RefreshIcon from "../../assets/svg/RefreshIcon";
 import LightbulbIcon from "../../assets/svg/LightbulbIcon";
 import LayersIcon from "../../assets/svg/LayersIcon";
 
-import did_you_know_icon from "../../assets/icons/recruiter/interesting.json";
 import services_offered_icon from "../../assets/icons/freelance/services_offered.json";
 import credentials_icon from "../../assets/icons/freelance/credentials.json";
 import { getSitePaneWidth } from "../../hooks/sitePane";
+import { FIGURE } from "../ExperienceSection/journeyUtils";
 
 function scrollActiveTabIntoView(tabsContainer) {
     if (!tabsContainer || getSitePaneWidth() > 800) return;
@@ -48,63 +48,148 @@ const AboutSection = ({ facts, about_me, freelance_about_me, freelance_services,
     );
 };
 
-// ==================== RECRUITER MODE ====================
+// ==================== README (both modes) ====================
 
-const RecruiterContent = ({ about_me, facts }) => {
-    const {
-        intro_para,
-        basic_info,
-        currently,
-        recently_concluded,
-        outer_para,
-        portrait_link,
-        my_quote
-    } = about_me;
+const host = (url) => url.replace(/^(https?:\/\/|mailto:)(www\.)?/, '').replace(/\/$/, '');
+
+const Figures = ({ text }) => text.split(FIGURE).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>));
+
+// "[1]" in a line points at its links by position; it becomes the link itself. Links nothing points at trail the line.
+const Linked = ({ text, links = [] }) => {
+    const used = new Set();
+    const parts = text.split(/\[(\d+)\]/).map((part, i) => {
+        if (i % 2 === 0) return <Figures key={i} text={part} />;
+        const url = links[part - 1];
+        if (!url) return `[${part}]`;
+        used.add(url);
+        return <Ref key={i} url={url} />;
+    });
+    const rest = links.filter((url) => !used.has(url));
+    return <>{parts}{rest.map((url) => <Fragment key={url}> <Ref url={url} /></Fragment>)}</>;
+};
+
+const Ref = ({ url }) => (
+    <a className="about-ref" href={url} target="_blank" rel="noreferrer">{host(url)}<span aria-hidden="true">&nbsp;↗</span></a>
+);
+
+// `$ cmd` over a block; the heading's real name is for screen readers
+const Cmd = ({ cmd, label, as: Tag = 'h3' }) => (
+    <Tag className="about-cmd">
+        <span aria-hidden="true"><span className="about-cmd-prompt">$</span> {cmd}</span>
+        <span className="about-sr">{label}</span>
+    </Tag>
+);
+
+const Readme = ({ about, sectionName }) => {
+    const { intro_para, outer_para, portrait_link, my_quote, basic_info = [] } = about;
 
     return (
         <>
-            <SectionHeading section_name="ABOUT" />
-            <div id="about-top-layout">
-                <div id="intro-text-container">
-                    <div className="about_me" style={{ whiteSpace: 'pre-line' }}>
-                        {intro_para}
-                    </div>
-                    <div className="about_me" style={{ whiteSpace: 'pre-line' }}>
-                        {outer_para}
-                    </div>
+            <SectionHeading section_name={sectionName} />
+            <div className="about-readme">
+                <div className="about-prose">
+                    <Cmd cmd="cat README.md" label="Introduction" />
+                    <p className="about-lead"><Figures text={intro_para.trim()} /></p>
+                    {my_quote && (
+                        <blockquote className="about-quote">
+                            <p>{my_quote}</p>
+                        </blockquote>
+                    )}
+                    {outer_para && <p className="about-outro">{outer_para}</p>}
                 </div>
-                <div id="portrait-container">
-                    <img id="my-potrait" src={portrait_link} alt="My Portrait" loading="lazy" />
-                </div>
-            </div>
 
-            <div id="my-quote">
-                <span id="quotation-mark" className="highlight">"</span>
-                &nbsp;
-                <span id="quote">{my_quote}</span>
-            </div>
+                <figure className="about-portrait">
+                    <figcaption aria-hidden="true">portrait.jpg</figcaption>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={portrait_link} alt="Portrait of Mudit Garg" loading="lazy" decoding="async" />
+                </figure>
 
-            <div id="about-middle-layout">
-                <div id="more-about-me-container">
-                    <MoreAboutMeSection
-                        currently={currently}
-                        recently_concluded={recently_concluded}
-                    />
-                </div>
-                <div id="basic_info">
-                    {basic_info.map((item, index) => (
-                        <BasicInfoItem
-                            key={index}
-                            title={item.title}
-                            content={item.content}
-                            footer={item.footer || null}
-                        />
-                    ))}
-                </div>
+                {basic_info.length > 0 && (
+                    <dl className="about-facts">
+                        {basic_info.map(({ title, content, footer }) => (
+                            <div key={title}>
+                                <dt>{title}</dt>
+                                <dd>
+                                    {content}
+                                    {footer && <span className="about-facts-note">{footer}</span>}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
             </div>
-            &nbsp;
-            <DidYouKnowSection facts={facts} />
         </>
+    );
+};
+
+// ==================== RECRUITER MODE ====================
+
+const RecruiterContent = ({ about_me, facts }) => (
+    <>
+        <Readme about={about_me} sectionName="ABOUT" />
+        <Processes currently={about_me.currently} concluded={about_me.recently_concluded} />
+        {facts?.length > 0 && <Fortune facts={facts} />}
+    </>
+);
+
+// What's going on: `ps`, running first, then what recently exited
+const Processes = ({ currently = [], concluded = [] }) => {
+    const rows = [
+        ...currently.map((item) => ({ ...item, state: 'running' })),
+        ...concluded.map((item) => ({ ...item, state: 'exited' })),
+    ];
+    if (rows.length === 0) return null;
+
+    return (
+        <section className="about-block" aria-label="What I'm up to">
+            <Cmd cmd="ps --all" label="Currently, and recently concluded" />
+            <ol className="about-ps">
+                {rows.map((item) => (
+                    <li key={item.text} className={`about-ps-row is-${item.state}`}>
+                        <p className="about-ps-head">
+                            <span className="about-ps-dot" aria-hidden="true" />
+                            {item.name && <span className="about-ps-name">{item.name}</span>}
+                            <span className="about-ps-state">{item.state === 'running' ? 'running' : 'exited 0'}</span>
+                        </p>
+                        <p className="about-ps-text"><Linked text={item.text} links={item.links} /></p>
+                    </li>
+                ))}
+            </ol>
+        </section>
+    );
+};
+
+// Did you know: one fact at a time, `fortune` draws another
+const Fortune = ({ facts }) => {
+    const [index, setIndex] = useState(0);
+    const next = () => setIndex((i) => (facts.length < 2 ? i : (i + 1 + Math.floor(Math.random() * (facts.length - 1))) % facts.length));
+
+    return (
+        <section className="about-block" aria-label="Did you know">
+            <Cmd cmd="fortune" label="Did you know" />
+            <div className="about-fortune">
+                <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                        key={index}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        aria-live="polite"
+                    >
+                        {facts[index]}
+                    </motion.p>
+                </AnimatePresence>
+            </div>
+            <p className="about-fortune-more">
+                <button type="button" className="about-run" onClick={next}>
+                    <span className="about-run-prompt" aria-hidden="true">&gt;</span>
+                    <RefreshIcon size={14} className="about-run-icon" />
+                    fortune<span className="about-sr"> (another fact)</span>
+                </button>
+                <span className="about-muted">{index + 1} of {facts.length}</span>
+            </p>
+        </section>
     );
 };
 
@@ -115,39 +200,12 @@ const FreelanceContent = ({ about_me, services }) => {
         return null;
     }
 
-    const {
-        intro_para,
-        outer_para,
-        portrait_link,
-        my_quote,
-        credentials
-    } = about_me;
-
     return (
         <>
-            <SectionHeading section_name="ABOUT ME" />
-            <div id="about-top-layout">
-                <div id="intro-text-container">
-                    <div className="about_me" style={{ whiteSpace: 'pre-line' }}>
-                        {intro_para}
-                    </div>
-                    <div className="about_me" style={{ whiteSpace: 'pre-line' }}>
-                        {outer_para}
-                    </div>
-                </div>
-                <div id="portrait-container">
-                    <img id="my-potrait" src={portrait_link} alt="My Portrait" loading="lazy" />
-                </div>
-            </div>
-
-            <div id="my-quote">
-                <span id="quotation-mark" className="highlight">"</span>
-                &nbsp;
-                <span id="quote">{my_quote}</span>
-            </div>
+            <Readme about={about_me} sectionName="ABOUT ME" />
 
             <div className="freelance-about-extras">
-                <CredentialsSection credentials={credentials} />
+                <CredentialsSection credentials={about_me.credentials} />
                 {services && services.length > 0 && <ServicesSection services={services} />}
             </div>
         </>
@@ -277,130 +335,5 @@ const ServicesSection = ({ services }) => {
         </section>
     );
 };
-
-const MoreAboutMeSection = ({ currently, recently_concluded }) => {
-    const [expanded, setExpanded] = useState('currently');
-
-    const toggleSection = (section) => {
-        setExpanded(section);
-    };
-
-    const BulletPoints = ({ points }) => {
-        return (
-            <div className="modern_bullet_points">
-                {
-                    points.map((item, index) => {
-                        return (
-                            <div key={index} className="modern_bullet_item">
-                                <div className="modern_bullet_text">{item["text"]}</div>
-                                {
-                                    item["links"].length > 0 && (
-                                        <div className="modern_bullet_links">
-                                            {item["links"].map((link, i) => (
-                                                <a key={i} className="modern_link_pill" href={link} target="_blank" rel="noopener noreferrer">
-                                                    ↗ Link {i + 1}
-                                                </a>
-                                            ))}
-                                        </div>
-                                    )
-                                }
-                            </div>
-                        )
-                    })
-                }
-            </div>
-        );
-    }
-
-    const sections = [
-        { id: 'currently', title: 'Currently', data: currently },
-        { id: 'concluded', title: 'Recently concluded', data: recently_concluded }
-    ];
-
-
-    return (
-        <div id="more-about-me-accordion">
-            <div className="accordion_header_row">
-                {sections.map(section => (
-                    <div
-                        key={section.id}
-                        className={`accordion_tab ${expanded === section.id ? 'active' : ''}`}
-                        onClick={() => toggleSection(section.id)}
-                    >
-                        <h3>{section.title}</h3>
-                        <div className="tab_indicator"></div>
-                    </div>
-                ))}
-            </div>
-
-            <div className="accordion_content_row">
-                <AnimatePresence mode="popLayout">
-                    {expanded && (
-                        <motion.div
-                            key={expanded} /* forces re-animation if switching directly */
-                            initial={{ x: 10, opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: -10, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: "easeInOut" }}
-                            className="accordion_full_width_content"
-                        >
-                            <BulletPoints points={sections.find(s => s.id === expanded).data} />
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-        </div>
-    );
-}
-
-const BasicInfoItem = ({ title, content, footer = "" }) => {
-    return (
-        <div className="basic_info_item">
-            <div className="basic_info_title">{title}</div>
-            <div className="basic_info_content">{content}</div>
-            {footer && <div className="basic_info_footer">{footer}</div>}
-        </div>
-    )
-}
-
-const DidYouKnowSection = ({ facts }) => {
-    const [randomFactIndex, setRandomFactIndex] = useState(0);
-
-    const generateRandomNumber = () => {
-        const randomNumber = Math.floor(Math.random() * facts.length);
-        setRandomFactIndex(randomNumber)
-    }
-
-    const RefreshIconComp = () => (
-        <RefreshIcon className="dyk-refresh-icon" />
-    )
-
-    return (
-        <div id="did-you-know-subsection">
-            <div id="dyk-heading-section">
-                <h3 className="about-subheading">
-                    <AnimatedIcon icon={did_you_know_icon} link="" icon_size={24} />
-                    DID YOU KNOW
-                </h3>
-                <div id="refresh-dyk" onClick={generateRandomNumber} aria-label="Refresh Fact">
-                    <RefreshIconComp />
-                </div>
-            </div>
-            <div id="did-you-know">
-                <AnimatePresence mode="popLayout">
-                    <motion.div
-                        key={randomFactIndex}
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        {facts[randomFactIndex]}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
-        </div>
-    );
-}
 
 export default AboutSection;

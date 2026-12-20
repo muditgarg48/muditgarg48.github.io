@@ -1,163 +1,359 @@
+/*
+ * ===== About: the README (design.md §2) =====
+ * `$ cat README.md` beside the portrait and the key facts, on the same 1100px column and 1.45fr / 1fr split as the
+ * journey, so the sections line up. Then `$ ps --all` (what's running, what just exited) and `$ fortune`.
+ */
 #about-section {
+    --about-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
     min-height: 90vh;
-    height: fit-content;
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
-    color: var(--font-primary-color);
+    color: var(--text-color);
     padding: 2.5% 5%;
 }
 
 #about-section-content {
-    max-width: 900px;
+    max-width: 1100px;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
 }
 
-#about-top-layout {
-    display: flex;
-    gap: var(--space-about-gap, 3rem);
-    align-items: center;
-    margin: 2rem 0;
+.about-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-#portrait-container {
-    flex: 0 0 var(--size-portrait, 320px);
+.about-cmd {
+    margin: 0 0 1rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-weight: 400;
+    color: var(--font-secondary-color);
 }
 
-#my-potrait {
-    width: var(--size-portrait, 320px);
-    height: var(--size-portrait, 320px);
-    object-fit: cover;
-    border-bottom: 2px solid var(--primary-color);
-    border-right: 2px solid var(--primary-color);
-    border-radius: 3rem;
-    flex-shrink: 0;
+.about-cmd-prompt {
+    color: var(--font-primary-color);
 }
 
-#intro-text-container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+.about-muted {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
 }
 
-.about_me {
-    text-align: left;
-    padding: 0.8rem 0;
-    line-height: 1.6;
-    font-size: var(--type-body, 1.05rem);
+/* ===== README beside the portrait ===== */
+.about-readme {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 1fr);
+    gap: clamp(1.5rem, 4cqi, 3.5rem);
+    align-items: start;
+    margin-top: 1.5rem;
 }
 
-#my-quote {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: var(--font-passion-one), sans-serif;
+.about-prose p {
     margin: 0;
-    gap: 1.5rem;
+    max-width: 64ch;
+    text-wrap: pretty;
 }
 
-#about-middle-layout {
-    display: flex;
-    gap: var(--space-about-gap, 3rem);
-    align-items: center;
+.about-lead {
+    font-size: var(--type-body);
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
 }
 
-#quotation-mark {
-    font-size: 7rem;
+/* the figures in a line: what a skim should catch (same as the journey) */
+#about-section strong {
+    font-weight: 600;
     color: var(--font-highlight-color);
 }
 
-#quote {
-    font-size: 2rem;
+.about-quote {
+    margin: 2rem 0;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 2px solid var(--font-primary-color);
 }
 
-/* --- Basic Info: Desktop = 1-column table beside photo --- */
-#basic_info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-stack, 1.5rem);
+.about-quote p {
+    font-family: var(--font-passion-one), sans-serif;
+    font-size: clamp(1.5rem, 1.1rem + 1.6cqi, 2.1rem);
+    line-height: 1.15;
+    color: var(--font-highlight-color);
+}
+
+.about-outro {
+    font-size: var(--type-desc);
+    line-height: 1.6;
+    color: var(--font-secondary-color);
+}
+
+/* `fortune` as a command: the `>` slides in like the journey's `cat` */
+.about-run {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--text-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.about-run-prompt {
+    position: absolute;
+    right: 100%;
+    margin-right: 0.6ch;
     color: var(--font-primary-color);
-    flex: 0 0 250px;
-    justify-content: flex-start;
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 
-#more-about-me-container {
-    flex: 1;
+.about-run:hover,
+.about-run:focus-visible {
+    color: var(--font-primary-color);
 }
 
-.basic_info_item {
+.about-run:hover .about-run-prompt,
+.about-run:focus-visible .about-run-prompt {
+    opacity: 1;
+}
+
+.about-run:focus-visible,
+.about-ref:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+.about-portrait {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* no frame: the file name sits on the photo, over the page colour fading out from the top to the text's bottom */
+.about-portrait figcaption {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 0.6rem 0.75rem 1.4rem;
+    background: linear-gradient(to bottom, var(--bg-color) 15%, color-mix(in srgb, var(--bg-color) 60%, transparent) 55%, transparent);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-highlight-color);
+}
+
+.about-portrait img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: center 65%;
+}
+
+/* key facts: a readout across both columns, keys muted over values; hairlines between cells */
+.about-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    /* one column per fact, however many the data has */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    border-block: 1px solid var(--about-line);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+}
+
+.about-facts div {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    align-items: flex-start;
+    padding: 0.9rem 1rem;
+    border-left: 1px solid var(--about-line);
 }
 
-.basic_info_title {
+.about-facts div:first-child {
+    padding-left: 0;
+    border-left: none;
+}
+
+.about-facts dt {
+    color: var(--font-secondary-color);
     text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    color: var(--font-secondary-color);
+    letter-spacing: 0.04em;
 }
 
-.basic_info_content {
+.about-facts dd {
+    margin: 0;
+    font-family: var(--font-style);
+    font-size: var(--type-body);
+    font-weight: 600;
     color: var(--font-highlight-color);
-    font-weight: 700;
-    font-size: var(--type-body, 1.05rem);
 }
 
-.basic_info_footer {
+.about-facts-note {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-weight: 400;
     color: var(--font-secondary-color);
-    font-size: 0.75rem;
-    opacity: 0.8;
 }
 
-/* --- Tablet: stack photo on top, stats as 2x2 grid --- */
-@container site (max-width: 800px) {
-    #about-top-layout {
-        flex-direction: column-reverse;
-        align-items: center;
-        gap: 2rem;
-        margin: 1rem 0;
+/* ===== ps --all, fortune ===== */
+.about-block {
+    margin-top: clamp(3rem, 2rem + 3cqi, 4.5rem);
+}
+
+.about-ps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem clamp(1.5rem, 4cqi, 3.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-ps-head {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    margin: 0 0 0.4rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.about-ps-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--font-secondary-color);
+}
+
+.is-running .about-ps-dot {
+    border-color: var(--font-primary-color);
+    background: var(--font-primary-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--font-primary-color) 20%, transparent);
+}
+
+.about-ps-name {
+    color: var(--font-highlight-color);
+}
+
+.is-running .about-ps-state {
+    color: var(--font-primary-color);
+}
+
+.about-ps-text {
+    margin: 0;
+    max-width: 64ch;
+    font-size: var(--type-desc);
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
+    text-wrap: pretty;
+}
+
+.is-exited .about-ps-text {
+    color: var(--font-secondary-color);
+}
+
+.about-ref {
+    font-family: var(--mono-font-style);
+    font-size: 0.85em;
+    color: var(--font-primary-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.about-ref:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.about-fortune p {
+    margin: 0;
+    max-width: 72ch;
+    font-size: var(--type-body);
+    line-height: 1.7;
+    text-wrap: pretty;
+}
+
+.about-run-icon {
+    margin-right: 0.6ch;
+    transition: transform 0.4s ease;
+}
+
+.about-run:hover .about-run-icon,
+.about-run:focus-visible .about-run-icon {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-run-icon {
+        transition: none;
+    }
+}
+
+.about-fortune-more {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 0.75rem 0 0;
+}
+
+/* ===== Collapse ===== */
+@container site (max-width: 760px) {
+    .about-readme {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    #portrait-container {
-        width: 100%;
-        display: flex;
-        justify-content: center;
+    /* portrait first, small, so the README isn't pushed off the first screen */
+    .about-portrait {
+        order: -1;
+        width: min(100%, 16rem);
     }
 
-    #my-potrait {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1 / 1;
-        max-width: none;
-        border-radius: 2rem;
+    .about-facts {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    #about-middle-layout {
-        flex-direction: column-reverse;
-        gap: 2rem;
+    .about-facts div:nth-child(odd) {
+        padding-left: 0;
+        border-left: none;
     }
 
-    #basic_info {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-stack, 1.25rem) var(--space-about-gap, 2rem);
-        width: 100%;
-        justify-items: flex-start;
-        text-align: left;
+    .about-facts div:nth-child(n + 3) {
+        border-top: 1px solid var(--about-line);
     }
 
-    .basic_info_item {
-        align-items: flex-start;
-        padding-left: 5%;
+    .about-ps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@container site (max-width: 480px) {
+    .about-facts div {
+        padding-inline: 0.75rem 0.5rem;
     }
 
-    #more-about-me-container {
-        width: 100%;
+    .about-run {
+        min-height: 44px;
+    }
+}
+
+@media (hover: none) {
+    .about-run-prompt {
+        opacity: 1;
     }
 }
 
@@ -336,179 +532,6 @@
         filter: grayscale(0%);
         opacity: 1;
     }
-}
-
-#did-you-know-subsection {
-    display: flex;
-    flex-direction: column;
-    margin-top: 1rem;
-}
-
-#dyk-heading-section {
-    display: flex;
-    align-items: center;
-}
-
-#dyk-heading-section .about-subheading {
-    flex: 1;
-    margin-top: 2rem;
-}
-
-
-#did-you-know {
-    flex: 4;
-    padding: 10px 0;
-    text-align: justify;
-    position: relative;
-}
-
-#refresh-dyk {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    color: var(--font-secondary-color);
-    margin-top: 0.5rem;
-    /* Align relative to subheading line */
-    padding-left: 1rem;
-}
-
-#refresh-dyk:hover {
-    cursor: pointer;
-    color: var(--font-primary-color);
-}
-
-.dyk-refresh-icon {
-    transition: transform 0.4s ease;
-}
-
-#refresh-dyk:hover .dyk-refresh-icon {
-    transform: rotate(180deg);
-}
-
-/* --- Modern Minimal Accordion Styles --- */
-#more-about-me-accordion {
-    margin: 0;
-}
-
-.accordion_header_row {
-    display: flex;
-    gap: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    position: relative;
-    justify-content: space-around;
-}
-
-.accordion_tab {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    padding: 1.2rem 0;
-    cursor: pointer;
-    position: relative;
-    user-select: none;
-    transition: opacity 0.3s ease;
-    opacity: 0.6;
-}
-
-.accordion_tab:hover {
-    opacity: 1;
-}
-
-.accordion_tab.active {
-    opacity: 1;
-}
-
-.accordion_tab h3 {
-    margin: 0;
-    font-size: var(--type-subhead, 1.15rem);
-    font-weight: 500;
-    color: var(--font-primary-color);
-    transition: color 0.3s ease;
-}
-
-.accordion_tab.active h3 {
-    color: var(--primary-color);
-}
-
-.tab_indicator {
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--primary-color);
-    transform: scaleX(0);
-    transition: transform 0.3s ease;
-    transform-origin: center;
-}
-
-.accordion_tab.active .tab_indicator {
-    transform: scaleX(1);
-}
-
-.accordion_full_width_content {
-    padding: 2rem 0;
-    overflow: hidden;
-}
-
-.accordion_content_row {
-    position: relative;
-}
-
-@container site (max-width: 800px) {
-    .accordion_header_row {
-        gap: 1.5rem;
-        justify-content: space-around;
-    }
-}
-
-/* --- Modern Bullet Item Styles --- */
-.modern_bullet_points {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-top: 0.5rem;
-}
-
-.modern_bullet_item {
-    padding-left: 1rem;
-    border-left: 2px solid var(--primary-color);
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-}
-
-.modern_bullet_text {
-    color: var(--font-highlight-color);
-    line-height: 1.5;
-    text-align: left;
-}
-
-.modern_bullet_links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-}
-
-.modern_link_pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 20px;
-    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
-    color: var(--primary-color);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-
-.modern_link_pill:hover {
-    background: color-mix(in srgb, var(--primary-color) 20%, transparent);
-    border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
-    transform: translateY(-2px);
 }
 
 /* ===== Freelance Mode Extras ===== */

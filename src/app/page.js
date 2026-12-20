@@ -1,6 +1,8 @@
 import HomePage from "../sections/HomePage/HomePage";
 import { fetchAllFreelanceProjects } from "../services/freelanceUtils";
 import { fetchPortfolioDataLastUpdated, enrichProjectsWithRepoLastUpdated, enrichProjectsWithFavicon } from "../services/portfolioDataUtils";
+// shortcut: local draft of about_data.json (adds `name` to currently/recently_concluded); drop once it's in portfolio_data
+import aboutDraft from "../../data-drafts/about_data.json";
 
 const DATA_ENDPOINT = 'https://muditgarg48.github.io/portfolio_data/data/';
 
@@ -63,7 +65,7 @@ export default async function Page() {
       experienceData={data.experience.experiences}
       educationHistoryData={data.education.educations}
       skillsData={data.skills}
-      aboutMeData={data.about.about}
+      aboutMeData={aboutDraft.about}
       welcomeData={data.welcome.welcome}
       // Freelance data
       freelanceProjectsData={await fetchAllFreelanceProjects()}
