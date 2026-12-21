@@ -99,6 +99,24 @@
     outline-offset: 1px;
 }
 
+/* Window controls in traffic-light colours; the outline follows via currentColor */
+.alfred-hide,
+.alfred-hide:hover:not(:disabled),
+.alfred-hide:focus-visible {
+    color: var(--warn-color);
+}
+
+.alfred-exit,
+.alfred-exit:hover:not(:disabled),
+.alfred-exit:focus-visible {
+    color: var(--error-color);
+}
+
+.alfred-hide:focus-visible,
+.alfred-exit:focus-visible {
+    outline-color: currentColor;
+}
+
 .alfred-action:disabled {
     cursor: default;
     opacity: 0.4;
@@ -124,11 +142,12 @@
     margin-right: 0.5ch;
 }
 
-#bot-status.status-online {
-    color: var(--font-primary-color);
-}
+/* Traffic lights, like hide/exit; the STATUS key stays muted */
+#bot-status.status-online { color: var(--ok-color); }
+#bot-status.status-waiting { color: var(--warn-color); }
+#bot-status.status-offline { color: var(--error-color); }
 
-.status-online .status-key {
+#bot-status .status-key {
     color: var(--font-secondary-color);
 }
 
@@ -284,7 +303,7 @@
 .system-message {
     font-family: var(--mono-font-style);
     font-size: var(--type-meta);
-    color: var(--hello-color);
+    color: var(--error-color);
 }
 
 /* A small right-aligned toggle; the list expands under it, in the transcript */

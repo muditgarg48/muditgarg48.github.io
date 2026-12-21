@@ -12,6 +12,9 @@
   --font-secondary-color: #8fa3b3; /* muted: 7.24:1 / 6.36:1 */
   --font-highlight-color: #f4f8fb;
   --hello-color: #ffc857;          /* signal: 12.26:1 / 10.78:1 */
+  --warn-color: #ffbd2e;           /* traffic-light yellow */
+  --error-color: #ff5f56;          /* traffic-light red */
+  --ok-color: #27c93f;             /* traffic-light green */
 
   /* Blueprint backdrop (design.md §5) */
   --grid-line: rgba(0, 171, 240, 0.05);
@@ -42,6 +45,9 @@
   --font-secondary-color: #4a5a66; /* muted: 6.63:1 / 6.00:1 */
   --font-highlight-color: #13202a;
   --hello-color: #b4471f;          /* signal: 5.06:1 / 4.58:1 */
+  --warn-color: #8a6100;           /* yellow deepened to read on white */
+  --error-color: #c0392b;
+  --ok-color: #1e7b34;
 
   --grid-line: rgba(0, 103, 154, 0.06);
   --grid-line-major: rgba(0, 103, 154, 0.1);

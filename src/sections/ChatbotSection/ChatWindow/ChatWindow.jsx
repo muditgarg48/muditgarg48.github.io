@@ -173,7 +173,7 @@ const ChatWindow = ({
             {onMinimize && (
               <button
                 type="button"
-                className="alfred-action"
+                className="alfred-action alfred-hide"
                 onClick={onMinimize}
                 aria-label="Minimize A.L.F.R.E.D."
               >
@@ -183,7 +183,7 @@ const ChatWindow = ({
             {onClose && (
               <button
                 type="button"
-                className="alfred-action"
+                className="alfred-action alfred-exit"
                 onClick={onClose}
                 aria-label="Close A.L.F.R.E.D. and clear chat"
               >
