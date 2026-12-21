@@ -1,13 +1,11 @@
-/* ── Shell ─────────────────────────────────────────────── */
+/* ALFRED's dock as a terminal session on Mudit's machine (design.md §17) */
 
 #chat-window {
-    --alfred-titlebar-h: 60px;
-    --alfred-composer-space: 96px;
-    --alfred-radius-msg: 14px;
-    --alfred-surface: color-mix(in srgb, var(--card-bg) 92%, #000 8%);
-    --alfred-surface-strong: var(--card-bg);
-    --alfred-border-soft: color-mix(in srgb, var(--font-highlight-color) 8%, transparent);
-    --alfred-fade: var(--bg-color);
+    --alfred-titlebar-h: 92px;
+    /* The transcript runs behind the butler; scrolled to the end, its last line clears him */
+    --alfred-composer-space: 4rem;
+    --alfred-pad: 1.5rem;
+    --alfred-text: 0.92rem;
 
     box-sizing: border-box;
     background: var(--bg-color);
@@ -17,7 +15,8 @@
     flex-direction: column;
     position: relative;
     overflow: hidden;
-    color: var(--font-highlight-color);
+    color: var(--text-color);
+    font-family: var(--font-style);
 }
 
 #chat-window *,
@@ -26,33 +25,15 @@
     box-sizing: border-box;
 }
 
-/* ── Logo watermark ────────────────────────────────────── */
-
-.alfred-watermark {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    user-select: none;
-    overflow: hidden;
+:where(#chat-window) :where(p, h2) {
+    margin: 0;
 }
 
-.alfred-watermark-logo.website_logo {
-    font-size: clamp(3.5rem, 18vw, 5.5rem);
-    opacity: 0.055;
-    transform: rotate(-12deg);
-    color: var(--font-highlight-color);
-    white-space: nowrap;
+.alfred-prompt {
+    color: var(--font-primary-color);
 }
 
-.alfred-watermark-logo .highlight_text {
-    color: var(--primary-color);
-}
-
-/* ── Mac-style titlebar (opaque → transparent) ─────────── */
+/* ── Title bar: path + commands, then the name and its status ── */
 
 #window-titlebar {
     position: absolute;
@@ -60,256 +41,137 @@
     left: 0;
     right: 0;
     z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
     min-height: var(--alfred-titlebar-h);
-    padding: 0 0 18px;
+    padding: 1.1rem var(--alfred-pad) 1.5rem;
     pointer-events: none;
-    background: linear-gradient(
-        180deg,
-        var(--alfred-fade) 0%,
-        color-mix(in srgb, var(--alfred-fade) 82%, transparent) 42%,
-        color-mix(in srgb, var(--alfred-fade) 35%, transparent) 72%,
-        transparent 100%
-    );
+    /* Solid at the top, fading out so the transcript scrolls under it */
+    background: linear-gradient(180deg, var(--bg-color) 65%, transparent);
 }
 
-.titlebar-header {
-    display: grid;
-    grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr);
-    align-items: center;
-    padding: 14px 14px 0;
-    min-height: var(--alfred-titlebar-h);
-    pointer-events: none;
-}
-
-.titlebar-header > * {
+.titlebar-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
     pointer-events: auto;
 }
 
-#window-title {
-    grid-column: 2;
-    justify-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    white-space: nowrap;
-    max-width: 100%;
+.alfred-path {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.alfred-path-leaf {
+    color: var(--font-primary-color);
+}
+
+.titlebar-actions {
+    display: flex;
+    gap: 0.25rem;
+    margin-right: -0.4rem;
+}
+
+/* Every control is a word you could type: mono, muted, accent on hover */
+.alfred-action {
+    appearance: none;
+    padding: 0.2rem 0.4rem;
+    border: none;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.alfred-action:hover:not(:disabled),
+.alfred-action:focus-visible,
+.alfred-action.active {
+    color: var(--font-primary-color);
+}
+
+.alfred-action:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 1px;
+}
+
+.alfred-action:disabled {
+    cursor: default;
+    opacity: 0.4;
 }
 
 .title-text {
-    display: inline-flex;
-    align-items: baseline;
-    color: var(--font-highlight-color);
     font-family: var(--special-font-style), var(--font-style);
     font-weight: 400;
-    font-size: 1.35rem;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-}
-
-.title-mark {
-    color: var(--primary-color);
-    margin-right: 0.02em;
-}
-
-.title-rest {
+    font-size: 1.5rem;
     letter-spacing: 0.06em;
-}
-
-#titlebar-right {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-/* Traffic lights */
-
-.traffic-lights {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    width: fit-content;
-}
-
-.traffic-light {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow:
-        inset 0 0.5px 0.5px rgba(255, 255, 255, 0.5),
-        inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.28),
-        0 0 0 0.5px rgba(0, 0, 0, 0.4);
-    transition: filter 0.15s ease, transform 0.15s ease;
-}
-
-.traffic-light:hover {
-    filter: brightness(1.08);
-}
-
-.traffic-light:active {
-    transform: scale(0.92);
-}
-
-.traffic-light::before {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-weight: 700;
     line-height: 1;
-    color: rgba(0, 0, 0, 0.55);
-    opacity: 0;
-    transition: opacity 0.12s ease;
-}
-
-.traffic-lights:hover .traffic-light::before,
-.traffic-light:focus-visible::before {
-    opacity: 1;
-}
-
-#close-button {
-    background: radial-gradient(circle at 35% 30%, #ff8a80, #ff5f56 55%, #e0443e);
-}
-
-#close-button::before {
-    content: "×";
-    font-size: 0.75rem;
-}
-
-#minimize-button {
-    background: radial-gradient(circle at 35% 30%, #ffd666, #ffbd2e 55%, #dea123);
-}
-
-#minimize-button::before {
-    content: "−";
-    font-size: 12px;
-    margin-top: -1px;
-}
-
-.traffic-light:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--primary-color) 55%, transparent);
-    outline-offset: 2px;
-}
-
-#info-toggle-button {
-    appearance: none;
-    width: 28px;
-    height: 28px;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: color-mix(in srgb, var(--font-highlight-color) 72%, transparent);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    transition: color 0.15s ease, background-color 0.15s ease;
-}
-
-#info-toggle-button:hover,
-#info-toggle-button.active {
     color: var(--font-highlight-color);
-    background: color-mix(in srgb, var(--font-highlight-color) 8%, transparent);
-}
-
-#info-toggle-button.active {
-    color: var(--primary-color);
-}
-
-#info-toggle-button svg {
-    width: 14px;
-    height: 14px;
 }
 
 #bot-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 22px;
-    padding: 0 8px 0 7px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--font-highlight-color) 8%, transparent);
-    color: color-mix(in srgb, var(--font-highlight-color) 72%, transparent);
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
     white-space: nowrap;
-    font-family: var(--font-style);
 }
 
-.status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
+.status-key {
+    margin-right: 0.5ch;
 }
 
-.status-online .status-dot {
-    background-color: #34c759;
+#bot-status.status-online {
+    color: var(--font-primary-color);
 }
 
-.status-offline .status-dot {
-    background-color: #ff5f56;
+.status-online .status-key {
+    color: var(--font-secondary-color);
 }
 
-.status-waiting .status-dot {
-    background-color: #ffbd2e;
-    animation: alfred-pulse 1.4s ease-in-out infinite;
+.status-waiting {
+    animation: alfred-blink 1.4s ease-in-out infinite;
 }
 
-@keyframes alfred-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
-}
-
-.status-text {
-    text-transform: capitalize;
-    letter-spacing: 0.01em;
-}
-
-/* ── Info overlay ──────────────────────────────────────── */
+/* ── man alfred: frosted sheet over the transcript ───────── */
 
 .info-overlay {
     position: absolute;
-    top: calc(var(--alfred-titlebar-h) + 8px);
-    left: 12px;
-    right: 12px;
-    background: color-mix(in srgb, var(--bg-color) 88%, var(--card-bg));
-    border: 1px solid var(--alfred-border-soft);
-    border-radius: 16px;
+    top: var(--alfred-titlebar-h);
+    left: 0;
+    right: 0;
     z-index: 18;
-    max-height: min(58vh, 420px);
-    overflow: hidden;
+    /* Leaves the composer and the butler uncovered */
+    max-height: calc(100% - var(--alfred-titlebar-h) - 10rem);
+    overflow-y: auto;
+    padding: 0.5rem var(--alfred-pad) 1.5rem;
+    /* The navbar menu's recipe: solid enough that the transcript never reads through */
+    background: color-mix(in srgb, var(--bg-color) 93%, transparent);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--grid-line-major);
     opacity: 0;
-    transform: translateY(-10px) scale(0.98);
-    will-change: transform, opacity;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    transform: translateY(-6px);
     pointer-events: none;
-    transition:
-        opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-    backdrop-filter: blur(14px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .info-overlay.open {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
     pointer-events: auto;
 }
 
-.info-overlay-content {
-    padding: 18px 16px 16px;
-    overflow-y: auto;
-    width: 100%;
-    max-height: min(58vh, 420px);
+.info-overlay-command {
+    margin-bottom: 0.75rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
 }
 
-/* ── Chat area ─────────────────────────────────────────── */
+/* ── Transcript ──────────────────────────────────────────── */
 
 .chat-area-container {
     flex: 1;
@@ -326,286 +188,523 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(var(--alfred-titlebar-h) + 24px) 20px var(--alfred-composer-space);
-    width: 100%;
+    padding: var(--alfred-titlebar-h) var(--alfred-pad) var(--alfred-composer-space);
 }
 
 #chat-inactive {
-    color: color-mix(in srgb, var(--font-highlight-color) 58%, transparent);
-    font-size: 0.92rem;
-    text-align: center;
-    line-height: 1.45;
-    width: 100%;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
 }
 
 #chat-history {
     flex: 1;
-    padding: calc(var(--alfred-titlebar-h) + 28px) 14px var(--alfred-composer-space);
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    min-height: 0;
-    width: 100%;
+    overscroll-behavior: contain;
+    padding: calc(var(--alfred-titlebar-h) + 0.5rem) var(--alfred-pad) var(--alfred-composer-space);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    scroll-behavior: smooth;
+    gap: 1.5rem;
+    /* Keeps the end of the transcript (and an opened source list) clear of the butler */
+    scroll-padding-bottom: var(--alfred-composer-space);
 }
 
-.message-row {
-    display: flex;
-    width: 100%;
-    min-width: 0;
+/* An answer stays close to its own question; the bigger gap falls between turns */
+.user-message + .bot-message {
+    margin-top: -0.6rem;
 }
 
-.bot-container {
-    justify-content: flex-start;
-}
-
-.user-container {
-    justify-content: flex-end;
-}
-
-.system-container {
-    justify-content: center;
-}
-
-.bot-message,
-.user-message,
-.system-message {
+.alfred-entry {
+    font-size: var(--alfred-text);
+    line-height: 1.6;
     text-wrap: pretty;
-    line-height: 1.42;
-    font-size: 0.78rem;
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
-.bot-message {
-    max-width: 92%;
-    padding: 8px 11px;
-    border-radius: var(--alfred-radius-msg);
-    background: var(--alfred-surface);
+/* Sent vs received, as Claude Code does it: the guest's line sits on a shaded band with a `>`,
+   ALFRED's answer is open text marked by an accent dot in the gutter */
+.user-message {
+    display: flex;
+    gap: 1ch;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    background: var(--card-bg);
+    font-family: var(--mono-font-style);
+    font-size: calc(var(--alfred-text) * 0.92);
+    font-weight: 600;
     color: var(--font-highlight-color);
 }
 
-.user-message {
-    max-width: 88%;
-    padding: 8px 11px;
-    border-radius: var(--alfred-radius-msg);
-    background: color-mix(in srgb, var(--primary-color) 22%, var(--card-bg));
-    color: color-mix(in srgb, var(--primary-color) 35%, #fff);
+.user-message .alfred-prompt {
+    color: var(--font-secondary-color);
+}
+
+/* ALFRED's answer: content, in Geist, no gutter, so it gets the dock's full width from the band's edge */
+.bot-message {
+    color: var(--text-color);
+    line-height: 1.7;
+}
+
+/* Thinking: shell glyphs flicking, then a verb with a light sweeping through it letter by letter */
+.alfred-thinking {
+    display: flex;
+    gap: 1ch;
+    font-family: var(--mono-font-style);
+    font-size: calc(var(--alfred-text) * 0.92);
+    color: var(--font-primary-color);
+}
+
+.alfred-thinking-glyph {
+    flex: none;
+    width: 1ch;
+    font-weight: 700;
+}
+
+.alfred-thinking-verb span {
+    animation: alfred-sweep 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.06s);
+}
+
+@keyframes alfred-sweep {
+    0%, 100% { opacity: 0.4; }
+    20% { opacity: 1; }
+}
+
+.alfred-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .system-message {
-    max-width: 100%;
-    padding: 4px 8px;
-    color: color-mix(in srgb, #ff6b6b 85%, var(--font-highlight-color));
-    font-size: 0.78rem;
-    text-align: center;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--hello-color);
 }
 
+/* A small right-aligned toggle; the list expands under it, in the transcript */
 .context-sources {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 6px;
-    align-items: baseline;
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--alfred-border-soft);
-    font-size: 0.75rem;
-    line-height: 1.35;
-    opacity: 0.78;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 0.15rem;
 }
 
-.context-sources-label {
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-size: 0.75rem;
-    opacity: 0.7;
+.context-sources-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    /* No vertical padding: it shouldn't add a blank line under the answer */
+    padding: 0;
+    line-height: 1.4;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
 }
 
+.context-sources-toggle:hover,
+.context-sources-toggle.active {
+    opacity: 1;
+}
+
+/* Grows from 0 to its own height (grid 0fr → 1fr animates to auto height), fading in as it opens */
+.context-sources-panel {
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.28s ease, opacity 0.2s ease;
+}
+
+.context-sources-panel.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.28s ease, opacity 0.24s ease 0.06s;
+}
+
+/* Full width, a hairline on the left like a quoted listing; muted so it never competes with the answer */
 .context-sources-list {
-    opacity: 0.9;
+    min-height: 0;
+    overflow: hidden;
+    /* No vertical padding or margin here: they would still show while the row is collapsed */
+    margin: 0;
+    padding: 0 0 0 0.75rem;
+    list-style: none;
+    border-left: 1px solid var(--grid-line-major);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    line-height: 1.5;
+    color: var(--font-secondary-color);
 }
 
-/* ── Composer: floating pill + bottom fade ─────────────── */
+.context-sources-list li:first-child {
+    padding-top: 0.35rem;
+}
 
+.context-sources-list li + li {
+    margin-top: 0.3rem;
+}
+
+@keyframes alfred-blink {
+    50% { opacity: 0.35; }
+}
+
+/* ── Composer: Claude Code's prompt box (a rule above, a rule below, `>`), the butler on top ── */
+
+/* In the flow, so a taller input pushes the transcript up instead of covering it */
 .message-input-container {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
     z-index: 16;
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-    padding: 28px 14px 14px;
-    background: linear-gradient(
-        0deg,
-        var(--alfred-fade) 0%,
-        color-mix(in srgb, var(--alfred-fade) 88%, transparent) 38%,
-        color-mix(in srgb, var(--alfred-fade) 40%, transparent) 72%,
-        transparent 100%
-    );
+    padding: 0 var(--alfred-pad) 0.9rem;
+    background: var(--bg-color);
+}
+
+/* The transcript runs down to the top rule, behind the butler, and fades as it goes: solid at the rule,
+   clear by the top of the butler's area (the same 4rem the transcript keeps free at its end) */
+.message-input-container::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--alfred-composer-space);
+    background: linear-gradient(0deg, var(--bg-color), transparent);
     pointer-events: none;
 }
 
-.message-input-container > * {
+/* The butler's walkway: the top rule, edge to edge of the text column, over the end of the transcript */
+.alfred-mascot {
+    position: absolute;
+    left: var(--alfred-pad);
+    right: var(--alfred-pad);
+    bottom: 100%;
+    z-index: 1;
+    height: 40px;
+    pointer-events: none;
+}
+
+/* Position is a 0–1 share of the walkway; walking is a linear glide timed to his pace.
+   Clickable (a hat tip); the walkway around him isn't. */
+.alfred-sprite {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--x) * (100% - 36px));
+    transition: left var(--dur) linear;
     pointer-events: auto;
-}
-
-#clear-chat-button {
-    appearance: none;
-    align-self: flex-end;
-    margin: 0 4px 0 0;
-    padding: 0 4px;
-    border: none;
-    background: transparent;
-    color: color-mix(in srgb, var(--font-highlight-color) 48%, transparent);
-    font-family: inherit;
-    font-size: 0.75rem;
-    font-weight: 500;
     cursor: pointer;
-    transition: color 0.15s ease;
 }
 
-#clear-chat-button:hover {
+.alfred-sprite svg {
+    display: block;
+    /* Hat, bulb and laptop draw outside his own box */
+    overflow: visible;
+    /* A page-colour halo keeps him crisp over passing text */
+    filter: drop-shadow(0 0 3px var(--bg-color));
+}
+
+/* The bob of a stride */
+.alfred-sprite.is-up svg {
+    transform: translateY(-1px);
+}
+
+.px-body { fill: var(--font-primary-color); transition: fill 0.4s ease; }
+.px-eye { fill: var(--bg-color); }
+.px-hat,
+.px-tie { fill: var(--font-highlight-color); }
+
+/* His laptop: a light lid, a muted base, a dark screen where accent "words" appear as he types */
+.px-lid { fill: var(--font-highlight-color); }
+.px-base { fill: var(--font-secondary-color); }
+.px-screen { fill: var(--card-bg); }
+.px-text { fill: var(--font-primary-color); }
+
+/* The idea: a warm bulb in the signal colour */
+.px-bulb { fill: var(--hello-color); }
+.px-bulb-base { fill: var(--font-secondary-color); }
+
+/* Server down: he sinks into the rule like a warp pipe, and rises out of it a pixel row at a time when it wakes
+   (9 rows over 0.9s, TIMING.warp). The rule is his floor: nothing of him shows below it. */
+.alfred-sprite {
+    clip-path: inset(-6rem -8rem 0 -8rem); /* room above and beside for hat, bulb, laptop, notes and hello */
+}
+
+.alfred-warp {
+    transition: transform 0.9s steps(9, end);
+}
+
+/* Asleep down there, only his top hat pokes out (crown, band and brim: 4 pixel rows), so you can tell he's there */
+.alfred-sprite.is-under .alfred-warp {
+    transform: translateY(calc(100% - 12px));
+}
+
+/* ...and it bobs with his snoring: down a row, up a row, in time with the z */
+.alfred-sprite.is-under svg {
+    animation: alfred-snore 2.4s steps(1, end) infinite;
+}
+
+@keyframes alfred-snore {
+    50% { transform: translateY(3px); }
+}
+
+/* The z rises from beside the crown */
+.alfred-sprite.is-under .alfred-sprite-z {
+    top: auto;
+    bottom: 0.3rem;
+    right: -0.1rem;
+}
+
+/* Easter eggs: muted headphones with warm ear cups; a light mug with muted steam */
+.px-band { fill: var(--font-secondary-color); }
+.px-cups { fill: var(--hello-color); }
+.px-cup { fill: var(--font-highlight-color); }
+.px-steam { fill: var(--font-secondary-color); }
+/* Binoculars: muted rims, white glass, pupils in page colour so they read as huge googly eyes */
+.px-rim { fill: var(--font-secondary-color); }
+.px-glass { fill: var(--font-highlight-color); }
+.px-pupil { fill: var(--bg-color); }
+
+/* Dozing: he fades to a ghost of himself (z and all), and comes back when woken */
+.alfred-sprite svg,
+.alfred-sprite-z {
+    transition: opacity 0.6s ease;
+}
+
+.alfred-sprite.is-doze svg,
+.alfred-sprite.is-doze .alfred-sprite-z {
+    opacity: 0.4;
+}
+
+/* An error flushes him red, mixed with his own blue so he still looks like himself */
+.alfred-sprite.is-sulk .px-body {
+    fill: color-mix(in srgb, #ff5f56 70%, var(--font-primary-color));
+}
+
+/* The bulb pops in each time it appears */
+.px-bulb,
+.px-bulb-base {
+    animation: alfred-pop 0.25s ease-out;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+}
+
+@keyframes alfred-pop {
+    from { transform: scale(0.3); opacity: 0; }
+}
+
+/* His hello, once he's up: to his left at head height (the open side, and clear of his tipped hat) */
+.alfred-sprite-say {
+    position: absolute;
+    right: calc(100% + 0.4rem);
+    bottom: 55%;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-weight: 700;
     color: var(--font-highlight-color);
+    white-space: nowrap;
+    text-shadow: 0 0 4px var(--bg-color), 0 0 8px var(--bg-color);
+    animation: alfred-say 1.8s ease-out forwards;
+}
+
+/* On the left half (e.g. at the input): to his right instead, raised clear of the laptop */
+.alfred-sprite-say.is-right {
+    right: auto;
+    left: calc(100% + 0.4rem);
+    bottom: 75%;
+}
+
+@keyframes alfred-say {
+    0% { opacity: 0; transform: translateY(4px); }
+    15%, 80% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+}
+
+/* The countdown to a doze: a small mono timer centred over his hat; the final 0 fades as he nods off */
+.alfred-sprite-count {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.35rem);
+    transform: translateX(-50%);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--font-secondary-color);
+    white-space: nowrap;
+    text-shadow: 0 0 4px var(--bg-color), 0 0 8px var(--bg-color);
+}
+
+.alfred-sprite-count.is-done {
+    animation: alfred-count-out 0.8s ease-out forwards;
+}
+
+@keyframes alfred-count-out {
+    to { opacity: 0; transform: translate(-50%, -4px); }
+}
+
+.alfred-sprite.is-cheer svg {
+    animation: alfred-hop 0.4s ease-out 2;
+}
+
+@keyframes alfred-hop {
+    40% { transform: translateY(-7px); }
+}
+
+/* Headphones: notes drift up off his head, one after the other */
+.alfred-sprite-note {
+    position: absolute;
+    left: 100%;
+    top: -0.2rem;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--hello-color);
+    opacity: 0;
+    animation: alfred-note 1.8s ease-out infinite;
+}
+
+.alfred-sprite-note.is-second {
+    animation-delay: 0.9s;
+}
+
+@keyframes alfred-note {
+    0% { opacity: 0; transform: translate(-4px, 6px); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translate(8px, -14px); }
+}
+
+.alfred-sprite-z {
+    position: absolute;
+    right: -0.6rem;
+    top: -0.4rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-weight: 700;
+    color: var(--font-secondary-color);
+    animation: alfred-doze 2.4s ease-in-out infinite;
+}
+
+@keyframes alfred-doze {
+    0% { opacity: 0; transform: translate(0, 4px); }
+    40% { opacity: 1; }
+    100% { opacity: 0; transform: translate(6px, -8px); }
 }
 
 #message-input {
+    --rule: color-mix(in srgb, var(--font-secondary-color) 45%, transparent);
     display: flex;
-    align-items: center;
-    width: 100%;
+    align-items: flex-start;
+    gap: 1ch;
     margin: 0;
-    padding: 8px 10px 8px 18px;
-    border: none;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--card-bg) 94%, #000 6%);
-    gap: 10px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono-font-style);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    transition: border-color 0.2s ease;
 }
 
 #message-input:focus-within {
-    background: color-mix(in srgb, var(--card-bg) 100%, #000 0%);
-    box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.32),
-        0 0 0 1px color-mix(in srgb, var(--primary-color) 35%, transparent);
+    --rule: color-mix(in srgb, var(--font-primary-color) 60%, transparent);
 }
 
-#message-input input {
+#message-input textarea {
     flex: 1;
     min-width: 0;
-    height: 36px;
-    background: transparent;
-    color: var(--font-highlight-color);
-    border: none;
+    max-height: 9em;
     padding: 0;
-    font-family: var(--font-style);
-    font-size: 0.92rem;
-}
-
-#message-input input::placeholder {
-    color: color-mix(in srgb, var(--font-highlight-color) 40%, transparent);
-}
-
-#message-input input:focus {
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    caret-color: var(--font-primary-color);
+    font: inherit;
+    resize: none;
+    overflow-y: auto;
     outline: none;
 }
 
-#send-button {
-    height: 36px;
-    min-width: fit-content;
-    padding: 0 14px 0 12px;
-    border-radius: 999px;
-    border: none;
-    background: transparent;
-    color: var(--primary-color);
-    cursor: pointer;
-    display: inline-flex;
+#message-input textarea::placeholder {
+    color: var(--font-secondary-color);
+    opacity: 0.6;
+}
+
+#message-input .alfred-send {
+    align-self: flex-end;
+    padding: 0 0.2rem;
+    line-height: inherit;
+}
+
+.alfred-hints {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: opacity 0.15s ease, transform 0.12s ease, color 0.15s ease;
-    flex-shrink: 0;
-    font-family: inherit;
+    justify-content: space-between;
+    min-height: 1.6rem;
+    padding-top: 0.3rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
 }
 
-#send-button:hover:not(:disabled) {
-    color: color-mix(in srgb, var(--primary-color) 75%, #fff 25%);
+.alfred-hint-keys {
+    opacity: 0.7;
 }
 
-#send-button:active:not(:disabled) {
-    transform: scale(0.97);
+.alfred-clear {
+    margin-left: auto;
+    margin-right: -0.4rem;
 }
 
-#send-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.38;
-}
-
-#send-button svg {
-    width: 15px;
-    height: 15px;
-}
-
-.send-label {
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-/* ── Responsive ────────────────────────────────────────── */
-
-@media (max-width: 800px) {
-    #chat-window {
-        --alfred-titlebar-h: 52px;
-        --alfred-composer-space: 92px;
+/* >=16px stops iOS zooming on focus; no keyboard hints on touch */
+@media (pointer: coarse) {
+    #message-input {
+        font-size: 16px;
     }
 
-    .titlebar-header {
-        padding: 12px 12px 0;
+    .alfred-action {
+        min-height: 44px;
+        min-width: 44px;
     }
 
-    .title-text {
-        font-size: 1.2rem;
-    }
-
-    .status-text {
+    .alfred-hint-keys {
         display: none;
     }
+}
 
-    #bot-status {
-        padding: 0;
-        width: 18px;
-        height: 18px;
-        justify-content: center;
-    }
+/* ── Narrow docks ────────────────────────────────────────── */
 
-    .bot-message,
-    .user-message {
-        max-width: 94%;
-    }
-
-    #chat-history {
-        padding-left: 12px;
-        padding-right: 12px;
-        gap: 10px;
-    }
-
-    .message-input-container {
-        padding: 24px 12px 12px;
+@media (max-width: 480px) {
+    #chat-window {
+        --alfred-pad: 1rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-waiting .status-dot {
+    .status-waiting,
+    .alfred-thinking-verb span,
+    .alfred-sprite.is-cheer svg,
+    .px-bulb,
+    .px-bulb-base,
+    .alfred-sprite-note,
+    .alfred-sprite-z,
+    .alfred-sprite.is-under svg,
+    .alfred-sprite-say {
         animation: none;
     }
 
-    .info-overlay {
+    .info-overlay,
+    .context-sources-panel,
+    .alfred-warp {
         transition: none;
+    }
+
+    .alfred-sprite-count.is-done {
+        display: none;
     }
 }

@@ -1,37 +1,40 @@
+/* `man alfred`: a man page, name in Carpenter, the rest in Geist with mono keys */
 .bot-intro {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.6rem;
   text-align: left;
 }
 
 .bot-intro-title {
   margin: 0;
   font-family: var(--special-font-style), var(--font-style);
-  font-size: 1.45rem;
+  font-size: 1.25rem;
   font-weight: 400;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   color: var(--font-highlight-color);
   line-height: 1.15;
 }
 
 .bot-intro-acronym {
   margin: 0;
-  font-size: 0.78rem;
+  font-family: var(--mono-font-style);
+  font-size: var(--type-meta);
   line-height: 1.4;
   color: var(--font-primary-color);
 }
 
 .bot-intro-description {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--font-highlight-color) 84%, transparent);
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-color);
 }
 
 .bot-intro-tech {
-  margin: 2px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--font-highlight-color) 52%, transparent);
+  margin: 0;
+  font-family: var(--mono-font-style);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  color: var(--font-secondary-color);
 }

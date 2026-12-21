@@ -5,7 +5,6 @@ import { useSiteMode } from '../../context/SiteModeContext';
 
 const DEPLOYMENT_URL = "https://self-rag-system.onrender.com";
 const PING_INTERVAL = 14 * 60 * 1000; // 14 minutes
-const MIN_MESSAGES_FOR_SCROLL = 5;
 const THINKING_MESSAGE = "Thinking ...";
 
 const getInitMessage = (isFreelance) => ({
@@ -31,17 +30,18 @@ const ChatWindowContainer = ({ onMinimize, onClose }) => {
 
   const botEndRef = useRef(null);
 
+  // Scroll the transcript itself, not via scrollIntoView, which would also nudge the overflow-hidden dock
   const scrollToBottom = useCallback(() => {
     requestAnimationFrame(() => {
-      botEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      const history = botEndRef.current?.parentElement;
+      history?.scrollTo({ top: history.scrollHeight, behavior: "smooth" });
     });
   }, []);
 
+  // On every change, not just length: the answer replaces "Thinking ..." in place
   useEffect(() => {
-    if (chatHistory.length > MIN_MESSAGES_FOR_SCROLL) {
-      scrollToBottom();
-    }
-  }, [chatHistory.length, scrollToBottom]);
+    scrollToBottom();
+  }, [chatHistory, scrollToBottom]);
 
   const pingServer = useCallback(async () => {
     try {
@@ -102,7 +102,7 @@ const ChatWindowContainer = ({ onMinimize, onClose }) => {
     setQuery("");
     
     const userMessage = { person: "user", message: userQuery };
-    const thinkingMessage = { person: "bot", message: THINKING_MESSAGE };
+    const thinkingMessage = { person: "bot", message: THINKING_MESSAGE, pending: true };
     
     setChatHistory(prevHistory => [...prevHistory, userMessage, thinkingMessage]);
 

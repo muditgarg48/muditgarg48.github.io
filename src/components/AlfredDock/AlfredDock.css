@@ -5,8 +5,8 @@
   flex-direction: column;
   overflow: hidden;
   background-color: var(--bg-color);
-  border-left: 1px solid color-mix(in srgb, var(--font-highlight-color) 10%, transparent);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.22);
+  /* A hairline, like the rest of the workstation; no drop shadow */
+  border-left: 1px solid var(--grid-line-major);
   box-sizing: border-box;
 }
 
