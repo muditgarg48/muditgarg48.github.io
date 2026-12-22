@@ -5,6 +5,7 @@ import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FilterBar from "../../components/FilterBar/FilterBar";
 import useFiltering from "../../hooks/useFiltering";
 import FolderWindow from "../../components/FolderWindow/FolderWindow";
+import FolderScene, { StatusDot } from "../../components/Folder/Folder";
 import { getCommitsList, getCommitDetails } from "../../services/githubCache";
 import {
     isBuilding, isFeatured, toSlug, projectStatus, isPrivateRepo, featuredFirst, byDate, projectHash, slugFromHash,
@@ -15,14 +16,6 @@ import {
 
 const formatCommitDate = (iso) =>
     new Date(iso).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-
-// A ruled sheet, titled with one of the project's files; sheets step down so each title peeks out
-const LinedPaper = ({ className, label }) => (
-    <span className={`folder-paper ${className}`}>
-        {label && <span className="folder-paper-label">{label}</span>}
-        <span className="folder-paper-lines" />
-    </span>
-);
 
 // Folders shown before `ls -a`
 const INITIAL_FOLDERS = 6;
@@ -40,13 +33,9 @@ const revealMotion = (index, count) => {
     };
 };
 
-// The status dot (building / active / recent / archived), the same on the folder and in its window. Colour only, so it's decorative.
-const StatusDot = ({ status }) => <span className={`projects-dot is-${status}`} aria-hidden="true" />;
-
 const ProjectFolder = memo(function ProjectFolder({ project, isOpen, onOpen }) {
     const { name, desc, speciality, tech_stack, kpis, planned_tasks, image, favicon } = project;
     const title = (name || project.github?.repo_name || '').split(':')[0].trim();
-    const showPreview = image && !isBuilding(project);
     // Sheet titles are files the panel actually lists
     const secondFile = planned_tasks?.length ? 'TODO.md' : kpis?.length ? 'kpis' : null;
     const caption = isFeatured(project) ? `★ ${speciality}` : isBuilding(project) ? 'building' : `${tech_stack?.length ?? 0} techs`;
@@ -60,46 +49,18 @@ const ProjectFolder = memo(function ProjectFolder({ project, isOpen, onOpen }) {
             onClick={(event) => onOpen(project, event.currentTarget.getBoundingClientRect())}
             aria-label={name}
         >
-            <span className="folder-scene" aria-hidden="true">
-                <span className="folder-back" />
-                <LinedPaper className="folder-paper-back" label={desc && 'README.md'} />
-                <LinedPaper className="folder-paper-front" label={secondFile} />
-                {/* Top sheet, so it's the one you see: the screenshot, or the first few techs when there's no real one */}
-                <span className={`folder-paper folder-paper-preview${showPreview ? ' has-image' : ''}`}>
-                    {showPreview ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- static export, remote screenshot
-                        <img src={image} alt="" loading="lazy" />
-                    ) : (
-                        <>
-                            <span className="folder-paper-label">stack</span>
-                            <span className="folder-paper-stack">{tech_stack?.slice(0, 3).join(' · ')}</span>
-                        </>
-                    )}
-                </span>
-                {/* Frosted front: the papers show through it, blurred. Favicon on the left, name and caption on the right */}
-                <span className="folder-front">
-                    {favicon && (
-                        <span className="folder-icon-slot">
-                            {/* eslint-disable-next-line @next/next/no-img-element -- static export, remote icon of unknown size */}
-                            <img
-                                src={favicon}
-                                alt=""
-                                className="folder-favicon"
-                                loading="lazy"
-                                onError={(event) => { event.currentTarget.parentElement.style.display = 'none'; }}
-                            />
-                        </span>
-                    )}
-                    {/* Name, then its status dot and category */}
-                    <span className="folder-label">
-                        <span className="folder-name">{title}</span>
-                        <span className="folder-caption" title={status ?? undefined}>
-                            {status && <StatusDot status={status} />}
-                            {caption}
-                        </span>
-                    </span>
-                </span>
-            </span>
+            {/* Top sheet: the screenshot, or the first few techs when there's no real one */}
+            <FolderScene
+                papers={[desc && 'README.md', secondFile]}
+                image={!isBuilding(project) ? image : null}
+                stackLabel="stack"
+                stack={tech_stack?.slice(0, 3).join(' · ')}
+                icon={favicon}
+                name={title}
+                caption={caption}
+                status={status}
+                statusTitle={status ?? undefined}
+            />
         </button>
     );
 });
