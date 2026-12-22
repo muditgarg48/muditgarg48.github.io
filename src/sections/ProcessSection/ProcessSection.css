@@ -1,147 +1,352 @@
+/*
+ * ===== Process: a delivery tracker (design.md §18.3) =====
+ * Numbered nodes down one line; a reached step's node fills accent and the line fills down to it.
+ */
 #process-section {
-    height: fit-content;
+    --process-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    --node: 2.5rem;
+    --step-gap: 2.25rem;
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
-    color: var(--font-primary-color);
     padding: 1rem 5%;
+    color: var(--text-color);
 }
 
-.process-content {
-    max-width: 900px;
+.process-column {
+    max-width: 1100px;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
+    padding: 0 10px;
 }
 
-.process-timeline {
-    width: 100%;
-    margin-top: 4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 4rem;
+/* Steps on the left, the shipping label stuck on the right and following them */
+.process-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: clamp(2rem, 5cqi, 4.5rem);
+    align-items: start;
+    margin-top: 2.5rem;
+}
+
+.process-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.process-step {
     position: relative;
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    padding-bottom: var(--step-gap);
 }
 
-.process-step-box {
-    display: flex;
-    gap: 3rem;
-    align-items: flex-start;
-    position: relative;
+.process-step:last-child {
+    padding-bottom: 0;
 }
 
-.step-visual {
-    flex: 0 0 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    position: relative;
-}
-
-.step-icon-container {
-    width: 60px;
-    height: 60px;
-    background: color-mix(in srgb, var(--primary-color) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--primary-color) 25%, transparent);
-    border-radius: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary-color);
-    z-index: 2;
-    transition: all 0.3s ease;
-}
-
-.process-step-box:hover .step-icon-container {
-    background: var(--primary-color);
-    color: white;
-    transform: scale(1.1) rotate(5deg);
-}
-
-.step-connector {
+/* The line from this node down to the next: a hairline that fills accent, top to bottom, once the next step is reached */
+.process-step:not(:last-child)::after {
+    content: '';
     position: absolute;
-    top: 60px;
-    bottom: -4rem;
+    top: var(--node);
+    bottom: 0;
+    left: calc(var(--node) / 2 - 1px);
     width: 2px;
-    background: linear-gradient(180deg, var(--primary-color) 0%, transparent 100%);
-    opacity: 0.2;
-    z-index: 1;
+    background:
+        linear-gradient(var(--font-primary-color), var(--font-primary-color)) top / 100% 0% no-repeat,
+        linear-gradient(var(--process-line), var(--process-line)) center / 1px 100% no-repeat;
+    transition: background-size 0.5s ease;
 }
 
-.step-details {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-    text-align: left;
+.process-step:has(+ .process-step.is-reached)::after {
+    background-size: 100% 100%, 1px 100%;
 }
 
-.step-header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-}
-
-.step-title {
-    font-size: 1.3rem;
-    text-transform: uppercase;
-    margin: 0;
-    color: var(--font-highlight-color);
-    font-weight: 700;
-}
-
-.step-duration {
-    font-size: 0.85rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 30px;
+/* The node: the step's number on the line */
+.process-node {
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    box-sizing: border-box;
+    border: 1px solid var(--process-line);
+    border-radius: 50%;
+    background: var(--bg-color);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
     color: var(--font-secondary-color);
-    letter-spacing: 0.02em;
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.step-description {
-    font-size: 1.05rem;
-    /* Matches .about_me */
+.process-step.is-reached .process-node {
+    border-color: var(--font-primary-color);
+    background: var(--font-primary-color);
+    color: var(--bg-color);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--font-primary-color) 18%, transparent);
+}
+
+/* Title on the node's line, the duration on the right of the same row */
+.process-body {
+    min-width: 0;
+    padding-top: 0.35rem;
+}
+
+.process-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    /* as wide as the description (64ch of body text), so the duration ends where the step's text does */
+    max-width: 44rem;
+}
+
+.process-title {
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role, 1.4rem);
+    line-height: 1.25;
+    color: var(--font-highlight-color);
+}
+
+.process-duration {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    text-align: right;
+}
+
+.process-desc {
+    margin: 0.5rem 0 0;
+    max-width: 64ch;
+    font-size: var(--type-body);
     line-height: 1.7;
-    color: var(--font-primary-color);
-    opacity: 0.8;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
+    text-wrap: pretty;
+}
+
+/*
+ * ===== The shipping label =====
+ * Paper on the desk: card colour, a hairline, tilted a touch; held on screen while the steps scroll past.
+ */
+.process-label {
+    position: sticky;
+    top: 7rem;
+    padding: 1rem 1.15rem 1.1rem;
+    border: 1px solid var(--process-line);
+    border-radius: 10px;
+    background: var(--card-bg);
+    box-shadow: 0 18px 30px -24px rgba(0, 0, 0, 0.6);
+    transform: rotate(1deg);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.process-label p {
     margin: 0;
 }
 
-.step-number-bg {
-    position: absolute;
-    right: 20px;
-    bottom: 0px;
-    font-size: 8rem;
-    font-weight: 900;
-    font-family: var(--font-passion-one), sans-serif;
-    color: var(--font-primary-color);
-    opacity: 0.1;
-    pointer-events: none;
-    z-index: 0;
+.process-label-kicker,
+.process-label-route dt,
+.process-label-key {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
-@container site (max-width: 800px) {
-    .process-step-box {
-        gap: 1.5rem;
+.process-label-kicker {
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--font-highlight-color);
+    font-weight: 700;
+    color: var(--font-highlight-color);
+}
+
+/* From / To / Parcel: keys over values, side by side */
+.process-label-route {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0.7rem 0;
+    border-bottom: 1px dashed var(--process-line);
+}
+
+.process-label-route dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-style);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-highlight-color);
+}
+
+/* The scene: two frames stacked in one cell, flipping (a stop-motion loop) */
+.process-label-scene {
+    position: relative;
+    padding: 0.9rem 0;
+    border-bottom: 1px dashed var(--process-line);
+}
+
+.process-scene {
+    display: grid;
+    justify-content: center;
+    /* nine lines, whatever the scene, so the label never jumps */
+    font-size: 0.95rem;
+    min-height: calc(9 * 1em);
+    align-content: end;
+    color: var(--font-primary-color);
+}
+
+/* Tight lines, so the drawing's strokes join up */
+.process-scene-frame {
+    grid-area: 1 / 1;
+    margin: 0;
+    font-family: var(--mono-font-style);
+    font-size: inherit;
+    line-height: 1;
+}
+
+.process-scene.is-animated .process-scene-frame:nth-child(2) {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .process-scene.is-animated .process-scene-frame {
+        animation: process-flip 1.2s steps(1) infinite;
     }
 
-    .step-visual {
-        flex: 0 0 50px;
+    .process-scene.is-animated .process-scene-frame:nth-child(2) {
+        animation-delay: -0.6s;
+    }
+}
+
+@keyframes process-flip {
+    0% { visibility: visible; }
+    50% { visibility: hidden; }
+}
+
+/* "Delivered": the Works folders' rubber stamp, slammed across the finished box */
+.process-label-stamp {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 1.4rem;
+    padding: 0.2rem 0.6rem;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--card-bg) 75%, transparent);
+    color: var(--hello-color);
+    font-family: var(--heading-font-style);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transform: rotate(-10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .process-label-stamp {
+        animation: process-stamp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+}
+
+@keyframes process-stamp {
+    from { opacity: 0; transform: rotate(-10deg) scale(1.8); }
+    to { opacity: 1; transform: rotate(-10deg) scale(1); }
+}
+
+/* Status: the step it's at, how long that takes */
+.process-label-status {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+}
+
+.process-label .process-label-step {
+    margin-top: 0.3rem;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-subhead, 1.15rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--font-highlight-color);
+}
+
+.process-label .process-label-note {
+    margin-top: 0.2rem;
+}
+
+/* One segment per step, filled as they're reached */
+.process-label-progress {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.8rem;
+}
+
+.process-label-progress span {
+    flex: 1;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--process-line);
+    transition: background 0.3s ease;
+}
+
+.process-label-progress .is-on {
+    background: var(--font-primary-color);
+}
+
+/* A barcode, for the look of it */
+.process-label-barcode {
+    height: 2.2rem;
+    margin-top: 0.9rem;
+    opacity: 0.75;
+    background: repeating-linear-gradient(90deg,
+        var(--font-highlight-color) 0 2px, transparent 2px 4px,
+        var(--font-highlight-color) 4px 5px, transparent 5px 8px,
+        var(--font-highlight-color) 8px 11px, transparent 11px 12px,
+        var(--font-highlight-color) 12px 13px, transparent 13px 17px);
+}
+
+/* No room beside the steps: the label is decoration, so it goes */
+@container site (max-width: 1000px) {
+    .process-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .step-icon-container {
-        width: 50px;
-        height: 50px;
+    .process-label {
+        display: none;
+    }
+}
+
+/* ===== Collapse ===== */
+@container site (max-width: 480px) {
+    #process-section {
+        --node: 2rem;
+        --step-gap: 1.75rem;
     }
 
-    .step-title {
-        font-size: 1.25rem;
+    .process-step {
+        column-gap: 0.9rem;
     }
 
-    .step-duration {
-        font-size: 0.75rem;
+    .process-body {
+        padding-top: 0.2rem;
+    }
+
+    /* the duration drops under the title */
+    .process-head {
+        flex-direction: column;
+    }
+
+    .process-duration {
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .process-step::after,
+    .process-node,
+    .process-label-progress span {
+        transition: none;
     }
 }
