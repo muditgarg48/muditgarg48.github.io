@@ -28,7 +28,7 @@ export const TIMING = {
 export const WAKE_LINES = ["i'm here!", "i'm up!", 'at your service.'];
 
 // The idle pool. Picked at random by weight, never the same twice in a row.
-export const IDLE_ACTIONS = [
+const IDLE_ACTIONS = [
   { name: 'walk', weight: 3 }, // stroll somewhere else on the rule
   { name: 'headphones', weight: 3, ms: [7000, 11000] }, // on go the headphones, head bobbing, notes drifting up
   { name: 'laptop', weight: 2, ms: [6000, 10000] }, // tinkering on his laptop

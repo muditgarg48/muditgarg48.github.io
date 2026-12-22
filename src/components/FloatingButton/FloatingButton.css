@@ -1,75 +1,63 @@
-/* A command on the rail, not a pill: `// hint` over `> alfred`, lit from the screen edge like the Journey peek tab */
-.alfred-ribbon {
+/* ALFRED's porch, in the gap below the section rail: his doorstep, and either the rail item for the chat (with the
+   butler hiding at his door) or, while the chat (his home) is open, the door standing wide open */
+.alfred-porch {
+  /* Ruler width + gap in SectionRail.css: the name lines up with the rail's names */
+  --pet-w: calc(44px + 0.6rem);
+  --step-h: 6px;
   position: fixed;
   /* Centred in the gap below the section rail (SectionRail.css bottom) */
   bottom: calc((6rem - 64px) / 2);
   right: 0;
   z-index: 1000;
+  pointer-events: none;
+}
+
+/* With the chat docked it sits at the panel's front, like the section rail */
+.app-layout.alfred-open:not(.alfred-fullscreen) .alfred-porch {
+  right: var(--alfred-dock-width);
+}
+
+/* A section-rail item: `// hint` over the name, the strip under the ruler kept for the butler */
+.alfred-ribbon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
   gap: 0.35rem;
   height: 64px;
-  padding: 0 1.1rem 0 3rem;
+  padding: 0 var(--pet-w) 0 3rem;
   border: none;
   background: none;
-  font-family: var(--mono-font-style);
   line-height: 1;
-  letter-spacing: 0.06em;
-  color: var(--font-highlight-color);
+  white-space: nowrap; /* the porch has no width of its own to fit into */
+  color: var(--text-color);
   cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-/* Frosted backing (same recipe as the open section rail) with the edge glow on top, fading out to the left */
-.alfred-ribbon::before,
-.alfred-ribbon::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  mask-image: linear-gradient(to left, black 45%, transparent);
-}
-
-.alfred-ribbon::before {
-  background:
-    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--font-primary-color) 32%, transparent), transparent),
-    color-mix(in srgb, var(--bg-color) 70%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-/* Brighter glow on hover; gradients don't transition, so it fades in as a layer */
-.alfred-ribbon::after {
-  background: radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--font-primary-color) 45%, transparent), transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  pointer-events: auto;
 }
 
 .alfred-ribbon-hint {
+  font-family: var(--mono-font-style);
   font-size: var(--type-meta);
+  letter-spacing: 0.06em;
   color: var(--font-secondary-color);
 }
 
-.alfred-ribbon-command {
-  display: flex;
-  gap: 1ch;
-  font-size: var(--type-body);
-  font-weight: 600;
+/* Matches .rail-letter at the rail's stacked size (24px × 0.75) */
+.alfred-ribbon-label {
+  font-family: var(--heading-font-style);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.15s ease;
 }
 
-.alfred-ribbon-prompt {
+.alfred-ribbon:hover .alfred-ribbon-label,
+.alfred-ribbon:focus-visible .alfred-ribbon-label {
   color: var(--font-primary-color);
-}
-
-.alfred-ribbon:hover,
-.alfred-ribbon:focus-visible {
-  color: var(--font-primary-color);
-}
-
-.alfred-ribbon:hover::after,
-.alfred-ribbon:focus-visible::after {
-  opacity: 1;
 }
 
 .alfred-ribbon:focus-visible {
@@ -77,15 +65,194 @@
   outline-offset: -2px;
 }
 
+/* One pixel-art step: a lit tread over a shaded riser, 14 of his 3px pixels wide (under his feet when he's all the
+   way out, short of the ALFRED name) */
+.alfred-step {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 42px;
+  height: var(--step-h);
+  background: linear-gradient(var(--font-secondary-color) 0 3px, color-mix(in srgb, var(--font-secondary-color) 40%, var(--bg-color)) 3px);
+}
+
+/* His patch by the screen edge, standing on the doorstep; tall enough for a hat tip */
+.alfred-pet {
+  position: absolute;
+  right: 0;
+  bottom: var(--step-h);
+  width: var(--pet-w);
+  height: 60px;
+  overflow: hidden;
+}
+
+/* His door (FloatingButton.jsx): the doorway and the door, against the screen edge on the step */
+.alfred-pet-door,
+.alfred-home-door {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.alfred-home-door {
+  bottom: var(--step-h);
+}
+
+/* Lamplight spilling out of the doorway while he's up */
+.alfred-pet-door.is-lit,
+.alfred-home-door {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hello-color) 35%, transparent));
+}
+
+.alfred-porch {
+  --door-dark: color-mix(in srgb, var(--bg-color) 45%, black);
+  --door-light: color-mix(in srgb, var(--hello-color) 55%, var(--bg-color));
+}
+
+.px-frame { fill: var(--font-secondary-color); }
+.px-inside { fill: var(--door-dark); }
+.px-light { fill: var(--door-light); }
+
+/* Server waking: the light trying to switch on, a stutter of tries over a dark doorway (steps: no fading, it's a bulb) */
+.alfred-pet-door.is-flickering .px-light {
+  animation: alfred-door-flicker 2.6s steps(1, end) infinite;
+}
+
+@keyframes alfred-door-flicker {
+  0%, 100% { fill: var(--door-dark); }
+  8% { fill: var(--door-light); }
+  11% { fill: var(--door-dark); }
+  14% { fill: var(--door-light); }
+  16% { fill: var(--door-dark); }
+  52% { fill: var(--door-light); }
+  60% { fill: var(--door-dark); }
+  63% { fill: var(--door-light); }
+  64% { fill: var(--door-dark); }
+}
+.px-leaf { fill: color-mix(in srgb, var(--font-secondary-color) 55%, var(--bg-color)); }
+.px-panel { fill: color-mix(in srgb, var(--font-secondary-color) 32%, var(--bg-color)); }
+.px-knob { fill: var(--hello-color); }
+
+/* Parked at the screen edge; FloatingButton.jsx slides him in and leans him out, pivoting on his feet */
+.alfred-pet-sprite {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  transform-origin: 0 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Left open on the doorstep while he dozes; once shut it slides away down, out of the clip */
+.alfred-pet-laptop {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  transition: transform 0.45s ease-in;
+}
+
+.alfred-pet-laptop.is-away {
+  transform: translateY(110%);
+}
+
+/* What rises off him (the z, the notes) and his hello: mono, outside the edge's clip */
+.alfred-pet-z,
+.alfred-pet-say {
+  position: absolute;
+  font-family: var(--mono-font-style);
+  font-size: var(--type-meta);
+  font-weight: 700;
+}
+
+/* His z rises from beside the hat while he dozes */
+.alfred-pet-z {
+  right: 18px;
+  bottom: 50px;
+  color: var(--font-secondary-color);
+  animation: alfred-pet-z 2.4s ease-in-out infinite;
+}
+
+@keyframes alfred-pet-z {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-6px, -8px); }
+}
+
+/* Woken: a hello over his head, above the entry */
+.alfred-pet-say {
+  right: 8px;
+  bottom: calc(100% - 2px);
+  color: var(--font-highlight-color);
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--bg-color), 0 0 8px var(--bg-color);
+  animation: alfred-pet-say 1.8s ease-out forwards;
+}
+
+@keyframes alfred-pet-say {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* Headphones: notes drift up off his head, one after the other, leftward (off-screen being right) */
+.alfred-pet-notes {
+  position: absolute;
+  right: 46px;
+  bottom: 44px;
+}
+
+.alfred-pet-note {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--hello-color);
+  opacity: 0;
+  animation: alfred-pet-note 1.8s ease-out infinite;
+}
+
+.alfred-pet-note.is-second {
+  animation-delay: 0.9s;
+}
+
+@keyframes alfred-pet-note {
+  0% { opacity: 0; transform: translate(4px, 6px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-8px, -14px); }
+}
+
+/* Compact: the rail drops its names, so the ribbon is just the butler (his patch keeps its width: door and him) */
 @container site (max-width: 1000px) {
-  .alfred-ribbon {
+  .alfred-porch {
     bottom: calc((5rem - 64px) / 2);
+  }
+
+  .alfred-ribbon {
+    padding-left: 0;
+  }
+
+  .alfred-ribbon-hint,
+  .alfred-ribbon-label {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .alfred-ribbon,
-  .alfred-ribbon::after {
+  .alfred-ribbon-label,
+  .alfred-pet-sprite,
+  .alfred-pet-laptop {
     transition: none;
+  }
+
+  .alfred-pet-note,
+  .alfred-pet-z,
+  .alfred-pet-say {
+    animation: none;
+  }
+
+  /* No flicker: the lights just stay off until he's up */
+  .alfred-pet-door.is-flickering .px-light {
+    animation: none;
+    fill: var(--door-dark);
   }
 }

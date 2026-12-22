@@ -1,0 +1,26 @@
+/* ALFRED's butler and his props: one colour per sprite part (sprites.js PART), for the chat's butler and the one by
+   the section rail alike */
+.px-body { fill: var(--font-primary-color); transition: fill 0.4s ease; }
+.px-eye { fill: var(--bg-color); }
+.px-hat,
+.px-tie { fill: var(--font-highlight-color); }
+
+/* His laptop: a light lid, a muted base, a dark screen where accent "words" appear as he types */
+.px-lid { fill: var(--font-highlight-color); }
+.px-base { fill: var(--font-secondary-color); }
+.px-screen { fill: var(--card-bg); }
+.px-text { fill: var(--font-primary-color); }
+
+/* The idea: a warm bulb in the signal colour */
+.px-bulb { fill: var(--hello-color); }
+.px-bulb-base { fill: var(--font-secondary-color); }
+
+/* Easter eggs: muted headphones with warm ear cups; a light mug with muted steam */
+.px-band { fill: var(--font-secondary-color); }
+.px-cups { fill: var(--hello-color); }
+.px-cup { fill: var(--font-highlight-color); }
+.px-steam { fill: var(--font-secondary-color); }
+/* Binoculars: muted rims, white glass, pupils in page colour so they read as huge googly eyes */
+.px-rim { fill: var(--font-secondary-color); }
+.px-glass { fill: var(--font-highlight-color); }
+.px-pupil { fill: var(--bg-color); }

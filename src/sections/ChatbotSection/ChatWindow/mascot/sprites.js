@@ -1,6 +1,6 @@
 // The pixel art for ALFRED's butler and his props.
 // Every sprite is rows of characters, one character per pixel; '.' is empty. PART names the colour each
-// character is painted with (ChatWindow.css: .px-<part>). Coordinates are in pixels of the butler's own grid:
+// character is painted with (mascot.css: .px-<part>). Coordinates are in pixels of the butler's own grid:
 // he is COLS × ROWS, and props sit around him (the svg doesn't clip, so negative or wide is fine).
 
 export const PX = 3; // screen px per pixel

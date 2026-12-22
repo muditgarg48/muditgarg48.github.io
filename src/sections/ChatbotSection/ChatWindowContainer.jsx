@@ -2,8 +2,8 @@ import React, {useState, useEffect, useRef, useCallback} from 'react';
 import axios from 'axios';
 import ChatWindow from './ChatWindow/ChatWindow';
 import { useSiteMode } from '../../context/SiteModeContext';
+import { DEPLOYMENT_URL, checkBotStatus, useBotStatus } from '../../hooks/useBotStatus';
 
-const DEPLOYMENT_URL = "https://self-rag-system.onrender.com";
 const PING_INTERVAL = 14 * 60 * 1000; // 14 minutes
 const THINKING_MESSAGE = "Thinking ...";
 
@@ -19,9 +19,9 @@ const ChatWindowContainer = ({ onMinimize, onClose }) => {
   const { isFreelance } = useSiteMode();
   
   const [query, setQuery] = useState("");
-  const [botStatus, setBotStatus] = useState("waiting");
+  const botStatus = useBotStatus();
+  const chatActive = botStatus === "online";
   const [chatHistory, setChatHistory] = useState([getInitMessage(isFreelance)]);
-  const [chatActive, setChatActive] = useState(false);
 
   // Re-initialize chat message when site mode changes
   useEffect(() => {
@@ -51,29 +51,12 @@ const ChatWindowContainer = ({ onMinimize, onClose }) => {
     }
   }, []);
 
-  const checkServerStatus = useCallback(async () => {
-    try {
-      const response = await axios.get(DEPLOYMENT_URL);
-      if (response.status === 200) {
-        setBotStatus("online");
-        setChatActive(true);
-      } else {
-        setBotStatus("offline");
-        setChatActive(false);
-      }
-    } catch (error) {
-      setBotStatus("offline");
-      setChatActive(false);
-      console.error("Server status check failed:", error);
-    }
-  }, []);
-
   useEffect(() => {
-    checkServerStatus();
+    checkBotStatus(); // the page checked on load; opening the chat tries again (an offline server may be back)
     pingServer();
     const intervalId = setInterval(pingServer, PING_INTERVAL);
     return () => clearInterval(intervalId);
-  }, [checkServerStatus, pingServer]);
+  }, [pingServer]);
 
   const resetChat = useCallback(() => {
     setChatHistory([getInitMessage(isFreelance)]);

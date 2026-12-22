@@ -435,20 +435,7 @@
     transform: translateY(-1px);
 }
 
-.px-body { fill: var(--font-primary-color); transition: fill 0.4s ease; }
-.px-eye { fill: var(--bg-color); }
-.px-hat,
-.px-tie { fill: var(--font-highlight-color); }
-
-/* His laptop: a light lid, a muted base, a dark screen where accent "words" appear as he types */
-.px-lid { fill: var(--font-highlight-color); }
-.px-base { fill: var(--font-secondary-color); }
-.px-screen { fill: var(--card-bg); }
-.px-text { fill: var(--font-primary-color); }
-
-/* The idea: a warm bulb in the signal colour */
-.px-bulb { fill: var(--hello-color); }
-.px-bulb-base { fill: var(--font-secondary-color); }
+/* His colours: mascot/mascot.css */
 
 /* Server down: he sinks into the rule like a warp pipe, and rises out of it a pixel row at a time when it wakes
    (9 rows over 0.9s, TIMING.warp). The rule is his floor: nothing of him shows below it. */
@@ -480,16 +467,6 @@
     bottom: 0.3rem;
     right: -0.1rem;
 }
-
-/* Easter eggs: muted headphones with warm ear cups; a light mug with muted steam */
-.px-band { fill: var(--font-secondary-color); }
-.px-cups { fill: var(--hello-color); }
-.px-cup { fill: var(--font-highlight-color); }
-.px-steam { fill: var(--font-secondary-color); }
-/* Binoculars: muted rims, white glass, pupils in page colour so they read as huge googly eyes */
-.px-rim { fill: var(--font-secondary-color); }
-.px-glass { fill: var(--font-highlight-color); }
-.px-pupil { fill: var(--bg-color); }
 
 /* Dozing: he fades to a ghost of himself (z and all), and comes back when woken */
 .alfred-sprite svg,

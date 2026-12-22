@@ -4,6 +4,7 @@ import { SPOTS, TICK_MS, BLINKS, GLANCES, WAKE_LINES, lookOf } from './mascot/ac
 import { composeLayers } from './mascot/compose';
 import { useBrain } from './mascot/useBrain';
 import { useWalker, useTicker, useFlicker, useCheer, useWarp, useLaptop, useTenths, useSay } from './mascot/hooks';
+import './mascot/mascot.css';
 
 // ALFRED's butler, walking the composer's top rule (design.md §17).
 //   mascot/sprites.js  the pixel art
