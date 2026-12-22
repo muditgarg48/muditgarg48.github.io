@@ -691,6 +691,22 @@
     }
 }
 
+/* An entry's testimonials in its window: the freelance notes, sized to the window (cqi: the folder-window
+   container) rather than the site's column, so the site's phone rules don't apply in here */
+.journey-notes {
+    margin-top: 1.5rem;
+}
+
+.journey-notes .testimonials-notes {
+    --row-pad: 0.75rem;
+    --note-w: min(24rem, 78cqi);
+    gap: 1.25rem;
+}
+
+.journey-notes .testimonials-notes.is-single .testimonials-quote {
+    font-size: var(--type-body);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .trail-ping {
         animation: none;

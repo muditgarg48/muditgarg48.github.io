@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import './ExperienceSection.css';
 import SectionHeading from '../../components/SectionHeading/SectionHeading';
 import FolderWindow from '../../components/FolderWindow/FolderWindow';
-import TestimonialCarousel from './TestimonialCarousel';
+import TestimonialNotes from '../../components/TestimonialNotes/TestimonialNotes';
 import JourneyTrail from './JourneyTrail';
 import KindIcon, { KIND } from './KindIcon';
 import { buildJourney, entryLeaf, FIGURE } from './journeyUtils';
@@ -29,6 +29,19 @@ function split(entry) {
     const summary = [count(points.length, 'point'), tech.length > 0 && `${tech.length} tech`, testimonials].filter(Boolean);
     return { points, tags: tech.slice(0, TAGS_SHOWN), more, summary };
 }
+
+// An entry's testimonials as the freelance notes (components/TestimonialNotes), stamped with the entry's logo
+const notesOf = (entry, testimonials) => testimonials.filter((t) => t.testimonial?.trim()).map((t, i) => {
+    const name = typeof t.by === 'string' ? t.by : t.by?.name;
+    return {
+        key: `${i}-${name}`,
+        quote: t.testimonial,
+        name,
+        role: [t.by?.role, entry.name].filter(Boolean).join(' · '),
+        logo: entry.logo,
+        links: list(t.links).map((l) => ({ href: l.link, label: l.title || 'Link', external: true })),
+    };
+});
 
 // The whole entry: ~/mudit/journey/dublin.ie/general-motors
 const EntryWindow = ({ row, origin, onClose }) => {
@@ -66,7 +79,7 @@ const EntryWindow = ({ row, origin, onClose }) => {
             </header>
             {desc.length > 0 && <ul className="journey-desc">{desc.map((line) => <li key={line}><Figures text={line} /></li>)}</ul>}
             {tech.length > 0 && <ul className="journey-tags">{tech.map((t) => <li key={t}>{t}</li>)}</ul>}
-            {testimonials.length > 0 && <TestimonialCarousel testimonials={testimonials} />}
+            {testimonials.length > 0 && <TestimonialNotes className="journey-notes" notes={notesOf(entry, testimonials)} />}
         </FolderWindow>
     );
 };
