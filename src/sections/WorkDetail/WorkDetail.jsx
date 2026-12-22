@@ -1,398 +1,263 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import ImageLoader from '../../components/LoadingLogo/ImageLoader';
+import { useEffect } from 'react';
+import Link from 'next/link';
 import WebsiteLogo from '../../components/WebsiteLogo/WebsiteLogo';
+import SectionHeading from '../../components/SectionHeading/SectionHeading';
+import { StatusDot } from '../../components/Folder/Folder';
 import { useSiteMode } from '../../context/SiteModeContext';
 import TestimonialsSection from '../TestimonialsSection/TestimonialsSection';
 import './WorkDetail.css';
 
-// 1. LIGHTHOUSE RADIAL GAUGE
-const RadialGauge = ({ value, before, after, title, color }) => {
-  const radius = 36;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (parseInt(value) / 100) * circumference;
+// The case-study page, /works/<id> (design.md §18.5): the Works folder opened, its sheets as sections, in plain words
+// (clients get sent this page). Like an app's store page: the name and one line (the partnership, Mudit. | the client,
+// faint beside them), the facts, then the screens; then Results beside What I did, Testimonials and the contact strip.
 
-  return (
-    <div className="kpi-card gauge-card">
-      <div className="kpi-card-header">
-        <h4>{title}</h4>
-      </div>
-      <div className="gauge-body">
-        <div className="gauge-svg-wrapper">
-          <svg width="90" height="90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r={radius} className="gauge-track" />
-            <circle
-              cx="50" cy="50" r={radius}
-              className="gauge-progress"
-              style={{
-                stroke: color,
-                strokeDasharray: circumference,
-                strokeDashoffset: strokeDashoffset
-              }}
-            />
-            <text x="50" y="56" className="gauge-percentage" fill="var(--font-highlight-color)">
-              {value}
-            </text>
-          </svg>
-        </div>
-        <div className="gauge-stats">
-          <div className="comparison-row">
-            <span className="compare-label">Baseline</span>
-            <span className="compare-value">{before}</span>
-          </div>
-          <div className="comparison-divider"></div>
-          <div className="comparison-row">
-            <span className="compare-label">Optimized</span>
-            <span className="compare-value" style={{ color }}>{after}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+// "March 2026 - April 2026" + "May 2026 - Present" → "March 2026 – Present"
+const overallTimeline = (phases) => {
+    const spans = phases.map((phase) => phase.timeline?.split(/\s+[-–]\s+/)).filter(Boolean);
+    if (spans.length === 0) return null;
+    const start = spans[0][0];
+    const end = spans.at(-1).at(-1);
+    return start === end ? start : `${start} – ${end}`;
 };
 
-// 2. BAR TREND COMPARISON
-const BarTrend = ({ before, after, title, suffix, color, desc }) => {
-  return (
-    <div className="kpi-card trend-card">
-      <div className="kpi-card-header">
-        <h4>{title}</h4>
-      </div>
-      <div className="trend-body">
-        <div className="trend-bar-chart">
-          <div className="bar-column">
-            <span className="bar-numeric-label">{before}</span>
-            <div className="bar-pillar before-pillar" style={{ height: '35%' }}></div>
-            <span className="bar-axis-label">Before</span>
-          </div>
-          <div className="bar-divider-arrow">⚡</div>
-          <div className="bar-column">
-            <span className="bar-numeric-label active-numeric" style={{ color }}>{after}{suffix}</span>
-            <div className="bar-pillar after-pillar" style={{ height: '90%', background: color }}></div>
-            <span className="bar-axis-label">Optimized</span>
-          </div>
-        </div>
-        <p className="kpi-description-caption">{desc}</p>
-      </div>
-    </div>
-  );
-};
+const PHASE_WORDS = { COMPLETED: 'Done', ACTIVE: 'Ongoing' };
+const phaseWord = (status = '') => PHASE_WORDS[status] ?? status.charAt(0) + status.slice(1).toLowerCase();
 
-// 3. EFFICIENCY / TIME REDUCTION BLOCK
-const EfficiencyBlocks = ({ before, after, title, desc, color }) => {
-  return (
-    <div className="kpi-card efficiency-card">
-      <div className="kpi-card-header">
-        <h4>{title}</h4>
-      </div>
-      <div className="efficiency-body">
-        <div className="efficiency-blocks-grid">
-          <div className="eff-box eff-before">
-            <span className="eff-num">{before}</span>
-            <span className="eff-lbl">Manual Effort</span>
-          </div>
-          <div className="eff-flow-arrow">➔</div>
-          <div className="eff-box eff-after" style={{ borderColor: color }}>
-            <span className="eff-num" style={{ color }}>{after}</span>
-            <span className="eff-lbl">Automated Duration</span>
-          </div>
-        </div>
-        <p className="kpi-description-caption">{desc}</p>
-      </div>
-    </div>
-  );
-};
+// "99" + "/100" → "99/100"; "< 3" + "mins" → "< 3 mins"
+const kpiValue = ({ metric_value = '', metric_suffix = '' }) =>
+    `${metric_value}${/^[a-z]/i.test(metric_suffix) ? ' ' : ''}${metric_suffix}`;
 
-// Main WorkDetail Case Study component
-const WorkDetail = ({ initialProject = null, initialTestimonials = [] }) => {
-  const router = useRouter();
-  const { setMode } = useSiteMode();
-  const [project] = useState(initialProject);
-  const [testimonials] = useState(initialTestimonials);
-  const [error] = useState(!initialProject ? 'Case study not found' : null);
-  const [activeImgIndex, setActiveImgIndex] = useState(0);
+// The partnership, as the page's watermark: the client's logo | Mudit's, like two companies on a joint project,
+// faint and greyscale beside the opening's words (never behind them). The client's leads and holds; Mudit's,
+// the supporting partner, fades away toward the page's edge. Decorative: the title names the work.
+const PartnershipMark = ({ logo }) => (
+    <span className="wd-watermark" aria-hidden="true">
+        <span className="wd-watermark-mark">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export, remote logo */}
+            <img src={logo} alt="" />
+            <span className="wd-watermark-rule" />
+            <WebsiteLogo />
+        </span>
+    </span>
+);
 
-  useEffect(() => {
-    if (setMode) {
-      setMode('freelance');
+// The way back to all the work (the logo goes home too, but nobody guesses that): a back arrow top left, as in any app,
+// and again at the end of the page, where a reader decides what next
+const BackToWork = ({ children }) => (
+    <Link href="/#works-section" className="wd-back">
+        <span aria-hidden="true">←</span> {children}
+    </Link>
+);
+
+// "https://www.tanukrit.com/" → "tanukrit.com"
+const siteName = (url) => {
+    try {
+        return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+        return url;
     }
-  }, [setMode]);
+};
 
-  // Auto-change gallery images every 5 seconds
-  useEffect(() => {
-    if (!project || !project.gallery || project.gallery.length <= 1) return;
-
-    const interval = setInterval(() => {
-      setActiveImgIndex((prevIndex) => (prevIndex + 1) % project.gallery.length);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [project, activeImgIndex]);
-
-  if (error || !project) {
+// A phase's proposal as a document on the desk: the folder's paper, its details blacked out and stamped (the published
+// copies are redacted), opening the real thing when there is one
+const Proposal = ({ proposal }) => {
+    const open = proposal.status === 'available';
+    const Doc = open ? 'a' : 'div';
     return (
-      <div className="work-detail-page error-page-wrapper">
-        <div className="work-detail-error">
-          <div
-            className="work-detail-logo-inline"
-            onClick={() => router.push('/')}
-            title="Back to Portfolio"
-          >
-            <WebsiteLogo className="freelance-theme-logo" />
-          </div>
-          <h2 className="error-title">Oops!</h2>
-          <p className="error-message-text">{error || 'Case study not found'}</p>
-          <p className="error-desc-text">We couldn't find the freelance case study you were looking for. It might have been moved or doesn't exist.</p>
-        </div>
-      </div>
+        <Doc className="wd-doc" {...(open && { href: proposal.url, target: '_blank', rel: 'noopener noreferrer' })}>
+            <span className="folder-stamp wd-doc-stamp" aria-hidden="true">Redacted</span>
+            <span className="wd-doc-key">Proposal</span>
+            <span className="wd-doc-title">{proposal.title}</span>
+            <span className="folder-paper-lines is-redacted" aria-hidden="true" />
+            {proposal.subtitle && <span className="wd-doc-sub">{proposal.subtitle}</span>}
+            <span className="wd-doc-open">
+                {open ? <>Open the proposal <span aria-hidden="true">↗</span></> : proposal.nda_message}
+            </span>
+        </Doc>
     );
-  }
+};
 
-  return (
-    <div className="work-detail-page">
-      <div className="work-detail-container">
-        {/* TOP ACTION ROW & HERO INTEGRATED */}
-        <header className="work-detail-title-section">
-          <div className="work-detail-integrated-heading">
-            <div
-              className="work-detail-logo-inline"
-              onClick={() => router.push('/')}
-              title="Back to Portfolio"
-            >
-              <WebsiteLogo className="freelance-theme-logo" />
+const WorkDetail = ({ initialProject: project = null, initialTestimonials: testimonials = [] }) => {
+    const { setMode } = useSiteMode();
+
+    useEffect(() => {
+        setMode?.('freelance');
+    }, [setMode]);
+
+    if (!project) {
+        return (
+            <div className="work-detail-page">
+                <div className="wd-column">
+                    <header className="wd-hero">
+                        <BackToWork>All work</BackToWork>
+                        <h1 className="wd-name">Not found</h1>
+                        <p className="wd-desc">This case study doesn&apos;t exist, or it has moved. All of my work is on the home page.</p>
+                    </header>
+                </div>
+            </div>
+        );
+    }
+    const { id, name, desc, status, deployment, gallery, tech_stack, primary_kpi_summary, kpi_wins, phases, cta_footer } = project;
+    const base = `~/mudit/works/${id}`;
+    const ongoing = phases.some((phase) => phase.status === 'ACTIVE');
+    const when = overallTimeline(phases);
+
+    return (
+        <div className="work-detail-page">
+            <div className="wd-column">
+                {/* Like an app's store page: the name and one line, the facts, then the screens */}
+                <header className="wd-hero">
+                    <BackToWork>All work</BackToWork>
+
+                    {/* Where it sits, the name and its one line; the partnership mark faint beside them */}
+                    <div className="wd-intro">
+                        {project.project_logo && <PartnershipMark logo={project.project_logo} />}
+                        <span className="section-path">
+                            ~/mudit/works/<span className="section-path-leaf">{id}</span>
+                        </span>
+                        <h1 className="wd-name">{name}</h1>
+                        {desc && <p className="wd-desc">{desc}</p>}
+                    </div>
+
+                    <dl className="wd-facts">
+                        <div>
+                            <dt>Status</dt>
+                            <dd>
+                                <StatusDot status={ongoing ? 'active' : status === 'LIVE' ? 'recent' : 'building'} />
+                                {status === 'LIVE' ? 'Live' : phaseWord(status)}
+                                {ongoing && <span className="wd-facts-note">Still working together</span>}
+                            </dd>
+                        </div>
+                        {when && (
+                            <div>
+                                <dt>When</dt>
+                                <dd>{when}</dd>
+                            </div>
+                        )}
+                        {/* The live site as a fact, by its address: where it is, and the way there */}
+                        {deployment && (
+                            <div>
+                                <dt>Website</dt>
+                                <dd>
+                                    <a className="wd-visit" href={deployment} target="_blank" rel="noopener noreferrer">
+                                        {siteName(deployment)} <span aria-hidden="true">↗</span>
+                                    </a>
+                                </dd>
+                            </div>
+                        )}
+                        {tech_stack.length > 0 && (
+                            <div className="wd-facts-wide">
+                                <dt>Built with</dt>
+                                <dd>{tech_stack.join(' · ')}</dd>
+                            </div>
+                        )}
+                    </dl>
+                </header>
+
+                {gallery.length > 0 && (
+                    <ul className="wd-screens" aria-label="Screens">
+                        {gallery.map((image, i) => (
+                            <li key={image.url}>
+                                <a className="wd-screen" href={image.url} target="_blank" rel="noopener noreferrer"
+                                    aria-label={image.caption ? `${image.caption} (opens the full picture)` : `Screen ${i + 1} of ${name} (opens the full picture)`}>
+                                    <span className="wd-screen-shot">
+                                        {/* eslint-disable-next-line @next/next/no-img-element -- static export, remote screenshot */}
+                                        <img src={image.url} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+                                    </span>
+                                    {image.caption && <span className="wd-screen-caption" aria-hidden="true">{image.caption}</span>}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
 
-            <span className="work-detail-heading-separator">|</span>
-
-            {project.deployment ? (
-              <a
-                href={project.deployment}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="work-detail-project-logo-link"
-                title="Visit Live Website"
-              >
-                {project.project_logo ? (
-                  <img
-                    src={project.project_logo}
-                    alt={`${project.name} logo`}
-                    className="work-detail-project-logo-img"
-                  />
-                ) : (
-                  <span className="work-detail-project-heading-text">{project.name}</span>
-                )}
-              </a>
-            ) : (
-              <div className="work-detail-project-logo-link no-link">
-                {project.project_logo ? (
-                  <img
-                    src={project.project_logo}
-                    alt={`${project.name} logo`}
-                    className="work-detail-project-logo-img"
-                  />
-                ) : (
-                  <span className="work-detail-project-heading-text">{project.name}</span>
-                )}
-              </div>
-            )}
-          </div>
-          <p className="work-detail-catchphrase">{project.desc}</p>
-        </header>
-
-        {/* GRID STRUCTURE: LEFT SIDE MAIN, RIGHT SIDE STATS */}
-        <div className="work-detail-layout-grid">
-          {/* LEFT PANEL: GALLERY & TIMELINE */}
-          <main className="detail-left-panel">
-            {/* GALLERY COMPONENT */}
-            {project.gallery && project.gallery.length > 0 && (
-              <section className="detail-section gallery-section">
-                <h3 className="section-title-label">Design & Screenshot Showcase</h3>
-                <div className="gallery-viewport">
-                  <ImageLoader
-                    src={project.gallery[activeImgIndex].url}
-                    alt={project.gallery[activeImgIndex].caption}
-                    imgClassName="gallery-main-image"
-                  />
-                  <div className="gallery-caption-overlay">
-                    <p>{project.gallery[activeImgIndex].caption}</p>
-                  </div>
-                </div>
-
-                {project.gallery.length > 1 && (
-                  <div className="gallery-thumbnails-grid">
-                    {project.gallery.map((img, i) => (
-                      <button
-                        key={i}
-                        className={`thumb-btn ${i === activeImgIndex ? 'selected-thumb' : ''}`}
-                        onClick={() => setActiveImgIndex(i)}
-                      >
-                        <img src={img.url} alt={`Thumbnail preview ${i + 1}`} loading="lazy" />
-                        <div className="thumb-blur-overlay"></div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* PROCESS TIMELINE & PHASES */}
-            {project.phases && project.phases.length > 0 && (
-              <section className="detail-section timeline-section">
-                <h3 className="section-title-label">Project Phases & Execution</h3>
-                <div className="timeline-trail">
-                  {project.phases.map((phase, idx) => (
-                    <div className="node-content-card" key={idx}>
-                      <div className="node-card-header">
-                        <div className="node-card-title-group">
-                          <h4>{phase.title}</h4>
-                          {phase.status && (
-                            <span className={`phase-status-pill phase-status-${phase.status.toLowerCase()}`}>
-                              <span className="phase-pulse-indicator"></span>
-                              {phase.status}
-                            </span>
-                          )}
-                        </div>
-                        <span className="node-timeline-range">{phase.timeline}</span>
-                      </div>
-                      <ul className="node-deliverables-list">
-                        {phase.details.map((detail, dIdx) => (
-                          <li key={dIdx}>{detail}</li>
-                        ))}
-                      </ul>
-
-                      {/* PHASE PROPOSAL FILES */}
-                      {phase.proposal && (
-                        <div className="node-proposal-attachment">
-                          <div className="proposal-file-card">
-                            <div className="file-details-row">
-                              <div className="file-name-meta">
-                                <h5>{phase.proposal.title}</h5>
-                                <p>{phase.proposal.subtitle}</p>
-                              </div>
-                              <a
-                                href={phase.proposal.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="proposal-download-btn"
-                                onClick={(e) => {
-                                  if (phase.proposal.url === "#") {
-                                    e.preventDefault();
-                                    alert("This is a demo setup: Redacted proposal is configured and will open a PDF in production.");
-                                  }
-                                }}
-                              >
-                                View PDF
-                              </a>
+            {/* Results and What I did share one space: the outcome on the left (it stays in view), how it got there on the right */}
+            {(kpi_wins.length > 0 || phases.length > 0) && (
+                <section className="wd-section">
+                    <div className="wd-column wd-story">
+                        {kpi_wins.length > 0 && (
+                            <div className="wd-results" role="region" aria-label="Results">
+                                <SectionHeading section_name="RESULTS" base={base} />
+                                {primary_kpi_summary && <p className="wd-lead">{primary_kpi_summary}</p>}
+                                <ul className="wd-readout">
+                                    {kpi_wins.map((kpi) => (
+                                        <li key={kpi.metric_title}>
+                                            <p className="wd-kpi-title">{kpi.metric_title}</p>
+                                            <p className="wd-kpi-value">{kpiValue(kpi)}</p>
+                                            <dl className="wd-kpi-change">
+                                                <dt>Before</dt>
+                                                <dd>{kpi.before}</dd>
+                                                <dt>After</dt>
+                                                <dd>{kpi.after}</dd>
+                                            </dl>
+                                            {kpi.description && <p className="wd-kpi-desc">{kpi.description}</p>}
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-                          </div>
-                        </div>
-                      )}
+                        )}
+
+                        {phases.length > 0 && (
+                            <div className="wd-did" role="region" aria-label="What I did">
+                                <SectionHeading section_name="WHAT I DID" base={base} />
+                                <ol className="wd-phases">
+                                    {phases.map((phase, i) => (
+                                        <li key={phase.title} className={`wd-phase${phase.status === 'ACTIVE' ? ' is-ongoing' : ''}`}>
+                                            <span className="wd-phase-node" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                                            <div className="wd-phase-head">
+                                                <h3 className="wd-phase-title">{phase.title}</h3>
+                                                <p className="wd-phase-meta">
+                                                    {phase.timeline}
+                                                    {phase.status && (
+                                                        <span className="wd-phase-status">
+                                                            <StatusDot status={phase.status === 'ACTIVE' ? 'active' : 'recent'} />
+                                                            {phaseWord(phase.status)}
+                                                        </span>
+                                                    )}
+                                                </p>
+                                            </div>
+                                            {phase.details?.length > 0 && (
+                                                <ul className="wd-phase-list">
+                                                    {phase.details.map((detail) => <li key={detail}>{detail}</li>)}
+                                                </ul>
+                                            )}
+                                            {phase.proposal && <Proposal proposal={phase.proposal} />}
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                        )}
                     </div>
-                  ))}
-                </div>
-              </section>
+                </section>
             )}
-          </main>
 
-          {/* RIGHT PANEL: TECH STACK & DYNAMIC KPIS */}
-          <aside className="detail-right-panel">
-            {/* TECH STACK LISTING */}
-            <section className="detail-section right-section tech-section">
-              <h3 className="section-title-label">Engineered With</h3>
-              <div className="tech-pills-container">
-                {project.tech_stack.map((tech, i) => (
-                  <span className="tech-meta-pill" key={i}>{tech}</span>
-                ))}
-              </div>
-            </section>
-
-            {/* DYNAMIC METRIC CARDS */}
-            {project.kpi_wins && project.kpi_wins.length > 0 && (
-              <section className="detail-section right-section kpis-section">
-                <h3 className="section-title-label">Business Outcomes & Wins</h3>
-                <p className="kpi-summary-pitch">{project.primary_kpi_summary}</p>
-                <div className="kpis-layout-stack">
-                  {project.kpi_wins.map((kpi, i) => {
-                    if (kpi.visual_type === "radial_gauge") {
-                      return (
-                        <RadialGauge
-                          key={i}
-                          value={kpi.metric_value}
-                          before={kpi.before}
-                          after={kpi.after}
-                          title={kpi.metric_title}
-                          color={kpi.color || "var(--primary-color)"}
-                        />
-                      );
-                    }
-                    if (kpi.visual_type === "bar_trend") {
-                      return (
-                        <BarTrend
-                          key={i}
-                          before={kpi.before}
-                          after={kpi.after}
-                          title={kpi.metric_title}
-                          suffix={kpi.metric_suffix}
-                          color={kpi.color || "var(--primary-color)"}
-                          desc={kpi.description}
-                        />
-                      );
-                    }
-                    if (kpi.visual_type === "comparison_blocks") {
-                      return (
-                        <EfficiencyBlocks
-                          key={i}
-                          before={kpi.before}
-                          after={kpi.after}
-                          title={kpi.metric_title}
-                          desc={kpi.description}
-                          color={kpi.color || "var(--primary-color)"}
-                        />
-                      );
-                    }
-                    return null;
-                  })}
-                </div>
-              </section>
+            {testimonials.length > 0 && (
+                <TestimonialsSection testimonials={testimonials} caseStudy={project} base={base} />
             )}
-          </aside>
+
+            {/* The way out: a full-width strip like the recruiter page's blogs strip, to Mudit's WhatsApp */}
+            {cta_footer?.button_link && (
+                <a className="wd-cta" href={cta_footer.button_link} target="_blank" rel="noopener noreferrer">
+                    <span className="wd-column wd-cta-inner">
+                        <span className="wd-cta-text">
+                            <span className="wd-cta-title">{cta_footer.title}</span>
+                            {cta_footer.subtitle && <span className="wd-cta-sub">{cta_footer.subtitle}</span>}
+                        </span>
+                        <span className="wd-cta-go">
+                            {cta_footer.button_text || 'Get in touch'} <span aria-hidden="true">↗</span>
+                        </span>
+                    </span>
+                </a>
+            )}
+
+            <div className="wd-column wd-end">
+                <BackToWork>See more of my work</BackToWork>
+            </div>
         </div>
-
-        {/* CLIENT TESTIMONIALS */}
-        {testimonials && testimonials.length > 0 && (
-          <TestimonialsSection testimonials={testimonials} />
-        )}
-
-        {/* BOTTOM FOOTER CALL TO ACTION */}
-        <footer className="work-detail-case-footer">
-          <div className="footer-cta-card">
-            <h4>{project.cta_footer?.title || "Need similar outcome-focused engineering?"}</h4>
-            <p>{project.cta_footer?.subtitle || "Whether it's building clean, high-performance landing pages, custom client-facing content tools, or robust SEO architectures—I design and write software focused on real business value."}</p>
-            {project.cta_footer?.button_link ? (
-              <a
-                href={project.cta_footer.button_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cta-contact-btn"
-                style={{ textDecoration: 'none', display: 'inline-block' }}
-              >
-                {project.cta_footer?.button_text || "Let's Discuss Your Project"}
-              </a>
-            ) : (
-              <button
-                className="cta-contact-btn"
-                onClick={() => router.push('/#process-section')}
-              >
-                {project.cta_footer?.button_text || "Let's Discuss Your Project"}
-              </button>
-            )}
-          </div>
-        </footer>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default WorkDetail;

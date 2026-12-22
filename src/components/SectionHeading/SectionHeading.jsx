@@ -1,13 +1,14 @@
 import React from 'react';
 import './SectionHeading.css';
 
-function SectionHeading({section_name}) {
+// base: the folder the section sits in (a case-study page's sections live in ~/mudit/works/<id>)
+function SectionHeading({section_name, base = '~/mudit'}) {
   const slug = section_name.toLowerCase().trim().replace(/\s+/g, '-');
 
   return (
-    <div className="section-heading" data-path={`~/mudit/${slug}`}>
+    <div className="section-heading" data-path={`${base}/${slug}`}>
       <span className="section-path" aria-hidden="true">
-        ~/mudit/<span className="section-path-leaf">{slug}</span>
+        {base}/<span className="section-path-leaf">{slug}</span>
       </span>
       <h2 id="heading">
           {section_name}

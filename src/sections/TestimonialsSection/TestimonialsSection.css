@@ -100,6 +100,37 @@
     }
 }
 
+/*
+ * One note (a case study usually has one): no row to scroll, so no fades, drag or snapping. It's pinned on its own,
+ * centred and wider, the quote a size up, like the one note on the board.
+ */
+.testimonials-notes.is-single {
+    display: block;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+    cursor: auto;
+}
+
+.testimonials-notes.is-single .testimonials-note {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 2.25rem 2.5rem 1.9rem;
+}
+
+.testimonials-notes.is-single .testimonials-quote {
+    font-size: var(--type-subhead);
+    line-height: 1.75;
+}
+
+@container site (max-width: 640px) {
+    .testimonials-notes.is-single .testimonials-note {
+        padding: 1.9rem 1.5rem 1.5rem;
+    }
+}
+
 /* Mouse: arrows to step through the row (wheels don't scroll sideways); touch swipes instead */
 .testimonials-controls {
     display: none;

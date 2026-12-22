@@ -112,7 +112,9 @@ const shareNote = async (li, note, role, work) => {
     return true;
 };
 
-const TestimonialsSection = ({ testimonials, works, experience }) => {
+// caseStudy: on a work's case-study page, the work every note is about (its logo, no link to the page you're on);
+// base: the heading's folder there
+const TestimonialsSection = ({ testimonials, works, experience, caseStudy, base }) => {
     const rowRef = useRef(null);
     const dragRef = useRef(null);
     const justDraggedRef = useRef(false);
@@ -155,7 +157,7 @@ const TestimonialsSection = ({ testimonials, works, experience }) => {
     // Mouse drag to swipe (touch and trackpads scroll natively). Snapping is off while dragging; on release the row
     // settles on the next note the way it was dragged, or springs back from a short drag (under 15% of a note).
     const onPointerDown = (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || notes.length < 2) return;
         dragRef.current = { x: e.clientX, left: rowRef.current.scrollLeft, dx: 0, moved: false, id: e.pointerId };
     };
 
@@ -198,7 +200,7 @@ const TestimonialsSection = ({ testimonials, works, experience }) => {
     return (
         <section id="testimonials-section" aria-label="What clients say">
             <div className="testimonials-column">
-                <SectionHeading section_name="TESTIMONIALS" />
+                <SectionHeading section_name="TESTIMONIALS" base={base} />
 
                 {notes.length > 1 && (
                     <div className="testimonials-controls">
@@ -208,7 +210,7 @@ const TestimonialsSection = ({ testimonials, works, experience }) => {
                 )}
 
                 <ul
-                    className="testimonials-notes"
+                    className={`testimonials-notes${notes.length === 1 ? ' is-single' : ''}`}
                     ref={rowRef}
                     onScroll={(e) => updateFades(e.currentTarget)}
                     onPointerDown={onPointerDown}
@@ -220,7 +222,7 @@ const TestimonialsSection = ({ testimonials, works, experience }) => {
                     onDragStart={(e) => e.preventDefault()}
                 >
                     {notes.map((note, i) => {
-                        const work = works?.find(byRef(note.project_ref));
+                        const work = caseStudy ?? works?.find(byRef(note.project_ref));
                         const logo = work?.project_logo || experience?.find(byRef(note.project_ref))?.logo;
                         const role = [note.designation, note.business].filter(Boolean).join(' · ');
                         const key = `${i}-${note.name}`;
@@ -262,7 +264,7 @@ const TestimonialsSection = ({ testimonials, works, experience }) => {
                                     </div>
                                 </div>
 
-                                {work && (
+                                {work && !caseStudy && (
                                     <Link href={`/works/${work.id}`} className="testimonials-link">
                                         Read the {work.name} case study <span aria-hidden="true">→</span>
                                     </Link>

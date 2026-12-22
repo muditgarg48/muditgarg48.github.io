@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FolderScene from "../../components/Folder/Folder";
@@ -35,12 +36,20 @@ const WorkFolder = ({ project }) => {
 };
 
 const WorksSection = ({ projects }) => {
+    const ref = useRef(null);
+
+    // Arriving from a case study's way back (/#works-section): this section loads after the page, too late for
+    // the browser's own jump to it, so it scrolls itself into view
+    useEffect(() => {
+        if (window.location.hash === '#works-section') ref.current?.scrollIntoView({ block: 'start' });
+    }, []);
+
     if (!projects || projects.length === 0) {
         return null;
     }
 
     return (
-        <div id="works-section">
+        <div id="works-section" ref={ref}>
             <div className="works-column">
                 <SectionHeading section_name="WORKS" />
             </div>
