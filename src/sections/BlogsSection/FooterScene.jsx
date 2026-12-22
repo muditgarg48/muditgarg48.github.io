@@ -10,7 +10,10 @@ const MAX_PX = 15; // never bigger than this, however tall the screen
 
 // The city at night under the blogs strip, in one ink. Height sets the text size; the content width (like every
 // section) sets how many columns of city get drawn. Plays only while on screen; one still frame under reduced motion.
-const FooterScene = () => {
+// scene/rows/fps: any generator shaped like skyline's, (cols) => (seconds) => text.
+// minCols: a scene drawn at a fixed width (the desk) shrinks its text on narrow screens so all of it fits.
+// toHtml: for a scene with more than one colour, turns a frame's text into (escaped) HTML.
+const FooterScene = ({ scene = skyline, rows = ROWS, fps = FPS, minCols = 0, toHtml = null }) => {
     const stageRef = useRef(null);
     const preRef = useRef(null);
 
@@ -25,10 +28,12 @@ const FooterScene = () => {
         let start = 0;
 
         const draw = () => {
-            pre.textContent = frame((performance.now() - start) / 1000);
+            const text = frame((performance.now() - start) / 1000);
+            if (toHtml) pre.innerHTML = toHtml(text);
+            else pre.textContent = text;
         };
         const play = () => {
-            if (!timer && frame && !still) timer = setInterval(draw, 1000 / FPS);
+            if (!timer && frame && !still) timer = setInterval(draw, 1000 / fps);
         };
         const pause = () => {
             clearInterval(timer);
@@ -36,13 +41,16 @@ const FooterScene = () => {
         };
 
         const fit = () => {
-            const px = Math.min(MAX_PX, (window.innerHeight * HEIGHT) / (ROWS * LINE));
+            // One character's width per px of type, measured at 100px for precision
+            ctx.font = `100px ${getComputedStyle(stage).fontFamily}`;
+            const perPx = ctx.measureText('0'.repeat(100)).width / 10000;
+            const px = Math.min(MAX_PX, (window.innerHeight * HEIGHT) / (rows * LINE),
+                minCols ? stage.clientWidth / (minCols * perPx) : Infinity);
             stage.style.fontSize = `${px}px`;
-            ctx.font = `${px}px ${getComputedStyle(stage).fontFamily}`;
-            const next = Math.floor(stage.clientWidth / (ctx.measureText('0'.repeat(100)).width / 100));
+            const next = Math.floor(stage.clientWidth / (px * perPx));
             if (next === cols) return;
             cols = next;
-            frame = skyline(cols);
+            frame = scene(cols);
             start = performance.now();
             draw();
         };
@@ -58,7 +66,7 @@ const FooterScene = () => {
             resize.disconnect();
             visible.disconnect();
         };
-    }, []);
+    }, [scene, rows, fps, minCols, toHtml]);
 
     return (
         <div className="footer-scene" ref={stageRef} aria-hidden="true">

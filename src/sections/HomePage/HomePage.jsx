@@ -27,6 +27,7 @@ const WorksSection = dynamic(() => import('../WorksSection/WorksSection'));
 const ServicesSection = dynamic(() => import('../ServicesSection/ServicesSection'));
 const ProcessSection = dynamic(() => import('../ProcessSection/ProcessSection'));
 const TestimonialsSection = dynamic(() => import('../TestimonialsSection/TestimonialsSection'));
+const FreelanceEnding = dynamic(() => import('../FreelanceEnding/FreelanceEnding'));
 
 const CertificatesSection = dynamic(() => import('../CertificatesSection/CertificatesSection'), {
   ssr: false,
@@ -261,6 +262,7 @@ const HomePage = ({
                   forcedMode="freelance"
                 />
               </Reveal>
+              <FreelanceEnding ctaLink={freelanceWelcomeData?.ctaLink} />
             </motion.div>
           ) : (
             <motion.div
@@ -301,10 +303,10 @@ const HomePage = ({
           )}
         </AnimatePresence>
 
-        {/* The aside signs off under the blog wall's city, so only in recruiter mode */}
+        {/* Each mode signs off under its ending; freelance in plain words (clients read it) */}
         <Footer
           dataLastUpdated={portfolioDataLastUpdated}
-          aside={isFreelance ? null : '// end of the road. nice view, though.'}
+          aside={isFreelance ? "That's everything about me. Your turn." : '// end of the road. nice view, though.'}
         />
 
         <StatusLine />
