@@ -24,6 +24,7 @@ import './HomePage.css';
 const ExperienceSection = dynamic(() => import('../ExperienceSection/ExperienceSection'));
 const ProjectsSection = dynamic(() => import('../ProjectsSection/ProjectsSection'));
 const WorksSection = dynamic(() => import('../WorksSection/WorksSection'));
+const ServicesSection = dynamic(() => import('../ServicesSection/ServicesSection'));
 const ProcessSection = dynamic(() => import('../ProcessSection/ProcessSection'));
 const TestimonialsSection = dynamic(() => import('../TestimonialsSection/TestimonialsSection'));
 
@@ -109,6 +110,7 @@ const HomePage = ({
     'projects-section': `${projectsData?.length ?? 0} items`,
     'certificates-section': `${certificatesData?.length ?? 0} files`,
     'works-section': `${freelanceProjectsData?.length ?? 0} items`,
+    'services-section': `${freelanceServicesData?.length ?? 0} services`,
     'process-section': `${freelanceProcessData?.length ?? 0} steps`,
     'testimonials-section': `${freelanceTestimonialsData?.length ?? 0} files`,
   };
@@ -243,9 +245,11 @@ const HomePage = ({
                   facts={factsData}
                   about_me={aboutMeData}
                   freelance_about_me={freelanceAboutData}
-                  freelance_services={freelanceServicesData}
                   forcedMode="freelance"
                 />
+              </Reveal>
+              <Reveal>
+                <ServicesSection services={freelanceServicesData} />
               </Reveal>
               <Reveal>
                 <ProcessSection steps={freelanceProcessData} />

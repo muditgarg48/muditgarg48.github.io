@@ -7,7 +7,7 @@ import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import RefreshIcon from "../../assets/svg/RefreshIcon";
 import { FIGURE } from "../ExperienceSection/journeyUtils";
 
-const AboutSection = ({ facts, about_me, freelance_about_me, freelance_services, forcedMode }) => {
+const AboutSection = ({ facts, about_me, freelance_about_me, forcedMode }) => {
     const { isFreelance: contextIsFreelance } = useSiteMode();
     const isFreelance = forcedMode ? (forcedMode === 'freelance') : contextIsFreelance;
 
@@ -15,7 +15,7 @@ const AboutSection = ({ facts, about_me, freelance_about_me, freelance_services,
         <div id="about-section">
             <div id="about-section-content">
                 {isFreelance ? (
-                    <FreelanceContent about_me={freelance_about_me} services={freelance_services} />
+                    <FreelanceContent about_me={freelance_about_me} />
                 ) : (
                     <RecruiterContent about_me={about_me} facts={facts} />
                 )}
@@ -197,8 +197,8 @@ const Fortune = ({ facts }) => {
 
 // ==================== FREELANCE MODE ====================
 
-// Clients read this (design.md §18): the same README, in plain words, then services
-const FreelanceContent = ({ about_me, services }) => {
+// Clients read this (design.md §18): the same README, in plain words (services are their own section)
+const FreelanceContent = ({ about_me }) => {
     if (!about_me) {
         return null;
     }
@@ -206,75 +206,7 @@ const FreelanceContent = ({ about_me, services }) => {
     // Credentials read as the README's facts row: what over the value, where it's from as the note
     const credentials = (about_me.credentials ?? []).map(({ title, value, institution }) => ({ title, content: value, footer: institution }));
 
-    return (
-        <>
-            <Readme about={{ ...about_me, basic_info: credentials }} sectionName="ABOUT ME" plain />
-            {services?.length > 0 && <Services services={services} />}
-        </>
-    );
-};
-
-// A list of services; the chosen one shows its headline, what it is and what it covers (a checklist)
-const Services = ({ services }) => {
-    const [active, setActive] = useState(0);
-    const listRef = useRef(null);
-    const service = services[active];
-
-    // tablist keys: arrows (either axis, since the list goes sideways on small screens), Home, End
-    const onKeyDown = (e) => {
-        const last = services.length - 1;
-        const next = { ArrowDown: active + 1, ArrowRight: active + 1, ArrowUp: active - 1, ArrowLeft: active - 1, Home: 0, End: last }[e.key];
-        if (next === undefined) return;
-        e.preventDefault();
-        const index = (next + services.length) % services.length;
-        setActive(index);
-        listRef.current?.children[index]?.focus();
-    };
-
-    return (
-        <section className="about-block" aria-labelledby="about-services-title">
-            <h3 className="about-cmd" id="about-services-title">SERVICES</h3>
-            <div className="about-services">
-                <div className="about-services-list" role="tablist" aria-orientation="vertical" ref={listRef} onKeyDown={onKeyDown}>
-                    {services.map((item, i) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            role="tab"
-                            id={`service-tab-${item.id}`}
-                            aria-selected={i === active}
-                            aria-controls="about-service-panel"
-                            tabIndex={i === active ? 0 : -1}
-                            className={`about-services-tab${i === active ? ' is-active' : ''}`}
-                            onClick={() => setActive(i)}
-                        >
-                            {item.title}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="about-service" role="tabpanel" id="about-service-panel" aria-labelledby={`service-tab-${service.id}`}>
-                    <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                            key={service.id}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <h4 className="about-service-title">{service.subtitle}</h4>
-                            <p className="about-service-desc">{service.description}</p>
-                            {service.examples?.length > 0 && (
-                                <ul className="about-service-examples" aria-label="For example">
-                                    {service.examples.map((example) => <li key={example}>{example}</li>)}
-                                </ul>
-                            )}
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
-            </div>
-        </section>
-    );
+    return <Readme about={{ ...about_me, basic_info: credentials }} sectionName="ABOUT ME" plain />;
 };
 
 export default AboutSection;

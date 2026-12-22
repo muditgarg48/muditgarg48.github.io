@@ -1,0 +1,244 @@
+/*
+ * ===== Services: a keyboard (design.md §18.2b) =====
+ * Keycaps on the left (the README's split mirrored: 1fr / 1.45fr), the pressed key's service on the right.
+ */
+#services-section {
+    --key-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    /* the key's skirt: the darker band you see under a raised cap */
+    --key-skirt: color-mix(in srgb, var(--font-secondary-color) 38%, var(--card-bg));
+    --key-travel: 5px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1rem 5%;
+    color: var(--text-color);
+}
+
+.services-column {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 10px;
+}
+
+.services-layout {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.45fr);
+    gap: clamp(1.5rem, 4cqi, 3.5rem);
+    align-items: start;
+    margin-top: 2rem;
+}
+
+/* ===== Keypad ===== */
+.services-keypad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 0.8rem;
+    /* room for the skirts of the bottom row */
+    padding-bottom: var(--key-travel);
+}
+
+.services-key {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.services-key:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 4px;
+}
+
+/* The cap: a lighter top face sitting on its skirt (a hard shadow), with a soft shadow on the desk under it */
+.services-key-cap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 5.5rem;
+    padding: 0.8rem 0.9rem 0.6rem;
+    box-sizing: border-box;
+    border: 1px solid var(--key-line);
+    border-radius: 10px;
+    /* clips the watermark to the cap; the cap's own shadows (skirt, desk) still draw outside */
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--font-highlight-color) 7%, var(--card-bg)), var(--card-bg));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+        0 var(--key-travel) 0 var(--key-skirt),
+        0 calc(var(--key-travel) + 6px) 14px -8px rgba(0, 0, 0, 0.45);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.services-key-legend {
+    padding-right: 1rem;
+    font-family: var(--font-style);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--font-secondary-color);
+    text-wrap: balance;
+    transition: color 0.2s ease;
+}
+
+/* The service's icon printed on the cap, faint, cut off by its bottom-right edge; accent on the chosen key */
+.services-key-mark {
+    position: absolute;
+    z-index: -1;
+    right: -0.6rem;
+    bottom: -0.9rem;
+    width: 3.9rem;
+    height: 3.9rem;
+    color: var(--font-secondary-color);
+    opacity: 0.16;
+    transform: rotate(-8deg);
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.services-key-mark svg {
+    display: block;
+}
+
+.services-key.is-active .services-key-mark {
+    color: var(--font-primary-color);
+    opacity: 0.3;
+}
+
+/* the number sits bottom-left, leaving the right corner to the icon */
+.services-key-sub {
+    align-self: flex-start;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: color-mix(in srgb, var(--font-secondary-color) 70%, transparent);
+}
+
+/* The caps-lock light: off is a dim dot, on glows accent */
+.services-key-led {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.75rem;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--font-secondary-color) 30%, transparent);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+    .services-key:hover .services-key-cap {
+        transform: translateY(-1px);
+        box-shadow:
+            inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+            0 calc(var(--key-travel) + 1px) 0 var(--key-skirt),
+            0 calc(var(--key-travel) + 8px) 16px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .services-key:hover .services-key-legend {
+        color: var(--text-color);
+    }
+
+    .services-key:hover .services-key-mark {
+        opacity: 0.24;
+    }
+}
+
+/* Pressed (held down, or the chosen key, which stays down): the cap sinks onto its skirt */
+.services-key:active .services-key-cap,
+.services-key.is-active .services-key-cap,
+.services-key.is-active:hover .services-key-cap {
+    transform: translateY(calc(var(--key-travel) - 1px));
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent),
+        0 1px 0 var(--key-skirt),
+        0 2px 6px -4px rgba(0, 0, 0, 0.45);
+}
+
+.services-key.is-active .services-key-legend {
+    color: var(--font-highlight-color);
+}
+
+.services-key.is-active .services-key-led {
+    background: var(--font-primary-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--font-primary-color) 22%, transparent), 0 0 10px var(--font-primary-color);
+}
+
+/* ===== The chosen service ===== */
+.services-title {
+    margin: 0.2rem 0 0.75rem;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role, 1.4rem);
+    line-height: 1.25;
+    color: var(--font-highlight-color);
+    text-wrap: balance;
+}
+
+.services-desc {
+    margin: 0;
+    max-width: 64ch;
+    font-size: var(--type-body);
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
+    text-wrap: pretty;
+}
+
+/* What it covers: a checklist, the tick in accent */
+.services-examples {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-desc);
+    line-height: 1.5;
+}
+
+.services-examples li {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.services-examples li::before {
+    content: '✓';
+    flex: none;
+    font-weight: 700;
+    color: var(--font-primary-color);
+}
+
+/* ===== Collapse: keypad above the service, shorter keys ===== */
+@container site (max-width: 760px) {
+    .services-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services-key-cap {
+        min-height: 4.5rem;
+    }
+}
+
+@container site (max-width: 480px) {
+    #services-section {
+        --key-travel: 4px;
+    }
+
+    .services-keypad {
+        gap: 0.75rem 0.6rem;
+    }
+
+    .services-key-cap {
+        min-height: 4rem;
+        padding: 0.65rem 0.7rem 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .services-key-cap,
+    .services-key-led {
+        transition: none;
+    }
+}

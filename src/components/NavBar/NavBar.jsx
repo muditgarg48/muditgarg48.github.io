@@ -127,7 +127,7 @@ export function useScrollToTopOnModeSwitch() {
         if (prevMode.current === mode) return;
 
         const recruiterSections = ['skills-section', 'experience-section', 'projects-section', 'certificates-section', 'blogs-section'];
-        const freelanceSections = ['works-section', 'process-section', 'testimonials-section', 'about-section'];
+        const freelanceSections = ['works-section', 'services-section', 'process-section', 'testimonials-section', 'about-section'];
         const removedSections = mode === 'freelance' ? recruiterSections : freelanceSections;
 
         const scroller = document.getElementById(SITE_SCROLL_ID);
