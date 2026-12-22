@@ -1,0 +1,383 @@
+/* The receipt easter egg: the page slides off (HomePage.css, .site-pane.is-egg) and this takes the screen */
+.receipt-egg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    animation: receipt-egg-in 0.4s ease 0.35s both;
+}
+
+@keyframes receipt-egg-in {
+    from { opacity: 0; }
+}
+
+/* The way back, quiet, top left: like the case-study page's "← All work" */
+.receipt-egg-back {
+    align-self: flex-start;
+    margin: 1.5rem 0 0 5%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-style);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-secondary-color);
+    cursor: pointer;
+}
+
+.receipt-egg-back span {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.receipt-egg-back:hover,
+.receipt-egg-back:focus-visible {
+    color: var(--font-primary-color);
+}
+
+.receipt-egg-back:hover span,
+.receipt-egg-back:focus-visible span {
+    transform: translateX(-3px);
+}
+
+/* The receipt, centred; a tall receipt on a short screen scrolls */
+.receipt-egg-stage {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: safe center;
+    padding: 1.5rem 5% 2rem;
+}
+
+.receipt-egg-stage .receipt-printer {
+    width: min(22rem, 100%);
+    box-sizing: border-box;
+}
+
+/* ALFRED's floor: a hairline he walks along at the bottom of the screen. The walkway is his host's to place
+   (mascot.css); this beats the chat's own placement should the chat's styles be loaded too. */
+.receipt-egg-floor {
+    position: relative;
+    flex: none;
+    width: min(1100px, 90%);
+    height: 72px;
+    margin: 0 auto 1.5rem;
+}
+
+/* The platform he lives on: an ink ledge over a course of pixel bricks, like a game's ground */
+.receipt-egg-floor::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background:
+        linear-gradient(var(--font-highlight-color) 0 3px, transparent 3px),
+        repeating-linear-gradient(90deg, color-mix(in srgb, var(--font-secondary-color) 35%, transparent) 0 21px, transparent 21px 24px) 0 6px / 100% 3px no-repeat,
+        repeating-linear-gradient(90deg, color-mix(in srgb, var(--font-secondary-color) 35%, transparent) 0 9px, transparent 9px 12px, color-mix(in srgb, var(--font-secondary-color) 35%, transparent) 12px 21px, transparent 21px 24px) 0 9px / 100% 3px no-repeat;
+}
+
+/* His home along it, behind him: the door at the left end, the lamp and the computer at the right */
+.receipt-egg-home {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    pointer-events: none;
+}
+
+.receipt-egg-home svg {
+    display: block;
+}
+
+/* His door's colours (FloatingButton.css sets them on its porch) and the lamplight spilling out of it */
+.receipt-egg-home {
+    --door-dark: color-mix(in srgb, var(--bg-color) 45%, black);
+    --door-light: color-mix(in srgb, var(--hello-color) 55%, var(--bg-color));
+}
+
+.egg-door {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hello-color) 35%, transparent));
+}
+
+.egg-lamp {
+    margin-left: auto;
+}
+
+/* The lamp's light pools on the floor */
+.egg-lamp {
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hello-color) 55%, transparent));
+}
+
+/* His screen's cursor blinks */
+@media (prefers-reduced-motion: no-preference) {
+    .egg-cursor {
+        animation: egg-blink 1s steps(1) infinite;
+    }
+}
+
+@keyframes egg-blink {
+    50% { opacity: 0; }
+}
+
+.receipt-egg-floor .alfred-mascot {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 40px;
+}
+
+/* ===== The receipt ===== */
+
+/* The printer's slot; the paper comes down out of it */
+.receipt-printer {
+    position: relative;
+    padding: 0 1rem;
+}
+
+.receipt-slot {
+    position: relative;
+    z-index: 1;
+    height: 0.9rem;
+    margin: 0 -1rem;
+    border-radius: 6px;
+    background: var(--font-highlight-color);
+    opacity: 0.85;
+}
+
+.receipt-paper {
+    overflow: hidden;
+    margin-top: -0.35rem;
+}
+
+.receipt-wait {
+    margin: 0;
+    padding: 1rem 0;
+    text-align: center;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+/* Paper: the notes' paper, with a torn (zigzag) bottom edge */
+.receipt {
+    position: relative;
+    padding: 1.4rem 1.2rem 1.8rem;
+    background: color-mix(in srgb, var(--card-bg), var(--font-highlight-color) 9%);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    --zig: 0.5rem;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zig)) 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .receipt-paper.is-printed .receipt {
+        animation: receipt-print 1.8s steps(18) both;
+    }
+
+    .receipt-paper.is-printed .receipt-stamp {
+        animation: receipt-stamp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) 2s both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .receipt-egg {
+        animation: none;
+    }
+}
+
+/* Line by line, like a till printer */
+@keyframes receipt-print {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes receipt-stamp {
+    from { opacity: 0; transform: rotate(-12deg) scale(1.8); }
+    to { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+
+.receipt p {
+    margin: 0;
+}
+
+.receipt .receipt-logo {
+    text-align: center;
+    font-family: var(--logo-font-style);
+    font-size: 1.8rem;
+    line-height: 1.4;
+    color: var(--font-highlight-color);
+}
+
+.receipt-sub {
+    padding-bottom: 0.8rem;
+    border-bottom: 1px dashed currentColor;
+    text-align: center;
+}
+
+.receipt-lines {
+    margin: 0;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed currentColor;
+}
+
+/* key ....... value, then a plain-words note under it */
+.receipt-lines > div {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    padding: 0.35rem 0;
+}
+
+.receipt-lines dt {
+    grid-column: 1;
+}
+
+.receipt-lines dd {
+    grid-column: 3;
+    margin: 0;
+    font-weight: 600;
+    color: var(--font-highlight-color);
+}
+
+.receipt-lines > div::before {
+    content: '';
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0 0.5ch 0.3em;
+    border-bottom: 1px dotted currentColor;
+    opacity: 0.5;
+}
+
+.receipt-lines .receipt-hint {
+    grid-column: 1 / -1;
+    font-weight: 400;
+}
+
+.receipt-hint {
+    font-size: 0.85em;
+    color: var(--font-primary-color);
+}
+
+.receipt-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.7rem;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-subhead);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--font-highlight-color);
+}
+
+.receipt-barcode {
+    height: 2.2rem;
+    margin-top: 1rem;
+    opacity: 0.75;
+    background: repeating-linear-gradient(90deg,
+        var(--font-highlight-color) 0 2px, transparent 2px 4px,
+        var(--font-highlight-color) 4px 5px, transparent 5px 8px,
+        var(--font-highlight-color) 8px 11px, transparent 11px 12px,
+        var(--font-highlight-color) 12px 13px, transparent 13px 17px);
+}
+
+.receipt .receipt-thanks {
+    margin-top: 0.6rem;
+    text-align: center;
+}
+
+/* Share, like a testimonial note's: a round hairline button in the receipt's top-right corner, accent on hover,
+   widening to "✓ COPIED" for 2s when copied */
+.receipt-share {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--font-secondary-color) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.receipt-share svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+.receipt-share:hover,
+.receipt-share.is-copied {
+    border-color: var(--font-primary-color);
+    color: var(--font-primary-color);
+}
+
+.receipt-share.is-copied {
+    background: color-mix(in srgb, var(--font-primary-color) 10%, var(--card-bg));
+}
+
+.receipt-share:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+.receipt-share-done {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.receipt-share-done:empty {
+    display: none;
+}
+
+/* The frame the shared picture is taken from (utils/sharePicture): out of sight, page-coloured, the receipt printed
+   in full (no print or stamp animation caught halfway) */
+.receipt-capture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    padding: 1.75rem;
+    background: var(--bg-color);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.receipt-capture .receipt,
+.receipt-capture .receipt-stamp {
+    animation: none !important;
+}
+
+/* The Works folders' rubber stamp, slammed on once the receipt is out */
+.receipt-stamp {
+    position: absolute;
+    /* on the barcode, clear of the measured lines and the thanks under it */
+    right: 1.4rem;
+    bottom: 4.3rem;
+    padding: 0.25rem 0.65rem;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+    color: var(--hello-color);
+    font-family: var(--heading-font-style);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transform: rotate(-12deg);
+    opacity: 0.85;
+}

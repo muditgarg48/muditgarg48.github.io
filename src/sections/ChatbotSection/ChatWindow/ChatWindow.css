@@ -411,185 +411,16 @@
     pointer-events: none;
 }
 
-/* Position is a 0–1 share of the walkway; walking is a linear glide timed to his pace.
-   Clickable (a hat tip); the walkway around him isn't. */
-.alfred-sprite {
-    position: absolute;
-    bottom: 0;
-    left: calc(var(--x) * (100% - 36px));
-    transition: left var(--dur) linear;
-    pointer-events: auto;
-    cursor: pointer;
-}
+/* The butler himself (sprite, props, speech, countdown): mascot/mascot.css, shared with the receipt easter egg */
 
-.alfred-sprite svg {
+/* His floor lamp, standing on the walkway's right end (the rule over the input), lit, behind him */
+.alfred-lamp {
+    position: absolute;
+    right: var(--alfred-pad);
+    bottom: 100%;
     display: block;
-    /* Hat, bulb and laptop draw outside his own box */
-    overflow: visible;
-    /* A page-colour halo keeps him crisp over passing text */
-    filter: drop-shadow(0 0 3px var(--bg-color));
-}
-
-/* The bob of a stride */
-.alfred-sprite.is-up svg {
-    transform: translateY(-1px);
-}
-
-/* His colours: mascot/mascot.css */
-
-/* Server down: he sinks into the rule like a warp pipe, and rises out of it a pixel row at a time when it wakes
-   (9 rows over 0.9s, TIMING.warp). The rule is his floor: nothing of him shows below it. */
-.alfred-sprite {
-    clip-path: inset(-6rem -8rem 0 -8rem); /* room above and beside for hat, bulb, laptop, notes and hello */
-}
-
-.alfred-warp {
-    transition: transform 0.9s steps(9, end);
-}
-
-/* Asleep down there, only his top hat pokes out (crown, band and brim: 4 pixel rows), so you can tell he's there */
-.alfred-sprite.is-under .alfred-warp {
-    transform: translateY(calc(100% - 12px));
-}
-
-/* ...and it bobs with his snoring: down a row, up a row, in time with the z */
-.alfred-sprite.is-under svg {
-    animation: alfred-snore 2.4s steps(1, end) infinite;
-}
-
-@keyframes alfred-snore {
-    50% { transform: translateY(3px); }
-}
-
-/* The z rises from beside the crown */
-.alfred-sprite.is-under .alfred-sprite-z {
-    top: auto;
-    bottom: 0.3rem;
-    right: -0.1rem;
-}
-
-/* Dozing: he fades to a ghost of himself (z and all), and comes back when woken */
-.alfred-sprite svg,
-.alfred-sprite-z {
-    transition: opacity 0.6s ease;
-}
-
-.alfred-sprite.is-doze svg,
-.alfred-sprite.is-doze .alfred-sprite-z {
-    opacity: 0.4;
-}
-
-/* An error flushes him red, mixed with his own blue so he still looks like himself */
-.alfred-sprite.is-sulk .px-body {
-    fill: color-mix(in srgb, #ff5f56 70%, var(--font-primary-color));
-}
-
-/* The bulb pops in each time it appears */
-.px-bulb,
-.px-bulb-base {
-    animation: alfred-pop 0.25s ease-out;
-    transform-box: fill-box;
-    transform-origin: center bottom;
-}
-
-@keyframes alfred-pop {
-    from { transform: scale(0.3); opacity: 0; }
-}
-
-/* His hello, once he's up: to his left at head height (the open side, and clear of his tipped hat) */
-.alfred-sprite-say {
-    position: absolute;
-    right: calc(100% + 0.4rem);
-    bottom: 55%;
-    font-family: var(--mono-font-style);
-    font-size: var(--type-meta);
-    font-weight: 700;
-    color: var(--font-highlight-color);
-    white-space: nowrap;
-    text-shadow: 0 0 4px var(--bg-color), 0 0 8px var(--bg-color);
-    animation: alfred-say 1.8s ease-out forwards;
-}
-
-/* On the left half (e.g. at the input): to his right instead, raised clear of the laptop */
-.alfred-sprite-say.is-right {
-    right: auto;
-    left: calc(100% + 0.4rem);
-    bottom: 75%;
-}
-
-@keyframes alfred-say {
-    0% { opacity: 0; transform: translateY(4px); }
-    15%, 80% { opacity: 1; transform: none; }
-    100% { opacity: 0; }
-}
-
-/* The countdown to a doze: a small mono timer centred over his hat; the final 0 fades as he nods off */
-.alfred-sprite-count {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 0.35rem);
-    transform: translateX(-50%);
-    font-family: var(--mono-font-style);
-    font-size: var(--type-meta);
-    font-variant-numeric: tabular-nums;
-    color: var(--font-secondary-color);
-    white-space: nowrap;
-    text-shadow: 0 0 4px var(--bg-color), 0 0 8px var(--bg-color);
-}
-
-.alfred-sprite-count.is-done {
-    animation: alfred-count-out 0.8s ease-out forwards;
-}
-
-@keyframes alfred-count-out {
-    to { opacity: 0; transform: translate(-50%, -4px); }
-}
-
-.alfred-sprite.is-cheer svg {
-    animation: alfred-hop 0.4s ease-out 2;
-}
-
-@keyframes alfred-hop {
-    40% { transform: translateY(-7px); }
-}
-
-/* Headphones: notes drift up off his head, one after the other */
-.alfred-sprite-note {
-    position: absolute;
-    left: 100%;
-    top: -0.2rem;
-    font-size: 0.75rem;
-    line-height: 1;
-    color: var(--hello-color);
-    opacity: 0;
-    animation: alfred-note 1.8s ease-out infinite;
-}
-
-.alfred-sprite-note.is-second {
-    animation-delay: 0.9s;
-}
-
-@keyframes alfred-note {
-    0% { opacity: 0; transform: translate(-4px, 6px); }
-    25% { opacity: 1; }
-    100% { opacity: 0; transform: translate(8px, -14px); }
-}
-
-.alfred-sprite-z {
-    position: absolute;
-    right: -0.6rem;
-    top: -0.4rem;
-    font-family: var(--mono-font-style);
-    font-size: var(--type-meta);
-    font-weight: 700;
-    color: var(--font-secondary-color);
-    animation: alfred-doze 2.4s ease-in-out infinite;
-}
-
-@keyframes alfred-doze {
-    0% { opacity: 0; transform: translate(0, 4px); }
-    40% { opacity: 1; }
-    100% { opacity: 0; transform: translate(6px, -8px); }
+    pointer-events: none;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hello-color) 55%, transparent));
 }
 
 #message-input {
@@ -683,24 +514,12 @@
 
 @media (prefers-reduced-motion: reduce) {
     .status-waiting,
-    .alfred-thinking-verb span,
-    .alfred-sprite.is-cheer svg,
-    .px-bulb,
-    .px-bulb-base,
-    .alfred-sprite-note,
-    .alfred-sprite-z,
-    .alfred-sprite.is-under svg,
-    .alfred-sprite-say {
+    .alfred-thinking-verb span {
         animation: none;
     }
 
     .info-overlay,
-    .context-sources-panel,
-    .alfred-warp {
+    .context-sources-panel {
         transition: none;
-    }
-
-    .alfred-sprite-count.is-done {
-        display: none;
     }
 }

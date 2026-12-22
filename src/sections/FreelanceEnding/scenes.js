@@ -1,5 +1,5 @@
 // ASCII scenes for the end of the freelance page, shaped like BlogsSection/skyline.js: (cols) => (seconds) => text.
-// TEMPORARY: two of the candidates in the ending picker (FreelanceEnding.jsx); the one not picked gets deleted.
+// Wide panes show `studio` (desk and workshop side by side); narrow ones flip between `workshop` and `desk`.
 
 import { composeLayers } from '../ChatbotSection/ChatWindow/mascot/compose';
 import { EYES, LEGS, COLS, both } from '../ChatbotSection/ChatWindow/mascot/sprites';

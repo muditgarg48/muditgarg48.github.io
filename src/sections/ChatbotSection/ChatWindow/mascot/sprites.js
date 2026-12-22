@@ -95,6 +95,9 @@ export const binocularRows = (pupil) => {
 export const BULB = ['..yy..', '.yyyy.', 'yyyyyy', 'yyyyyy', '.yyyy.', '..gg..', '..gg..'];
 export const BULB_RAYS = ['y......y', '........', '........', 'y......y'];
 
+// His floor lamp, lit: by the chat's input, and by his computer in the receipt easter egg. 7 × 17, standing on its base.
+export const LAMP = ['.yyyyy.', 'yyyyyyy', 'yyyyyyy', ...Array(13).fill('...k...'), '.kkkkk.'];
+
 /* ── Drawing ────────────────────────────────────────────── */
 
 // Layers → one svg path per colour, a unit square per pixel. Later layers paint over earlier ones.

@@ -3,6 +3,7 @@ import './ChatWindow.css';
 import { BotIntroContent } from '../BotIntro/BotIntro';
 import LoadingLogo from '../../../components/LoadingLogo/LoadingLogo';
 import AlfredMascot from './AlfredMascot';
+import { LAMP, PART, PX, draw } from './mascot/sprites';
 import ThinkingLine from './ThinkingLine';
 import InfoIcon from '../../../assets/svg/InfoIcon';
 
@@ -225,6 +226,10 @@ const ChatWindow = ({
       </div>
 
       <div className="message-input-container" onClick={closeInfoOverlay}>
+        {/* His floor lamp, on the rule in the right corner, behind him */}
+        <svg className="alfred-lamp" aria-hidden="true" width={LAMP[0].length * PX} height={LAMP.length * PX} viewBox={`0 0 ${LAMP[0].length} ${LAMP.length}`} shapeRendering="crispEdges">
+          {Object.entries(draw([{ rows: LAMP }])).map(([ch, path]) => <path key={ch} className={`px-${PART[ch]}`} d={path} />)}
+        </svg>
         <AlfredMascot state={mascotState} activity={query} />
         <form
           onSubmit={handleSubmit}

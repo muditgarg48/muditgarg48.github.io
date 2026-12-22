@@ -28,6 +28,7 @@ const ServicesSection = dynamic(() => import('../ServicesSection/ServicesSection
 const ProcessSection = dynamic(() => import('../ProcessSection/ProcessSection'));
 const TestimonialsSection = dynamic(() => import('../TestimonialsSection/TestimonialsSection'));
 const FreelanceEnding = dynamic(() => import('../FreelanceEnding/FreelanceEnding'));
+const ReceiptEgg = dynamic(() => import('../../components/ReceiptEgg/ReceiptEgg'), { ssr: false });
 
 const CertificatesSection = dynamic(() => import('../CertificatesSection/CertificatesSection'), {
   ssr: false,
@@ -63,6 +64,8 @@ const HomePage = ({
   const [isAlfredOpen, setIsAlfredOpen] = useState(false);
   const [isAlfredMounted, setIsAlfredMounted] = useState(false);
   const [isAlfredFullscreen, setIsAlfredFullscreen] = useState(false);
+  const [isEggOpen, setIsEggOpen] = useState(false);
+  const eggButtonRef = useRef(null);
   const { isFreelance, mode } = useSiteMode();
   const prevModeRef = useRef(mode);
   const shouldUnmountAlfredRef = useRef(false);
@@ -190,6 +193,12 @@ const HomePage = ({
     return () => window.clearTimeout(timeoutId);
   }, [isAlfredOpen, isAlfredMounted, unmountAlfredSession]);
 
+  // The receipt easter egg: back to the page, focus where it was
+  const closeEgg = useCallback(() => {
+    setIsEggOpen(false);
+    requestAnimationFrame(() => eggButtonRef.current?.focus());
+  }, []);
+
   if (!isHydrated) {
     return <LoadingScreen />;
   }
@@ -204,7 +213,7 @@ const HomePage = ({
         isAlfredOpen && isAlfredFullscreen && 'alfred-fullscreen',
       ].filter(Boolean).join(' ')}
     >
-      <div className="site-pane" id={SITE_SCROLL_ID}>
+      <div className={`site-pane${isEggOpen ? ' is-egg' : ''}`} id={SITE_SCROLL_ID} inert={isEggOpen}>
         <NavBar terminal={terminal} />
 
         <AnimatePresence mode="wait" custom={direction}>
@@ -262,7 +271,7 @@ const HomePage = ({
                   forcedMode="freelance"
                 />
               </Reveal>
-              <FreelanceEnding ctaLink={freelanceWelcomeData?.ctaLink} />
+              <FreelanceEnding />
             </motion.div>
           ) : (
             <motion.div
@@ -309,6 +318,13 @@ const HomePage = ({
           aside={isFreelance ? "That's everything about me. Your turn." : '// end of the road. nice view, though.'}
         />
 
+        {/* For whoever scrolls past everything: told not to, so of course they will (ReceiptEgg) */}
+        <div className="egg-row">
+          <button type="button" className="egg-button" ref={eggButtonRef} onClick={() => setIsEggOpen(true)}>
+            Please don&apos;t press this.
+          </button>
+        </div>
+
         <StatusLine />
         <SectionRail />
         <FloatingButton
@@ -321,6 +337,8 @@ const HomePage = ({
           title="Chat with A.L.F.R.E.D."
         />
       </div>
+
+      {isEggOpen && <ReceiptEgg onClose={closeEgg} />}
 
       <div
         className="alfred-pane"

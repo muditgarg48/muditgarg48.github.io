@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, useId } from 'react';
 import Link from 'next/link';
 import ShareIcon from '../../assets/svg/ShareIcon';
+import { pictureOf, sharePicture } from '../../utils/sharePicture';
 import './TestimonialNotes.css';
 
 // Testimonials as notes pinned to the desk (design.md §18.4): a row of taped paper notes you swipe through, each
@@ -49,63 +50,16 @@ const glideTo = (row, index) => {
     return () => cancelAnimationFrame(raf);
 };
 
-// A picture of the note as it looks on the page: a copy of it, straightened, in a padded frame of the page colour
-// (room for its tape and shadow), placed out of sight beside the row so it keeps the same styles; no share button.
-// The library loads on first use; the fonts' CSS is worked out once and reused.
-let fontCSS;
-const noteImage = async (li) => {
-    const { toBlob, getFontEmbedCSS } = await import('html-to-image');
-    const frame = document.createElement('div');
-    frame.className = 'testimonials-capture';
-    const copy = li.cloneNode(true);
-    copy.style.width = `${li.offsetWidth}px`;
-    frame.appendChild(copy);
-    li.closest('.testimonials').appendChild(frame);
-    try {
-        fontCSS ??= getFontEmbedCSS(frame).catch(() => '');
-        return await toBlob(frame, {
-            pixelRatio: 2,
-            style: { opacity: '1' }, // the frame is see-through on the page, not in the picture
-            fontEmbedCSS: await fontCSS,
-            filter: (node) => !node.classList?.contains('testimonials-share'),
-        });
-    } finally {
-        frame.remove();
-    }
-};
-
-// Share a note: the device's own share sheet where there is one (with the picture when it takes files), else the
-// picture and the words copied together (apps paste whichever they take), else just the words.
+// Share a note (utils/sharePicture): a picture of it as it looks on the page, straightened, in a padded frame of the
+// page colour (room for its tape and shadow; .testimonials-capture), no share button, with its words and a link.
 // Resolves true when copied (to say so), false when shared or cancelled.
-const shareNote = async (li, note) => {
-    const url = `${window.location.origin}${note.path ?? '/'}`;
-    const text = `“${note.quote.trim()}”\n— ${[note.name, note.role].filter(Boolean).join(', ')}`;
-    const image = noteImage(li);
-    image.catch(() => {}); // a failed picture falls back to words below, not an unhandled rejection
-
-    if (navigator.share) {
-        const blob = await image.catch(() => null);
-        const files = blob ? [new File([blob], `testimonial-${note.name.trim().toLowerCase().replace(/\W+/g, '-')}.png`, { type: 'image/png' })] : [];
-        const data = { title: `What ${note.name} says about working with Mudit`, text, url };
-        try {
-            await navigator.share(files.length && navigator.canShare?.({ ...data, files }) ? { ...data, files } : data);
-        } catch (err) {
-            if (err.name !== 'AbortError') throw err; // AbortError: closed the share sheet
-        }
-        return false;
-    }
-
-    try {
-        // the picture goes in as a promise so the copy starts inside the click (Safari requires it)
-        await navigator.clipboard.write([new ClipboardItem({
-            'image/png': image.then((blob) => blob ?? Promise.reject(new Error('no image'))),
-            'text/plain': new Blob([`${text}\n${url}`], { type: 'text/plain' }),
-        })]);
-    } catch {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-    }
-    return true;
-};
+const shareNote = (li, note) => sharePicture({
+    image: pictureOf(li, { host: li.closest('.testimonials'), frameClass: 'testimonials-capture', skipClass: 'testimonials-share' }),
+    title: `What ${note.name} says about working with Mudit`,
+    text: `“${note.quote.trim()}”\n— ${[note.name, note.role].filter(Boolean).join(', ')}`,
+    url: `${window.location.origin}${note.path ?? '/'}`,
+    filename: `testimonial-${note.name.trim().toLowerCase().replace(/\W+/g, '-')}.png`,
+});
 
 // The logo itself as a rubber stamp, all in one SVG filter (no new images or data):
 //   ink: the logo's dark, solid parts (a light part, like white letters on a coloured block, stays paper), pushed solid;

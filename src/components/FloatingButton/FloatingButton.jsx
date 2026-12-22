@@ -26,9 +26,10 @@ const doorway = (lit, wideOpen) => [
   `${'.'.repeat(WALL_COLS)}fffff`,
   ...leafRows(WALL_COLS).map((row) => `${wideOpen ? row : '...'}f${(lit ? 'w' : 'i').repeat(DOOR_COLS - 1)}`),
 ];
-const DOOR_PART = { f: 'frame', i: 'inside', l: 'leaf', p: 'panel', k: 'knob', w: 'light' };
+// Exported for the receipt easter egg, where the same door stands on his floor
+export const DOOR_PART = { f: 'frame', i: 'inside', l: 'leaf', p: 'panel', k: 'knob', w: 'light' };
 // While the chat is open he's home: door wide open, lights on
-const HOME_DOOR = doorway(true, true);
+export const HOME_DOOR = doorway(true, true);
 
 // Where he stands: [px from the screen edge to his left side, lean (deg, pivoting on his feet)]. Leaning, he hides
 // behind the half-open door, which covers the doorway's right 9px, and leans out round its free edge
