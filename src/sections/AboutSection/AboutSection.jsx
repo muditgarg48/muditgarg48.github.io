@@ -1,35 +1,11 @@
-import { Fragment, useState, useEffect, useRef } from "react";
+import { Fragment, useState, useRef } from "react";
 import { motion, AnimatePresence } from 'framer-motion';
 import './AboutSection.css';
 import { useSiteMode } from '../../context/SiteModeContext';
 
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
-import AnimatedIcon from "../../components/AnimatedIcon/AnimatedIcon";
-import GraduationIcon from "../../assets/svg/GraduationIcon";
-import IndustryIcon from "../../assets/svg/IndustryIcon";
-import PerformanceIcon from "../../assets/svg/PerformanceIcon";
-import RobotIcon from "../../assets/svg/RobotIcon";
-import WebIcon from "../../assets/svg/WebIcon";
-import MobileIcon from "../../assets/svg/MobileIcon";
-import AIIcon from "../../assets/svg/AIIcon";
-import BackendIcon from "../../assets/svg/BackendIcon";
-import InfoIcon from "../../assets/svg/InfoIcon";
 import RefreshIcon from "../../assets/svg/RefreshIcon";
-import LightbulbIcon from "../../assets/svg/LightbulbIcon";
-import LayersIcon from "../../assets/svg/LayersIcon";
-
-import services_offered_icon from "../../assets/icons/freelance/services_offered.json";
-import credentials_icon from "../../assets/icons/freelance/credentials.json";
-import { getSitePaneWidth } from "../../hooks/sitePane";
 import { FIGURE } from "../ExperienceSection/journeyUtils";
-
-function scrollActiveTabIntoView(tabsContainer) {
-    if (!tabsContainer || getSitePaneWidth() > 800) return;
-    const activeTab = tabsContainer.querySelector('.skill-tab-item.active');
-    if (!activeTab) return;
-    const left = activeTab.offsetLeft - tabsContainer.clientWidth / 2 + activeTab.clientWidth / 2;
-    tabsContainer.scrollTo({ left, behavior: 'smooth' });
-}
 
 const AboutSection = ({ facts, about_me, freelance_about_me, freelance_services, forcedMode }) => {
     const { isFreelance: contextIsFreelance } = useSiteMode();
@@ -80,7 +56,8 @@ const Cmd = ({ cmd, label, as: Tag = 'h3' }) => (
     </Tag>
 );
 
-const Readme = ({ about, sectionName }) => {
+// plain: freelance mode, read by clients (design.md §18), so no `$ cat`, no file names
+const Readme = ({ about, sectionName, plain }) => {
     const { intro_para, outer_para, portrait_link, my_quote, basic_info = [] } = about;
     // Small screens: the portrait waits off to the right, like the journey's globe. A swipe left (or the tab) slides it
     // in, a swipe right, the tab or a tap on the README slides it back. Vertical scrolling is left alone.
@@ -100,7 +77,7 @@ const Readme = ({ about, sectionName }) => {
             <SectionHeading section_name={sectionName} />
             <div className={`about-readme${portraitOpen ? ' is-portrait-open' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                 <div className="about-prose" onClickCapture={(e) => { if (portraitOpen) { e.preventDefault(); e.stopPropagation(); setPortraitOpen(false); } }}>
-                    <Cmd cmd="cat README.md" label="Introduction" />
+                    {!plain && <Cmd cmd="cat README.md" label="Introduction" />}
                     <p className="about-lead"><Figures text={intro_para.trim()} /></p>
                     {my_quote && (
                         <blockquote className="about-quote">
@@ -111,7 +88,7 @@ const Readme = ({ about, sectionName }) => {
                 </div>
 
                 <figure className="about-portrait">
-                    <figcaption aria-hidden="true">portrait.jpg</figcaption>
+                    {!plain && <figcaption aria-hidden="true">portrait.jpg</figcaption>}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={portrait_link} alt="Portrait of Mudit Garg" loading="lazy" decoding="async" />
                 </figure>
@@ -121,10 +98,10 @@ const Readme = ({ about, sectionName }) => {
                     type="button"
                     className="about-peek"
                     aria-expanded={portraitOpen}
-                    aria-label={portraitOpen ? 'Back to the README' : 'Show the portrait'}
+                    aria-label={portraitOpen ? (plain ? 'Back to the text' : 'Back to the README') : 'Show the portrait'}
                     onClick={() => setPortraitOpen(!portraitOpen)}
                 >
-                    <span aria-hidden="true">{portraitOpen ? 'README.md' : 'portrait.jpg'}</span>
+                    <span aria-hidden="true">{plain ? (portraitOpen ? 'About' : 'Photo') : (portraitOpen ? 'README.md' : 'portrait.jpg')}</span>
                 </button>
 
                 {basic_info.length > 0 && (
@@ -220,139 +197,78 @@ const Fortune = ({ facts }) => {
 
 // ==================== FREELANCE MODE ====================
 
+// Clients read this (design.md §18): the same README, in plain words, then services
 const FreelanceContent = ({ about_me, services }) => {
     if (!about_me) {
         return null;
     }
 
+    // Credentials read as the README's facts row: what over the value, where it's from as the note
+    const credentials = (about_me.credentials ?? []).map(({ title, value, institution }) => ({ title, content: value, footer: institution }));
+
     return (
         <>
-            <Readme about={about_me} sectionName="ABOUT ME" />
-
-            <div className="freelance-about-extras">
-                <CredentialsSection credentials={about_me.credentials} />
-                {services && services.length > 0 && <ServicesSection services={services} />}
-            </div>
+            <Readme about={{ ...about_me, basic_info: credentials }} sectionName="ABOUT ME" plain />
+            {services?.length > 0 && <Services services={services} />}
         </>
     );
 };
 
-const CredentialsSection = ({ credentials }) => {
-    if (!credentials || credentials.length === 0) return null;
+// A list of services; the chosen one shows its headline, what it is and what it covers (a checklist)
+const Services = ({ services }) => {
+    const [active, setActive] = useState(0);
+    const listRef = useRef(null);
+    const service = services[active];
 
-    const CredIcon = ({ type }) => {
-        const size = 32;
-        switch (type) {
-            case 'graduation': return <GraduationIcon size={size} />;
-            case 'industry': return <IndustryIcon size={size} />;
-            case 'performance': return <PerformanceIcon size={size} />;
-            case 'robot': return <RobotIcon size={size} />;
-            default: return null;
-        }
+    // tablist keys: arrows (either axis, since the list goes sideways on small screens), Home, End
+    const onKeyDown = (e) => {
+        const last = services.length - 1;
+        const next = { ArrowDown: active + 1, ArrowRight: active + 1, ArrowUp: active - 1, ArrowLeft: active - 1, Home: 0, End: last }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        const index = (next + services.length) % services.length;
+        setActive(index);
+        listRef.current?.children[index]?.focus();
     };
 
     return (
-        <section className="credentials-wrapper" aria-label="Professional Credentials and Education">
-             <h3 className="about-subheading">
-                <AnimatedIcon icon={credentials_icon} link="" icon_size={24} />
-                EXPERT CREDENTIALS
-            </h3>
-            <div className="credentials-grid">
-                {credentials.map((cred) => (
-                    <div key={cred.id} className="credential-card">
-                        <div className="credential-header">
-                            <div className="credential-icon-box">
-                                <CredIcon type={cred.icon} />
-                            </div>
-                            <span className="credential-tag">{cred.tag}</span>
-                        </div>
-                        <div className="credential-body">
-                            <h4 className="credential-value">{cred.value}</h4>
-                            <p className="credential-institution">{cred.institution}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </section>
-    );
-};
-
-const ServicesSection = ({ services }) => {
-    const [activeService, setActiveService] = useState(services[0]?.id || '');
-
-    const currentService = services.find(s => s.id === activeService) || services[0];
-    const tabsRef = useRef(null);
-
-    useEffect(() => {
-        scrollActiveTabIntoView(tabsRef.current);
-    }, [activeService]);
-
-    const ServiceIcon = ({ type }) => {
-        const size = 24;
-        switch (type) {
-            case 'web': return <WebIcon size={size} />;
-            case 'mobile': return <MobileIcon size={size} />;
-            case 'ai': return <AIIcon size={size} />;
-            case 'backend': return <BackendIcon size={size} />;
-            case 'lightbulb': return <LightbulbIcon size={size} />;
-            case 'layers': return <LayersIcon size={size} />;
-            default: return <InfoIcon size={size} />;
-        }
-    };
-
-    return (
-        <section id="skills-section-wrapper" className="services-wrapper" aria-label="Freelance Services Offered">
-             <h3 className="about-subheading">
-                <AnimatedIcon icon={services_offered_icon} link="" icon_size={24} />
-                SERVICES OFFERED
-            </h3>
-            <div id="skills-layout-container">
-                <div className="skills-vertical-tabs" ref={tabsRef}>
-                    {services.map((service) => (
-                        <div
-                            key={service.id}
-                            className={`skill-tab-item ${activeService === service.id ? 'active' : ''}`}
-                            onClick={() => setActiveCategory ? setActiveCategory(service.id) : setActiveService(service.id)}
-                            role="button"
-                            tabIndex={0}
+        <section className="about-block" aria-labelledby="about-services-title">
+            <h3 className="about-cmd" id="about-services-title">SERVICES</h3>
+            <div className="about-services">
+                <div className="about-services-list" role="tablist" aria-orientation="vertical" ref={listRef} onKeyDown={onKeyDown}>
+                    {services.map((item, i) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            role="tab"
+                            id={`service-tab-${item.id}`}
+                            aria-selected={i === active}
+                            aria-controls="about-service-panel"
+                            tabIndex={i === active ? 0 : -1}
+                            className={`about-services-tab${i === active ? ' is-active' : ''}`}
+                            onClick={() => setActive(i)}
                         >
-                            <span>{service.title}</span>
-                            {activeService === service.id && (
-                                <motion.div layoutId="service-tab-indicator" className="skill-tab-indicator" />
-                            )}
-                        </div>
+                            {item.title}
+                        </button>
                     ))}
                 </div>
 
-                <div className="skills-content-panel service-panel">
-                    <AnimatePresence mode="popLayout">
+                <div className="about-service" role="tabpanel" id="about-service-panel" aria-labelledby={`service-tab-${service.id}`}>
+                    <AnimatePresence mode="wait" initial={false}>
                         <motion.div
-                            key={activeService}
-                            initial={{ opacity: 0, x: 10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -10 }}
+                            key={service.id}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="service-detail"
                         >
-                            <div className="service-header">
-                                <div className="service-icon-box">
-                                    <ServiceIcon type={currentService.icon} />
-                                </div>
-                                <div className="service-titles">
-                                    <h4>{currentService.subtitle}</h4>
-                                </div>
-                            </div>
-                            <p className="service-description">{currentService.description}</p>
-                            <div className="service-examples">
-                                <h5>What I can assist with:</h5>
-                                <div className="skills-grid">
-                                    {currentService.examples.map((example, i) => (
-                                        <div key={i} className="skill-minimal-pill service-pill">
-                                            <span className="skill-pill-name">{example}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                            <h4 className="about-service-title">{service.subtitle}</h4>
+                            <p className="about-service-desc">{service.description}</p>
+                            {service.examples?.length > 0 && (
+                                <ul className="about-service-examples" aria-label="For example">
+                                    {service.examples.map((example) => <li key={example}>{example}</li>)}
+                                </ul>
+                            )}
                         </motion.div>
                     </AnimatePresence>
                 </div>
