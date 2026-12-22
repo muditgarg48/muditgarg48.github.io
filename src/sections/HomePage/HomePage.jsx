@@ -255,7 +255,11 @@ const HomePage = ({
                 <ProcessSection steps={freelanceProcessData} />
               </Reveal>
               <Reveal>
-                <TestimonialsSection testimonials={freelanceTestimonialsData} />
+                <TestimonialsSection
+                  testimonials={freelanceTestimonialsData}
+                  works={freelanceProjectsData}
+                  experience={experienceData}
+                />
               </Reveal>
             </motion.div>
           ) : (

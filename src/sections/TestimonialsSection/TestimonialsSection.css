@@ -1,190 +1,398 @@
+/*
+ * ===== Testimonials: notes pinned to the desk (design.md §18.4) =====
+ * Paper notes (the folder sheets' paper), each held by a strip of tape and tilted a touch.
+ */
 #testimonials-section {
-    min-height: 70vh;
-    height: fit-content;
+    --note-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
     width: 100%;
-    max-width: 100%;
     box-sizing: border-box;
-    color: var(--font-primary-color);
-    padding: 4vh 5%;
+    padding: 1rem 5%;
+    color: var(--text-color);
 }
 
-.testimonials-content {
-    max-width: 900px; /* Strict consistency with other sections */
+.testimonials-column {
+    max-width: 1100px;
     margin: 0 auto;
+    padding: 0 10px;
 }
 
-.testimonials-carousel-wrapper {
-    overflow: hidden;
-    width: 100%;
+/*
+ * One row you scroll sideways, a note at a time, always snapping one note to the centre with its neighbours peeking
+ * in on both sides. Notes are a share of the column (written out in cqi: a % here would mean the row's own box).
+ * The inline padding is what lets the first and last notes reach the centre: half the row less half a note
+ * (padding % is of the column; the row is the column plus --row-pad each side). The negative margin bleeds the row
+ * past the column so the tape, tilt and shadow aren't clipped by the scroller.
+ */
+.testimonials-notes {
+    --row-pad: 0.75rem;
+    --note-share: 0.4;
+    --note-w: calc((min(1100px, 90cqi) - 20px) * var(--note-share));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--note-w);
+    gap: clamp(1.5rem, 3cqi, 2.5rem);
+    margin: 1.25rem calc(-1 * var(--row-pad)) 0;
+    padding: 1.5rem calc(50% + var(--row-pad) - var(--note-w) / 2) 2rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--row-pad);
+    scrollbar-width: none;
 }
 
-.testimonials-carousel-container {
+.testimonials-notes::-webkit-scrollbar {
+    display: none;
+}
+
+/* Soft edges, kept subtle: a side dims (never vanishes) only while there are notes past it (has-before / has-after, set on scroll) */
+.testimonials-notes {
+    --fade-before: 0px;
+    --fade-after: 0px;
+    --edge-before: #000;
+    --edge-after: #000;
+    -webkit-mask-image: linear-gradient(to right, var(--edge-before), #000 var(--fade-before), #000 calc(100% - var(--fade-after)), var(--edge-after));
+    mask-image: linear-gradient(to right, var(--edge-before), #000 var(--fade-before), #000 calc(100% - var(--fade-after)), var(--edge-after));
+}
+
+.testimonials-notes.has-before {
+    --fade-before: clamp(1.5rem, 5%, 3.5rem);
+    --edge-before: rgb(0 0 0 / 0.45);
+}
+
+.testimonials-notes.has-after {
+    --fade-after: clamp(1.5rem, 5%, 3.5rem);
+    --edge-after: rgb(0 0 0 / 0.45);
+}
+
+/* Mouse: grab and drag the row; no snapping mid-drag, or it would fight the hand */
+/* No text selection on any device: a press-and-drag (or a long-press) would select the quote instead of moving the row.
+   Each note's share button is how a quote leaves the page. */
+.testimonials-notes {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .testimonials-notes {
+        cursor: grab;
+    }
+}
+
+/* Snapping off while the hand or a glide moves the row (see glideTo); back on once it rests on a note */
+.testimonials-notes.is-dragging,
+.testimonials-notes.is-gliding {
+    scroll-snap-type: none;
+}
+
+.testimonials-notes.is-dragging {
+    cursor: grabbing;
+}
+
+.testimonials-note {
+    scroll-snap-align: center;
+}
+
+@container site (max-width: 860px) {
+    .testimonials-notes {
+        --note-share: 0.62;
+    }
+}
+
+/* Mouse: arrows to step through the row (wheels don't scroll sideways); touch swipes instead */
+.testimonials-controls {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .testimonials-controls {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        /* up onto the heading's row, at the column's right edge: this collapses with the heading's 3rem bottom margin,
+           so -5.25rem puts the arrows' bottom on the heading's bottom edge */
+        margin-top: -5.25rem;
+        /* and gives the heading's gap back, so the notes sit where they would without arrows */
+        margin-bottom: 3rem;
+    }
+}
+
+.testimonials-arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--note-line);
+    border-radius: 50%;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-desc);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.testimonials-arrow:hover {
+    border-color: var(--font-primary-color);
+    color: var(--font-primary-color);
+}
+
+.testimonials-arrow:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+.testimonials-note {
+    --tilt: -1.2deg;
+    position: relative;
+    /* own stacking context: the watermark's z-index -1 sits on the paper, under the words */
+    isolation: isolate;
     display: flex;
+    flex-direction: column;
+    padding: 1.75rem 1.6rem 1.5rem;
+    border: 1px solid var(--note-line);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--font-highlight-color) 9%, var(--card-bg));
+    box-shadow: 0 16px 28px -22px rgba(0, 0, 0, 0.6);
+    transform: rotate(var(--tilt));
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
 }
 
-.testimonial-slide {
-    flex: 0 0 100%;
-    min-width: 0;
+.testimonials-note:nth-child(3n + 2) {
+    --tilt: 1deg;
 }
 
-.testimonial-modern-layout {
+.testimonials-note:nth-child(3n) {
+    --tilt: -0.6deg;
+}
+
+/* Picked up: straightened and lifted */
+.testimonials-note:focus-within {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.6);
+}
+
+@media (hover: hover) {
+    .testimonials-note:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 22px 34px -22px rgba(0, 0, 0, 0.6);
+    }
+}
+
+/* The logo of what the note is about (a client's work or an employer), faint and greyed, bleeding off the bottom-right */
+.testimonials-watermark {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.testimonials-watermark img {
+    position: absolute;
+    right: -1.25rem;
+    bottom: -0.75rem;
+    /* a wide box: most logos are wordmarks, and a square shrank them to a smudge */
+    width: 15rem;
+    height: 8rem;
+    object-fit: contain;
+    object-position: right bottom;
+    opacity: 0.11;
+    filter: grayscale(1);
+}
+
+/* A strip of translucent tape across the top edge */
+.testimonials-tape {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 6.5rem;
+    height: 1.4rem;
+    border: 1px solid color-mix(in srgb, var(--font-secondary-color) 18%, transparent);
+    border-inline-style: dashed;
+    /* frosted: the page colour, half see-through, so the note's edge shows under it */
+    background: color-mix(in srgb, var(--bg-color) 55%, transparent);
+    box-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.25);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    transform: translateX(-50%) rotate(calc(var(--tilt) * -3));
+}
+
+/* Share: a round hairline button in the note's top-right (the arrows' look, smaller), opposite the quote mark.
+   Once copied it widens into a "✓ Copied" pill in accent for two seconds. */
+.testimonials-share {
+    position: absolute;
+    top: 1.1rem;
+    right: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    border: 1px solid var(--note-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.testimonials-share svg {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+.testimonials-share:hover,
+.testimonials-share.is-copied {
+    border-color: var(--font-primary-color);
+    color: var(--font-primary-color);
+}
+
+.testimonials-share.is-copied {
+    background: color-mix(in srgb, var(--font-primary-color) 10%, var(--card-bg));
+}
+
+.testimonials-share:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+.testimonials-share-done {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.testimonials-share-done:empty {
+    display: none;
+}
+
+/* The frame a note's shared picture is taken from (see noteImage): out of sight, page-coloured, the copy straightened */
+#testimonials-section {
+    position: relative;
+}
+
+.testimonials-capture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    padding: 1.75rem;
+    background: var(--bg-color);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.testimonials-capture .testimonials-note {
+    box-sizing: border-box;
+    transform: none;
+}
+
+.testimonials-mark {
+    height: 2.2rem;
+    font-family: var(--font-passion-one), sans-serif;
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--font-primary-color);
+}
+
+.testimonials-quote {
+    flex: 1;
+    margin: 0;
+    font-size: var(--type-body);
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--text-color) 92%, var(--font-secondary-color));
+    text-wrap: pretty;
+}
+
+/* The signature: photo, name, role */
+.testimonials-sign {
     display: flex;
     align-items: center;
-    gap: 4rem;
-    padding: 2rem 0;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px dashed var(--note-line);
 }
 
-/* --- Visual Column --- */
-.testimonial-visual-column {
-    flex: 0 0 280px;
-    height: 280px;
-    position: relative;
+.testimonials-sign p {
+    margin: 0;
 }
 
-.visual-graphic-circle {
-    width: 100%;
-    height: 100%;
-    border-radius: 50% 50% 50% 5px; /* Drop shape from reference */
-    background: #FFBD2E; /* Branding yellow from reference */
-    overflow: hidden;
-    position: relative;
-    box-shadow: 20px 20px 60px rgba(0, 0, 0, 0.05);
-}
-
-.visual-avatar {
-    width: 100%;
-    height: 100%;
+.testimonials-avatar {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
     object-fit: cover;
 }
 
-.visual-placeholder-graphic {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 8rem;
-    font-weight: 800;
-    color: rgba(0, 0, 0, 0.1);
-    background: linear-gradient(135deg, #FFBD2E 0%, #f7a900 100%);
-}
-
-/* --- Text Column --- */
-.testimonial-text-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-}
-
-.quote-icon-modern {
-    color: var(--primary-color);
-    opacity: 0.1;
-    margin-bottom: 0.5rem;
-    margin-left: -1rem;
-}
-
-.testimonial-quote-modern {
-    font-size: 1.15rem;
-    line-height: 1.8;
+.testimonials-avatar.is-initial {
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--font-primary-color) 15%, var(--card-bg));
+    font-family: var(--heading-font-style);
+    font-weight: 700;
     color: var(--font-primary-color);
-    margin-bottom: 2.5rem;
-    font-weight: 400;
 }
 
-.testimonial-branding {
-    margin-bottom: 3rem;
+.testimonials-name {
+    font-weight: 600;
+    color: var(--font-highlight-color);
 }
 
-.branding-business {
-    font-size: 2.2rem;
-    font-weight: 800;
-    color: var(--primary-color);
-    margin: 0;
-    letter-spacing: -0.02em;
-    font-style: italic; /* Match editorial style in reference */
-}
-
-.branding-meta {
-    margin-top: 0.5rem;
-    font-size: 1.05rem;
+.testimonials-sign .testimonials-meta {
+    margin-top: 0.15rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
     color: var(--font-secondary-color);
 }
 
-.meta-name {
+.testimonials-link {
+    align-self: flex-start;
+    margin-top: 1.1rem;
+    font-size: var(--type-desc);
     font-weight: 600;
     color: var(--font-primary-color);
+    text-decoration: none;
 }
 
-.meta-designation, .meta-date {
-    margin-left: 0.3rem;
+.testimonials-link span {
+    display: inline-block;
+    transition: transform 0.2s ease;
 }
 
-/* --- Controls --- */
-.testimonial-controls {
-    display: flex;
-    gap: 1.5rem;
-    margin-top: auto;
+.testimonials-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
-.control-btn {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--primary-color) 20%, transparent);
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: var(--primary-color);
-    transition: all 0.3s ease;
+.testimonials-link:hover span {
+    transform: translateX(3px);
 }
 
-.control-btn:hover {
-    background: var(--primary-color);
-    color: white;
-    transform: translateY(-2px);
+.testimonials-link:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
 }
 
-.control-btn.next {
-    background: color-mix(in srgb, var(--primary-color) 5%, white);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-}
-
-@container site (max-width: 950px) {
-    .testimonial-modern-layout {
-        gap: 2rem;
-    }
-    
-    .testimonial-visual-column {
-        flex: 0 0 240px;
-        height: 240px;
-    }
-
-    .branding-business {
-        font-size: 1.8rem;
+/* Phones: notes 85% wide, and the row bleeds to the pane's edges (the section's 5% and the column's 10px) so notes slide off-screen, not into a margin */
+@container site (max-width: 640px) {
+    .testimonials-notes {
+        --row-pad: calc(5cqi + 10px);
+        --note-share: 0.85;
+        gap: 1.25rem;
     }
 }
 
-@container site (max-width: 800px) {
-    .testimonial-visual-column {
-        display: none; /* Hide visual on mobile as requested */
-    }
-
-    .testimonial-text-column {
-        padding: 1rem 0;
-    }
-
-    .testimonial-quote-modern {
-        font-size: 1.1rem;
-    }
-
-    .branding-business {
-        font-size: 1.6rem;
-    }
-
-    .testimonial-controls {
-        justify-content: flex-start;
+@media (prefers-reduced-motion: reduce) {
+    .testimonials-note,
+    .testimonials-share,
+    .testimonials-link span {
+        transition: none;
     }
 }
