@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import WebsiteLogo from '../../components/WebsiteLogo/WebsiteLogo';
 import SectionHeading from '../../components/SectionHeading/SectionHeading';
@@ -81,10 +81,20 @@ const Proposal = ({ proposal }) => {
 
 const WorkDetail = ({ initialProject: project = null, initialTestimonials: testimonials = [] }) => {
     const { setMode } = useSiteMode();
+    const barRef = useRef(null);
 
     useEffect(() => {
         setMode?.('freelance');
     }, [setMode]);
+
+    // The pinned bar's height, for what else sticks (Results) to stop under it
+    useEffect(() => {
+        const bar = barRef.current;
+        if (!bar) return;
+        const observer = new ResizeObserver(() => bar.parentElement.style.setProperty('--wd-bar-h', `${bar.offsetHeight}px`));
+        observer.observe(bar);
+        return () => observer.disconnect();
+    }, [project]);
 
     if (!project) {
         return (
@@ -106,20 +116,23 @@ const WorkDetail = ({ initialProject: project = null, initialTestimonials: testi
 
     return (
         <div className="work-detail-page">
+            {/* Pinned while the case study scrolls by: the way back, where it sits, the name, the partnership mark faint
+                beside them. A child of the page, not of the opening, so it stays pinned the whole way down. */}
+            <header className="wd-bar" ref={barRef}>
+                <div className="wd-column wd-intro">
+                    {project.project_logo && <PartnershipMark logo={project.project_logo} />}
+                    <BackToWork>All work</BackToWork>
+                    <span className="section-path">
+                        ~/mudit/works/<span className="section-path-leaf">{id}</span>
+                    </span>
+                    <h1 className="wd-name">{name}</h1>
+                </div>
+            </header>
+
             <div className="wd-column">
                 {/* Like an app's store page: the name and one line, the facts, then the screens */}
-                <header className="wd-hero">
-                    <BackToWork>All work</BackToWork>
-
-                    {/* Where it sits, the name and its one line; the partnership mark faint beside them */}
-                    <div className="wd-intro">
-                        {project.project_logo && <PartnershipMark logo={project.project_logo} />}
-                        <span className="section-path">
-                            ~/mudit/works/<span className="section-path-leaf">{id}</span>
-                        </span>
-                        <h1 className="wd-name">{name}</h1>
-                        {desc && <p className="wd-desc">{desc}</p>}
-                    </div>
+                <div className="wd-hero is-under-bar">
+                    {desc && <p className="wd-desc">{desc}</p>}
 
                     <dl className="wd-facts">
                         <div>
@@ -154,7 +167,7 @@ const WorkDetail = ({ initialProject: project = null, initialTestimonials: testi
                             </div>
                         )}
                     </dl>
-                </header>
+                </div>
 
                 {gallery.length > 0 && (
                     <ul className="wd-screens" aria-label="Screens">

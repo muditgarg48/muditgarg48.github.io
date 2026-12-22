@@ -9,11 +9,11 @@ export const RECRUITER_NAV_ITEMS = [
 ];
 
 export const FREELANCE_NAV_ITEMS = [
-    { content: "WORKS", dest: "works-section" },
-    { content: "ABOUT", dest: "about-section" },
     { content: "SERVICES", dest: "services-section" },
-    { content: "PROCESS", dest: "process-section" },
+    { content: "WORKS", dest: "works-section" },
     { content: "TESTIMONIALS", dest: "testimonials-section" },
+    { content: "PROCESS", dest: "process-section" },
+    { content: "ABOUT", dest: "about-section" },
 ];
 
 // Below this site-pane width the navbar collapses to a hamburger and the hero terminal hides.

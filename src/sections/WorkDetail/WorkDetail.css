@@ -47,7 +47,9 @@
     transform: translateX(-3px);
 }
 
-.wd-hero > .wd-back {
+.wd-hero > .wd-back,
+.wd-intro > .wd-back {
+    justify-self: start;
     margin-bottom: clamp(1.25rem, 0.75rem + 2cqi, 2.25rem);
 }
 
@@ -67,12 +69,42 @@
 }
 
 /*
+ * The pinned bar: the way back, the path, the name and the partnership mark stay at the top while the case study
+ * scrolls under them. It starts where the opening did (the page's top room scrolls away; 1rem is kept above it once
+ * pinned). Its backing is the page colour, fading out over 2.5rem below it: no line, things just fade as they pass under.
+ */
+.wd-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-top: calc(clamp(1.75rem, 1rem + 3cqi, 3.5rem) - 1rem);
+    padding-top: 1rem;
+}
+
+.wd-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -2.5rem;
+    z-index: -1;
+    background: var(--bg-color);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    pointer-events: none;
+}
+
+/* The one line and the facts, under the bar: no top room of their own (the bar has it) */
+.wd-hero.is-under-bar {
+    padding-top: 0;
+}
+
+/*
  * The path, the name and its one line on the left; the partnership mark in what's left of the row beside them, so it
  * can never sit behind the words (absolutely placed, it ran under the one-liner at narrower widths)
  */
 .wd-intro {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    /* a set share for the words: the one-liner (62ch) used to widen this column; without it the mark grew too big */
+    grid-template-columns: minmax(auto, 3fr) minmax(0, 2fr);
     column-gap: clamp(2rem, 1rem + 3cqi, 4rem);
     /* own stacking context: the mark's z-index -1 stays above the page, under everything else */
     isolation: isolate;
@@ -265,7 +297,8 @@
 
 .wd-results {
     position: sticky;
-    top: 1.5rem;
+    /* under the pinned bar (its height is set on the page by WorkDetail) */
+    top: calc(var(--wd-bar-h, 0px) + 1.5rem);
 }
 
 /* ===== Results: a readout, each win's number, then before → after ===== */

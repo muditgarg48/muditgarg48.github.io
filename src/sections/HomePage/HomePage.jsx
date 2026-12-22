@@ -238,7 +238,20 @@ const HomePage = ({
               transition={transition}
             >
               <Reveal>
+                <ServicesSection services={freelanceServicesData} />
+              </Reveal>
+              <Reveal>
                 <WorksSection projects={freelanceProjectsData} />
+              </Reveal>
+              <Reveal>
+                <TestimonialsSection
+                  testimonials={freelanceTestimonialsData}
+                  works={freelanceProjectsData}
+                  experience={experienceData}
+                />
+              </Reveal>
+              <Reveal>
+                <ProcessSection steps={freelanceProcessData} />
               </Reveal>
               <Reveal>
                 <AboutSection
@@ -246,19 +259,6 @@ const HomePage = ({
                   about_me={aboutMeData}
                   freelance_about_me={freelanceAboutData}
                   forcedMode="freelance"
-                />
-              </Reveal>
-              <Reveal>
-                <ServicesSection services={freelanceServicesData} />
-              </Reveal>
-              <Reveal>
-                <ProcessSection steps={freelanceProcessData} />
-              </Reveal>
-              <Reveal>
-                <TestimonialsSection
-                  testimonials={freelanceTestimonialsData}
-                  works={freelanceProjectsData}
-                  experience={experienceData}
                 />
               </Reveal>
             </motion.div>
