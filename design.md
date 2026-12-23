@@ -564,3 +564,38 @@ Phases, one at a time, each approved before the next:
    - **Testimonials:** the home page's notes (`caseStudy` prop): each note's stamp is this work's logo, and no `Read the … case study` link to the page you're on.
    - **Contact:** the `cta_footer` as a **full-width strip, like the recruiter page's blogs strip**: hairlines above and below, title (Archivo) and subtitle on the left, `button_text ↗` in accent on the right, an accent wash from the left on hover (the hovered look at rest on touch); opens the link (WhatsApp). Shown only when the data has a `cta_footer` (the old hardcoded fallback copy is gone).
    - Order: opening (back link, name and one-liner with the partnership watermark beside them, facts), screens, Results beside What I did, Testimonials, contact strip. ≤760px: the readout one win per row, the strip stacks. No horizontal overflow at 400px.
+
+## 19. Loading screen and 404: ALFRED and the logo
+
+Like a studio's opening logo gag: the `Mudit.` logo, large (Pacifico, unchanged), with ALFRED's butler acting out a short skit with its letters. One component, `LogoAlfred`, plays scripts from `LogoAlfred/scenes.js`. It reuses the chat's mascot (sprites, actions, palette) and plays scripts, not his brain. Letter positions and the baseline are measured, so he stands on the real baseline at any size. His pixel size is a whole number of screen px (logo size / 20), so he stays crisp.
+
+- **Loading screen** (`app/loading.js` → `LoadingScreen`): the sonar grid (§5), the logo, then one quiet mono line, `loading ~/mudit · 1.2s`: the real time since the screen appeared. The old rotating "Initializing portfolio…" lines were made-up progress, so they're gone (§1 rule 2). The loader is calm: the logo never glitches here (Mudit, 2026-12-23), because glitching belongs to the 404. Skits, one at random, then another (never the same twice in a row), each starting with something already happening, since a load can be short:
+  - **The missing dot:** he looks around, gets a lightbulb, the dot drops into place, he hops and tips his hat.
+  - **Lights out:** every letter dims, and each one lights up as he walks past it (a progress bar you can read).
+  - **The squash:** he hops onto the dot and it flattens under him; he blushes red, hops off, and it springs back.
+  - **Binoculars** on the visitor, then a hat tip. **Tea break** against the M, then headphones.
+- **404** (`app/not-found.js` → `NotFoundScreen`, `404.html` on the static export): **the whole page glitches into other universes** (Mudit, 2026-12-23: the page rather than only the logo; the logo-only variants were dropped). It starts in this site's own look ("home"), which is then one universe among the rest: every 1.2–2.6s it jumps to any other at random, never the same one twice in a row. Each universe swaps the page's colour and font tokens and draws its own backdrop, so ALFRED, drawn in the same tokens, changes with it:
+  - **terminal**: green phosphor, all mono, scanlines and glow.
+  - **newspaper**: serif ink on newsprint, red headline ink, capitals.
+  - **blueprint**: white grid and mono on blueprint blue.
+  - **sketch**: Playwrite handwriting in ballpoint blue, on ruled notebook paper with a red margin.
+  - **poster**: Passion One capitals on signal yellow.
+  - **negative**: this universe, inverted.
+  - **mirror** and **upside down**.
+  - **vaporwave**: a magenta-to-pink sunset, cyan accent, wide italic capitals.
+  - **comic**: halftone dots, the heading in yellow lettering with a black outline and drop shadow, Carpenter.
+  - **receipt**: a column of till paper down the middle, mono, capitals (the easter egg's cousin).
+  - **chalkboard**: chalk handwriting (Playwrite) on green board, yellow chalk for the accent.
+  - **nineties**: a teal desktop, Tahoma, and a Comic Sans heading.
+  - **noir**: black and white, hard contrast, a vignette, an italic serif heading.
+  - **neon**: hot pink glow on near-black.
+  - **blur**: out of focus.
+  - **wireframe**: every letter an outline, ALFRED a grid of empty pixels.
+  - **Meowdit.**: a cat's website, on warm paper with orange dots. The logo reads `Meowdit.` and the mascot is a ginger cat (ears, whiskers, tail, no bow tie).
+  - **Tidum.**: the evil twin's site, dark red. The logo is Mudit backwards and the mascot is DERFLA (ALFRED backwards): black, with horns, a goatee and red eyes.
+
+  **ALFRED dresses for each universe** (`LogoAlfred/outfits.js`, pixel layers in his own grid: a hat that replaces his top hat, and/or layers drawn over him): an antenna with a blinking light (terminal), a monocle on a chain (newspaper), a hard hat (blueprint), a beret (sketch), a crown (poster), sunglasses (vaporwave, neon), a black eye mask and cape (comic), a graduation cap (chalkboard), a cap (nineties), a fedora (noir). The universes that are a filter or a transform keep his top hat. `LogoAlfred` takes `name` (the logo's text; first and last letters in accent) and `outfit`. A new name re-measures the letters without restarting his skit.
+
+  The **logo keeps its Pacifico in every universe** (only its colours change, and in two universes its name), so it stays recognisable. Every jump is a **glitch**: 0.3s of the whole page sliced into bands that slide sideways, with a red/blue colour split. ALFRED **panics**: flushed red, trembling, a blinking red `!` over his hat, a jump at every glitch. He runs from one end to the other ("uh oh…", "wrong universe!", "we shouldn't be here"), with binoculars in between. His lines sit over his head. Under the logo, a **section heading like every other** (SectionHeading's styles): the path label `404 · ~/mudit/some/missing-page` (the URL actually typed, last segment in accent), then a heading and one line of body text (`--type-body`) **in each universe's own voice**, short enough to read in the second or two it lasts. Home says "You aren't supposed to be here" / "This page doesn't exist."; the newspaper says "Page vanishes, experts baffled"; the receipt says "Item not found" / "Total: 0 pages. Thank you!"; vaporwave says "ＬＯＳＴ　ＩＮ　ＴＨＥ　ＶＯＩＤ" in full-width letters (breaking only at its spaces), with its line in Japanese (`lang="ja"`); and so on (`UNIVERSES` in NotFoundScreen.jsx). Then the receipt's quiet `← Back home` link. Under that, a **10-second countdown home** in mono meta (`Taking you there in 9s · Stay here`, the seconds in accent); **Stay here** stops it, because a timed move must be stoppable. Plain words, so it reads the same in both modes. `.not-found` gets the site's type tokens (globals.css).
+- **Size:** the logo is `clamp(2.6rem, min(13vw, 15vh), 5.25rem)`; an earlier version at 7.5rem was too big. Everything else is measured from it, and it re-measures on resize and when the font loads.
+- **Reduced motion:** no skits and no glitches. He stands beside the dot.

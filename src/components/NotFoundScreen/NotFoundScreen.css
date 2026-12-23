@@ -1,0 +1,358 @@
+/* Its type tokens and the `site` container come from globals.css, like the home page and the case study */
+.not-found {
+    box-sizing: border-box; /* the padding inside the screen's height, or the page scrolls */
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 5%;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* The section heading (SectionHeading.css), centred under the logo */
+.not-found .section-heading {
+    align-items: center;
+    margin: 1.5rem 0 1rem;
+}
+
+.not-found #heading {
+    text-align: center;
+}
+
+.not-found .section-path {
+    overflow-wrap: anywhere;
+}
+
+.not-found-text {
+    margin: 0;
+    max-width: 38ch;
+    font-family: var(--font-style);
+    font-size: var(--type-body);
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+/* The way back, like the receipt easter egg's */
+.not-found-home {
+    margin-top: 1.5rem;
+    font-family: var(--font-style);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-secondary-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.not-found-home span {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.not-found-home:hover,
+.not-found-home:focus-visible {
+    color: var(--font-primary-color);
+}
+
+/* The countdown under it: quiet mono metadata, the seconds in accent */
+.not-found-redirect {
+    margin: 0.6rem 0 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.not-found-count {
+    color: var(--font-primary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.not-found-redirect button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.not-found-redirect button:hover,
+.not-found-redirect button:focus-visible {
+    color: var(--font-primary-color);
+}
+
+/* ── The multiverse (NotFoundScreen.jsx UNIVERSES): the page's colour and font tokens, swapped. ALFRED is drawn in
+   the same tokens, so he changes universe too. The logo keeps its font (--logo-font-style is never touched). ── */
+
+/* The jump: the page slices into bands that slide sideways, split into red and blue */
+.not-found.is-glitch {
+    animation: page-glitch 0.3s steps(1, end);
+}
+
+@keyframes page-glitch {
+    0% { clip-path: inset(8% 0 55% 0); translate: -10px 0; text-shadow: 3px 0 var(--error-color), -3px 0 var(--primary-color); }
+    20% { clip-path: inset(48% 0 18% 0); translate: 14px 0; }
+    40% { clip-path: inset(0 0 72% 0); translate: -6px 0; text-shadow: -4px 0 var(--error-color), 3px 0 var(--primary-color); }
+    60% { clip-path: inset(66% 0 0 0); translate: 9px 0; }
+    80% { clip-path: inset(22% 0 30% 0); translate: -7px 0; text-shadow: 2px 0 var(--error-color), -2px 0 var(--primary-color); }
+    100% { clip-path: none; translate: none; text-shadow: none; }
+}
+
+/* An old green-phosphor terminal, scanlines and glow */
+.not-found.universe-terminal {
+    --bg-color: #020a04;
+    --text-color: #4dff7a;
+    --font-highlight-color: #b6ffc8;
+    --font-primary-color: #4dff7a;
+    --font-secondary-color: #2fa84f;
+    --hello-color: #4dff7a;
+    --font-style: var(--font-geist-mono), monospace;
+    --heading-font-style: var(--font-geist-mono), monospace;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 3px), var(--bg-color);
+    text-shadow: 0 0 6px rgba(77, 255, 122, 0.55);
+}
+
+/* The morning paper: serif, ink on newsprint, red headline ink */
+.not-found.universe-newspaper {
+    --bg-color: #f2ead8;
+    --text-color: #1b1b1b;
+    --font-highlight-color: #111;
+    --font-primary-color: #8b1a1a;
+    --font-secondary-color: #4a4a4a;
+    --card-bg: #e4d9c0;
+    --font-style: Georgia, "Times New Roman", serif;
+    --heading-font-style: Georgia, "Times New Roman", serif;
+    --mono-font-style: "Courier New", monospace;
+    background: var(--bg-color);
+}
+
+.not-found.universe-newspaper #heading {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* An actual blueprint: white lines on blueprint blue */
+.not-found.universe-blueprint {
+    --bg-color: #0d3b8c;
+    --text-color: #e8f0ff;
+    --font-highlight-color: #fff;
+    --font-primary-color: #9fd3ff;
+    --font-secondary-color: #c6d8ff;
+    --font-style: var(--font-geist-mono), monospace;
+    --heading-font-style: var(--font-geist-mono), monospace;
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px) center / 24px 24px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px) center / 24px 24px,
+        var(--bg-color);
+}
+
+/* A school notebook: handwriting in ballpoint blue on ruled paper with a red margin */
+.not-found.universe-sketch {
+    --bg-color: #fdfdf8;
+    --text-color: #3a3a3a;
+    --font-highlight-color: #222;
+    --font-primary-color: #2a5db0;
+    --font-secondary-color: #6b6b6b;
+    --font-style: var(--hello-font-style);
+    --heading-font-style: var(--hello-font-style);
+    background:
+        linear-gradient(90deg, transparent 3rem, #f2a0a0 3rem, #f2a0a0 calc(3rem + 2px), transparent calc(3rem + 2px)),
+        repeating-linear-gradient(transparent 0 27px, #cfe0f5 27px 28px),
+        var(--bg-color);
+}
+
+/* A gig poster: heavy type on the signal yellow */
+.not-found.universe-poster {
+    --bg-color: #ffc857;
+    --text-color: #111;
+    --font-highlight-color: #111;
+    --font-primary-color: #c1121f;
+    --font-secondary-color: #111;
+    --hello-color: #c1121f;
+    --font-style: var(--font-passion-one), sans-serif;
+    --heading-font-style: var(--font-passion-one), sans-serif;
+    background: var(--bg-color);
+}
+
+.not-found.universe-poster #heading {
+    text-transform: uppercase;
+    font-weight: 900;
+}
+
+/* The photo negative of this one */
+.not-found.universe-negative {
+    background: var(--bg-color);
+    filter: invert(1) hue-rotate(180deg);
+}
+
+.not-found.universe-mirror {
+    transform: scaleX(-1);
+}
+
+.not-found.universe-upside-down {
+    transform: rotate(180deg);
+}
+
+/* An 80s sunset: magenta to pink, cyan and wide italic capitals */
+.not-found.universe-vaporwave {
+    --text-color: #ffe9fb;
+    --font-highlight-color: #fff;
+    --font-primary-color: #3ff3ff;
+    --font-secondary-color: #ffc2ee;
+    --hello-color: #ffd23f;
+    --bg-color: #1b0f3b;
+    background: linear-gradient(180deg, #1b0f3b 0%, #5a1a7a 55%, #ff6ec7 100%);
+}
+
+/* Its heading is in full-width letters: already wide, and only allowed to break at its spaces */
+.not-found.universe-vaporwave #heading {
+    font-style: italic;
+    letter-spacing: 0;
+    word-break: keep-all;
+}
+
+/* A comic panel: halftone dots, yellow lettering with a black outline and drop */
+.not-found.universe-comic {
+    --bg-color: #fff8e0;
+    --text-color: #111;
+    --font-highlight-color: #111;
+    --font-primary-color: #e63946;
+    --font-secondary-color: #444;
+    --font-style: var(--special-font-style), sans-serif;
+    --heading-font-style: var(--special-font-style), sans-serif;
+    background: radial-gradient(circle, rgba(230, 57, 70, 0.22) 1.5px, transparent 2px) 0 0 / 10px 10px, var(--bg-color);
+}
+
+.not-found.universe-comic #heading {
+    color: #ffd400;
+    -webkit-text-stroke: 1.5px #111;
+    text-shadow: 3px 3px 0 #111;
+}
+
+/* A till receipt, like the easter egg's: a column of paper, mono, capitals */
+.not-found.universe-receipt {
+    --bg-color: #fbfaf6;
+    --text-color: #333;
+    --font-highlight-color: #222;
+    --font-primary-color: #222;
+    --font-secondary-color: #777;
+    --font-style: var(--font-geist-mono), monospace;
+    --heading-font-style: var(--font-geist-mono), monospace;
+    background: linear-gradient(90deg, #dcd9d1 calc(50% - 22rem), #fbfaf6 calc(50% - 22rem), #fbfaf6 calc(50% + 22rem), #dcd9d1 calc(50% + 22rem));
+}
+
+.not-found.universe-receipt #heading {
+    text-transform: uppercase;
+}
+
+/* A school chalkboard: chalk handwriting, yellow chalk for the accent */
+.not-found.universe-chalkboard {
+    --bg-color: #1f3328;
+    --text-color: #f1f1ea;
+    --font-highlight-color: #f7f7f0;
+    --font-primary-color: #ffe08a;
+    --font-secondary-color: #c9d3cc;
+    --font-style: var(--hello-font-style);
+    --heading-font-style: var(--hello-font-style);
+    background: radial-gradient(ellipse at center, #2e4a3a 0%, #1c2b22 100%);
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+/* A 90s desktop: teal, system sans, and that one comic font for the heading */
+.not-found.universe-nineties {
+    --bg-color: #008080;
+    --text-color: #fff;
+    --font-highlight-color: #fff;
+    --font-primary-color: #ffff55;
+    --font-secondary-color: #e0e0e0;
+    --font-style: Tahoma, Verdana, sans-serif;
+    --heading-font-style: "Comic Sans MS", "Comic Sans", cursive;
+    --mono-font-style: "Courier New", monospace;
+    background: var(--bg-color);
+}
+
+/* A film noir still: black and white, hard contrast, a vignette */
+.not-found.universe-noir {
+    --heading-font-style: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse at center, #3a3a3a 0%, #000 75%);
+    filter: grayscale(1) contrast(1.35);
+}
+
+.not-found.universe-noir #heading {
+    font-style: italic;
+}
+
+/* His fedora in mid grey, or it vanishes into the dark */
+.not-found.universe-noir .px-dark {
+    fill: #777;
+}
+
+/* A neon sign: hot pink glow on near-black */
+.not-found.universe-neon {
+    --bg-color: #0b0014;
+    --text-color: #ffd6f6;
+    --font-highlight-color: #fff;
+    --font-primary-color: #ff2bd6;
+    --font-secondary-color: #c9a3ff;
+    background: radial-gradient(ellipse at 50% 40%, #2a0040 0%, #0b0014 70%);
+    text-shadow: 0 0 4px #ff2bd6, 0 0 14px #ff2bd6;
+}
+
+/* Out of focus */
+.not-found.universe-blur {
+    filter: blur(2px);
+}
+
+/* Meowdit.: a cat's website, warm paper with paw-ish dots; the mascot is a ginger cat (outfits.js cat) */
+.not-found.universe-cat {
+    --bg-color: #fff3e0;
+    --text-color: #3b2a1a;
+    --font-highlight-color: #3b2a1a;
+    --font-primary-color: #e8791e;
+    --font-secondary-color: #8a6a4a;
+    background: radial-gradient(circle, rgba(232, 121, 30, 0.18) 3px, transparent 4px) 0 0 / 28px 28px, var(--bg-color);
+}
+
+/* No bow tie on a cat */
+.not-found.universe-cat .px-tie {
+    fill: var(--font-primary-color);
+}
+
+/* Tidum.: the evil twin's site. DERFLA is in black, with red eyes (outfits.js twin) */
+.not-found.universe-twin {
+    --bg-color: #120006;
+    --text-color: #f5d0d0;
+    --font-highlight-color: #fff;
+    --font-primary-color: #ff2b2b;
+    --font-secondary-color: #b07070;
+    background: radial-gradient(ellipse at 50% 40%, #3a0010 0%, #120006 70%);
+}
+
+.not-found.universe-twin .logo-alfred-sprite .px-body {
+    fill: #262626;
+}
+
+.not-found.universe-twin .px-eye {
+    fill: #ff2b2b;
+}
+
+/* Wireframe: every letter an outline, ALFRED a grid of empty pixels */
+.not-found.universe-wireframe :is(p, h1, span, a, button),
+.not-found.universe-wireframe #heading {
+    color: transparent;
+    -webkit-text-stroke: 0.6px var(--font-primary-color);
+}
+
+.not-found.universe-wireframe .alfred-sprite svg path {
+    fill: transparent;
+    stroke: var(--font-primary-color);
+    stroke-width: 0.08;
+}
+
+.not-found-home:hover span,
+.not-found-home:focus-visible span {
+    transform: translateX(-3px);
+}

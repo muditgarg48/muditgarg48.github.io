@@ -34,11 +34,12 @@
 
 /*
  * The page's own width drives the type and spacing (cqi): the home page's scrolling pane, and the standalone
- * case-study page. Both are the `site` container that sections size against.
+ * case-study page (and the 404). Each is the `site` container that sections size against.
  * Fluid scale: ~1000px pane ≈ comfortable Alfred-open desktop.
  */
 .site-pane,
-.work-detail-page {
+.work-detail-page,
+.not-found {
   --type-hero-name: clamp(1.65rem, 1.1rem + 1.8cqi, 2.2rem);
   --type-hero-brief: clamp(1.15rem, 0.9rem + 1.1cqi, 1.35rem);
   --type-hero-summary: clamp(0.95rem, 0.85rem + 0.4cqi, 1.05rem);
