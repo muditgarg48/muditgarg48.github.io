@@ -3,6 +3,12 @@ export const SITE_MODES = {
   freelance: 'freelance',
 };
 
+// What visitors read: the career side is about me, the client side is about them
+export const MODE_LABELS = {
+  recruiter: 'my story',
+  freelance: 'your idea',
+};
+
 export function getDefaultSiteMode() {
   return process.env.NEXT_PUBLIC_DEFAULT_MODE === 'freelance'
     ? SITE_MODES.freelance

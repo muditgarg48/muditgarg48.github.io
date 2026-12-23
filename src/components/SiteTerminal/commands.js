@@ -1,6 +1,14 @@
 // Terminal command interpretation: plain functions, no React, no DOM (design.md §12).
 // The component only renders results and performs the returned action.
 
+import { MODE_LABELS } from '../../config/siteMode';
+
+// Mode commands by the toggle's words: "my story" or just "story", "your idea" or "idea"
+const MODE_COMMANDS = Object.fromEntries(Object.entries(MODE_LABELS).flatMap(([mode, label]) => [
+    [label, mode],
+    [label.split(' ').at(-1), mode],
+]));
+
 // The visitor is the guest on Mudit's machine
 export const PS1 = 'guest@mudit:~$';
 
@@ -80,6 +88,11 @@ export function runCommand(raw, { navItems, ctaKey, ctaHref, projects = [], upti
         if (exact) return { output: `→ ~/mudit/projects/${exact.slug}`, action: { type: 'project', slug: exact.slug } };
     }
 
+    if (MODE_COMMANDS[target]) {
+        const mode = MODE_COMMANDS[target];
+        return { output: `→ ${MODE_LABELS[mode]}`, action: { type: 'mode', mode } };
+    }
+
     const section = navItems.find(item => item.content.toLowerCase() === target);
     if (section) return { output: `→ ./${target}`, action: { type: 'scroll', id: section.dest } };
 
@@ -96,16 +109,13 @@ export function runCommand(raw, { navItems, ctaKey, ctaHref, projects = [], upti
     switch (target) {
         case 'help':
             return {
-                output: `try: tree ${navItems.map(item => item.content.toLowerCase()).join(' ')}${hasProjects ? ' ls projects open <project>' : ''} blogs ${ctaKey} alfred recruiter freelance uptime whereami clear`,
+                output: `try: tree ${navItems.map(item => item.content.toLowerCase()).join(' ')}${hasProjects ? ' ls projects open <project>' : ''} blogs ${ctaKey} alfred story idea uptime whereami clear`,
                 action: null,
             };
         case 'tree':
             return { output: '', action: null, tree: true };
         case 'alfred':
             return { output: 'waking alfred…', action: { type: 'alfred' } };
-        case 'recruiter':
-        case 'freelance':
-            return { output: `→ ${target} mode`, action: { type: 'mode', mode: target } };
         case 'blogs':
             return { output: '→ /blogs', action: { type: 'route', href: '/blogs' } };
         case 'whoami':

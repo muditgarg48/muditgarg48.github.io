@@ -10,29 +10,9 @@ import { useSiteMode } from "../../context/SiteModeContext";
 import { SITE_SCROLL_ID, useSitePaneWidth } from "../../hooks/sitePane";
 import { NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
 import SiteTerminal from "../SiteTerminal/SiteTerminal";
+import ModeToggle from "../ModeToggle/ModeToggle";
 
 export { SITE_SCROLL_ID };
-
-const ModeToggle = () => {
-    const { isFreelance, toggleMode } = useSiteMode();
-
-    return (
-        <div className="mode-toggle" onClick={toggleMode} role="switch" aria-checked={isFreelance}>
-            <motion.div
-                className="mode-toggle-indicator"
-                layout
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                style={{ left: isFreelance ? '50%' : '4px' }}
-            />
-            <span className={`mode-toggle-label ${!isFreelance ? 'active' : ''}`}>
-                Recruiter
-            </span>
-            <span className={`mode-toggle-label ${isFreelance ? 'active' : ''}`}>
-                Freelance
-            </span>
-        </div>
-    );
-};
 
 const NavBar = ({ terminal }) => {
     const isMobile = useSitePaneWidth() < NAV_MOBILE_BREAKPOINT;

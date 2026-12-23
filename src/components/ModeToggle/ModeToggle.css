@@ -1,0 +1,109 @@
+/* The mode toggle: a selector knob between the two words, straight on the page (no plate) */
+.mode-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--font-secondary-color);
+    font: 600 var(--type-nav, 0.8rem) var(--mono-font-style);
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mode-toggle:focus-visible {
+    outline: 1px dashed var(--primary-color);
+    outline-offset: 6px;
+}
+
+.mt-word {
+    position: relative;
+    font-size: 0.89em; /* 5% up from 0.85em */
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    transition: color 0.3s ease;
+}
+
+/* the LED: dark until its side is live */
+.mt-word::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -0.45rem;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--font-secondary-color) 35%, transparent);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mt-word.is-on {
+    color: var(--font-highlight-color);
+}
+
+.mt-word.is-on::before {
+    background: var(--primary-color);
+    box-shadow: 0 0 6px 1px var(--primary-color);
+}
+
+.mode-toggle:hover .mt-word:not(.is-on) {
+    color: var(--primary-color);
+}
+
+.mt-knob {
+    position: relative;
+    width: 22px;
+    height: 22px;
+}
+
+/* the two detent ticks, printed round the knob */
+.mt-knob::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from -50deg, var(--font-secondary-color) 0 5deg, transparent 5deg 95deg,
+        var(--font-secondary-color) 95deg 100deg, transparent 100deg);
+    -webkit-mask: radial-gradient(circle, transparent 12px, #000 12.5px);
+    mask: radial-gradient(circle, transparent 12px, #000 12.5px);
+}
+
+/* a plain cap with a soft top light and a dotted grip rim; it turns with a little overshoot */
+.mt-knob-cap {
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--font-highlight-color) 18%, var(--card-bg)), var(--card-bg) 70%);
+    border: 1.5px dotted color-mix(in srgb, var(--font-secondary-color) 70%, transparent);
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    transform: rotate(-45deg);
+    transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* the pointer line on the cap */
+.mt-knob-cap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    width: 2px;
+    height: 7px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--primary-color);
+}
+
+[data-mode='freelance'] .mt-knob-cap {
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mt-knob-cap {
+        transition: none;
+    }
+}
