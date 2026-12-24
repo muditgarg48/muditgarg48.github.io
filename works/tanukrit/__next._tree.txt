@@ -17,4 +17,4 @@
 :HL["/_next/static/chunks/16r52u-msj1nd.css","style"]
 :HL["/_next/static/chunks/0e~ksjvj7j9mv.css","style"]
 :HL["/_next/static/chunks/0macw7ayk6tgv.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":20,"slots":{"children":{"name":"works","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"tanukrit","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"djRdP-_bUyCh9Hwz-yeEI"}
+0:{"tree":{"name":"","param":null,"prefetchHints":20,"slots":{"children":{"name":"works","param":null,"prefetchHints":0,"slots":{"children":{"name":"id","param":{"type":"d","key":"tanukrit","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"6Cx8TJGifl32xmo4a_m2w"}
