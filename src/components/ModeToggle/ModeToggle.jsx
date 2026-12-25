@@ -2,6 +2,7 @@
 
 import { useSiteMode } from '../../context/SiteModeContext';
 import { MODE_LABELS } from '../../config/siteMode';
+import { play } from '../../utils/sound';
 import './ModeToggle.css';
 
 const OTHER = { recruiter: 'freelance', freelance: 'recruiter' };
@@ -15,7 +16,7 @@ const ModeToggle = () => {
         <button
             type="button"
             className="mode-toggle"
-            onClick={toggleMode}
+            onClick={() => { play('clunk'); toggleMode(); }}
             aria-label={`Showing ${MODE_LABELS[mode]}. Switch to ${MODE_LABELS[OTHER[mode]]}`}
         >
             <span className={`mt-word${mode === 'recruiter' ? ' is-on' : ''}`}>{MODE_LABELS.recruiter}</span>

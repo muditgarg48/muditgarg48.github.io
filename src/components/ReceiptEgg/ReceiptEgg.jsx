@@ -7,6 +7,8 @@ import { HOME_DOOR, DOOR_PART } from '../FloatingButton/FloatingButton';
 import ShareIcon from '../../assets/svg/ShareIcon';
 import { pictureOf, sharePicture } from '../../utils/sharePicture';
 import { achievementReport } from '../../utils/achievements';
+import { play } from '../../utils/sound';
+import { reducedMotion } from '../../sections/ChatbotSection/ChatWindow/mascot/hooks';
 import AchievementList from '../AchievementList/AchievementList';
 import './ReceiptEgg.css';
 
@@ -18,7 +20,10 @@ const PRINT_DELAY_MS = 1000;
 const useAchievementReport = () => {
     const [report, setReport] = useState(null);
     useEffect(() => {
-        const id = setTimeout(() => setReport(achievementReport()), PRINT_DELAY_MS);
+        const id = setTimeout(() => {
+            setReport(achievementReport());
+            if (!reducedMotion()) play('print'); // reduced motion skips the printing animation, so its sound too
+        }, PRINT_DELAY_MS);
         return () => clearTimeout(id);
     }, []);
     return report;

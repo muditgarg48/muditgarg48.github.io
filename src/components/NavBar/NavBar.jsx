@@ -11,6 +11,7 @@ import { SITE_SCROLL_ID, useSitePaneWidth } from "../../hooks/sitePane";
 import { NAV_MOBILE_BREAKPOINT } from "../../config/navItems";
 import SiteTerminal from "../SiteTerminal/SiteTerminal";
 import ModeToggle from "../ModeToggle/ModeToggle";
+import SoundToggle from "../SoundToggle/SoundToggle";
 
 export { SITE_SCROLL_ID };
 
@@ -34,6 +35,7 @@ const DesktopNavBar = () => {
                     <WebsiteLogo />
                 </ScrollLink>
                 <div id="mode-toggle-desktop-container">
+                    <SoundToggle />
                     <ModeToggle />
                 </div>
             </div>
@@ -58,6 +60,9 @@ const MobileNavBar = ({ terminal }) => {
                 >
                     <WebsiteLogo />
                 </ScrollLink>
+                <div className="navbar-sound-mobile">
+                    <SoundToggle />
+                </div>
                 <div id="hamburger-icon">
                     <Hamburger
                         color={primaryColor}

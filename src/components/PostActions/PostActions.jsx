@@ -1,5 +1,6 @@
 import HeartIcon from '../../assets/svg/HeartIcon';
 import ShareIcon from '../../assets/svg/ShareIcon';
+import { play } from '../../utils/sound';
 import './PostActions.css';
 
 // A post's two actions (design.md §20), shared by the blog list and the post page. Drawn the way every app draws them,
@@ -10,7 +11,10 @@ export const LikeButton = ({ liked, count, popped = false, onClick, title = 'thi
     <button
         type="button"
         className={`post-like${liked ? ' is-liked' : ''}${popped ? ' is-popped' : ''} ${className}`}
-        onClick={onClick}
+        onClick={(e) => {
+            if (!liked) play('pop'); // only on liking, not unliking
+            onClick?.(e);
+        }}
         aria-pressed={liked}
         aria-label={`Like ${title}, ${count} ${count === 1 ? 'like' : 'likes'}`}
     >

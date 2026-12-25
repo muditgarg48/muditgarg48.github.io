@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { SITE_SCROLL_ID } from '../../hooks/sitePane';
+import { play } from '../../utils/sound';
 import './SectionRail.css';
 
 // Scales are relative to the current (big) label's font size, set in SectionRail.css
@@ -56,6 +57,7 @@ export default function SectionRail() {
     let zoom = 0; // 0 = tape at page scale, 1 = whole page fits the rail
     let key = null;
     let shownPct = -1;
+    let lastTick = 0;
     let labels = []; // [{ width, letters: [{ el, off }] }] measured at the big size
 
     const measure = () => {
@@ -173,6 +175,12 @@ export default function SectionRail() {
       // Odometer: each digit column rolls to its digit
       const pct = Math.round(p * 100);
       if (pct !== shownPct) {
+        // Ratchet tick per major notch (5%), only while the ruler is in use, not on every wheel scroll
+        const now = performance.now();
+        if (openRef.current && shownPct >= 0 && Math.floor(pct / 5) !== Math.floor(shownPct / 5) && now - lastTick > 35) {
+          lastTick = now;
+          play('tick');
+        }
         shownPct = pct;
         const digits = String(pct).padStart(3, '0');
         digitCols.forEach((col, c) => {

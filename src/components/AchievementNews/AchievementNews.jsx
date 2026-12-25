@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS_CHANGED, nextUntold, tell } from '../../utils/achievements';
+import { play } from '../../utils/sound';
 import './AchievementNews.css';
 
 const SHOW_MS = 7000;
@@ -24,6 +25,7 @@ const AchievementNews = ({ hidden, onOpen }) => {
     useEffect(() => {
         if (!news) return undefined;
         tell(news.id);
+        play('unlock');
         const id = setTimeout(() => setNews(nextUntold()), SHOW_MS);
         return () => clearTimeout(id);
     }, [news]);

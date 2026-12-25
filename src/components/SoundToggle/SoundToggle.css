@@ -1,0 +1,95 @@
+.sound-toggle-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+/* Same type as the mode toggle's words so the two read as one control strip */
+.sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--font-secondary-color);
+    font: 600 var(--type-nav, 0.8rem) var(--mono-font-style);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.3s ease;
+}
+
+.st-icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.sound-toggle:hover {
+    color: var(--primary-color);
+}
+
+.sound-toggle[aria-pressed="true"] {
+    color: var(--font-highlight-color);
+}
+
+.sound-toggle:focus-visible,
+.sound-hint:focus-visible {
+    outline: 1px dashed var(--primary-color);
+    outline-offset: 6px;
+}
+
+/* The nudge: a small callout under the switch, right-aligned so it stays on screen on mobile too */
+.sound-hint {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: -0.5rem;
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--primary-color);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--font-highlight-color);
+    font: 500 var(--type-meta, 0.75rem) var(--mono-font-style);
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    animation: sound-hint-in 0.35s ease-out both;
+}
+
+/* the arrow, pointing up at the switch */
+.sound-hint::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 1.1rem;
+    width: 8px;
+    height: 8px;
+    background: var(--card-bg);
+    border-left: 1px solid var(--primary-color);
+    border-top: 1px solid var(--primary-color);
+    transform: rotate(45deg);
+}
+
+@keyframes sound-hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sound-hint {
+        animation: none;
+    }
+}

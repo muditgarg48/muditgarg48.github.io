@@ -8,6 +8,7 @@ import { LOST_SCENES } from "../LogoAlfred/scenes";
 import { OUTFITS } from "../LogoAlfred/outfits";
 import { reducedMotion } from "../../sections/ChatbotSection/ChatWindow/mascot/hooks";
 import { found } from "../../utils/achievements";
+import { play, soundBlocked } from "../../utils/sound";
 import "../SectionHeading/SectionHeading.css";
 import "./NotFoundScreen.css";
 
@@ -64,6 +65,28 @@ const GLITCH_MS = 300; // one jump: slices and colour split; the universe swaps 
 
 const between = ([min, max]) => min + Math.random() * (max - min);
 
+// Sound on, but arrived without a click (typed or pasted the address): the browser keeps the glitches silent until
+// the first tap, so say so; gone on that tap. Not shown under reduced motion, where nothing glitches.
+const useSoundHint = () => {
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    if (reducedMotion()) return undefined;
+    const check = setTimeout(() => setHint(soundBlocked()), 800);
+    const hide = () => {
+      clearTimeout(check);
+      setHint(false);
+    };
+    window.addEventListener("pointerdown", hide);
+    window.addEventListener("keydown", hide);
+    return () => {
+      clearTimeout(check);
+      window.removeEventListener("pointerdown", hide);
+      window.removeEventListener("keydown", hide);
+    };
+  }, []);
+  return hint;
+};
+
 // Starts at home, then jumps to any other universe at random, never the same one twice in a row
 const useMultiverse = () => {
   const [universe, setUniverse] = useState("home");
@@ -76,6 +99,7 @@ const useMultiverse = () => {
       const others = Object.keys(UNIVERSES).filter((u) => u !== current);
       current = others[Math.floor(Math.random() * others.length)];
       setGlitching(true);
+      play("glitch");
       id = setTimeout(() => {
         setUniverse(current);
         id = setTimeout(() => {
@@ -99,6 +123,7 @@ const NotFoundScreen = () => {
     .split("/").filter(Boolean);
   const { left, stayed, stay } = useRedirectHome();
   const { universe, glitching } = useMultiverse();
+  const soundHint = useSoundHint();
   const { name, outfit, title, line, lang } = UNIVERSES[universe];
   useEffect(() => found("universes", universe, Object.keys(UNIVERSES).length), [universe]);
 
@@ -122,6 +147,7 @@ const NotFoundScreen = () => {
           <button type="button" onClick={stay}>Stay here</button>
         </p>
       )}
+      {soundHint && <p className="not-found-redirect">Tap anywhere for sound</p>}
     </main>
   );
 };

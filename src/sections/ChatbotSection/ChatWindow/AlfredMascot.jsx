@@ -5,6 +5,7 @@ import { composeLayers } from './mascot/compose';
 import { useBrain } from './mascot/useBrain';
 import { useWalker, useTicker, useFlicker, useCheer, useWarp, useLaptop, useTenths, useSay } from './mascot/hooks';
 import { found, bump } from '../../../utils/achievements';
+import { play } from '../../../utils/sound';
 import './mascot/mascot.css';
 
 // ALFRED's butler, walking the composer's top rule (design.md §17).
@@ -45,9 +46,14 @@ const AlfredMascot = ({ state, activity }) => {
     const woke = lastAction.current === 'doze' && action !== 'asleep';
     lastAction.current = action;
     if (!woke) return undefined;
+    play('wake');
     const id = setTimeout(() => say(WAKE_LINES[Math.floor(Math.random() * WAKE_LINES.length)]), 0);
     return () => clearTimeout(id);
   }, [action, say]);
+
+  useEffect(() => {
+    if (cheer) play('cheer');
+  }, [cheer]);
 
   useEffect(() => {
     if (SHENANIGANS.includes(action)) found('shenanigans', action);
@@ -84,6 +90,7 @@ const AlfredMascot = ({ state, activity }) => {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           if (under) return;
+          if (action !== 'doze') play('chirp'); // a doze plays the wake sound instead
           setPoke((p) => p + 1);
           bump('pokes');
         }}
