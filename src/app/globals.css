@@ -39,6 +39,8 @@
  */
 .site-pane,
 .work-detail-page,
+.blog-wall,
+.blog-detail-page,
 .not-found {
   --type-hero-name: clamp(1.65rem, 1.1rem + 1.8cqi, 2.2rem);
   --type-hero-brief: clamp(1.15rem, 0.9rem + 1.1cqi, 1.35rem);

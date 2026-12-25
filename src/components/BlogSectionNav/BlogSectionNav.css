@@ -1,92 +1,89 @@
-.blog-section-nav {
-  position: fixed;
-  left: max(1rem, calc(50% - 500px));
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 100;
-  pointer-events: auto;
+/*
+ * "On this page" (design.md §20.2): every section in one row of tabs under the post bar's title, scrolling sideways
+ * when they don't fit (no scrollbar; the row fades out at the right edge). The one you're in grows bigger and bolder,
+ * pushing the rest aside.
+ */
+.blog-section-strip {
+    min-width: 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
 }
 
-.blog-section-nav-pills {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 40vh;
-  min-height: 120px;
-  max-height: 400px;
+.blog-section-strip-list {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    /* a fixed height: the bar never grows when a tab does (the page would jump) */
+    height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    list-style: none;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 
-.blog-section-nav-item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  position: relative;
-  min-height: 24px;
-  width: 100%;
-}
-
-.blog-section-nav-pill {
-  flex: 1;
-  align-self: stretch;
-  width: 4px;
-  min-height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  background: rgba(0, 171, 240, 0.25);
-  cursor: pointer;
-  transition: background 0.25s ease, width 0.25s ease, box-shadow 0.25s ease;
-}
-
-.blog-section-nav-item:hover .blog-section-nav-pill,
-.blog-section-nav-pill:focus-visible {
-  background: rgba(0, 171, 240, 0.55);
-  width: 5px;
-  box-shadow: 0 0 6px rgba(0, 171, 240, 0.35);
-}
-
-.blog-section-nav-pill.active {
-  background: var(--font-primary-color);
-  width: 5px;
-  box-shadow: 0 0 8px rgba(0, 171, 240, 0.5);
-}
-
-.blog-section-nav-label {
-  position: absolute;
-  left: calc(100% + 0.65rem);
-  top: 50%;
-  transform: translateY(-50%) translateX(-6px);
-  white-space: nowrap;
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--font-highlight-color);
-  background: rgb(0, 171, 240);
-  border: 1px solid rgba(0, 171, 240, 0.35);
-  border-top-left-radius: 5px;
-  border-bottom-left-radius: 5px;
-  border-top-right-radius: 20px;
-  border-bottom-right-radius: 20px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.blog-section-nav-item:hover .blog-section-nav-label,
-.blog-section-nav-item:focus-within .blog-section-nav-label {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-
-@media (max-width: 1000px) {
-  .blog-section-nav {
+.blog-section-strip-list::-webkit-scrollbar {
     display: none;
-  }
+}
+
+.blog-section-strip-list > li {
+    flex: 0 0 auto;
+}
+
+.blog-section-strip-list > li:last-child {
+    /* the last tab clears the fade */
+    padding-right: 2.5rem;
+}
+
+.blog-section-strip-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    border: none;
+    background: none;
+    font: inherit;
+    /* one line height for all, big or small, so the bar never changes height (the page would jump) */
+    line-height: 1.75rem;
+    white-space: nowrap;
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease, font-size 0.25s ease;
+}
+
+.blog-section-strip-num {
+    color: color-mix(in srgb, var(--font-secondary-color) 70%, transparent);
+}
+
+.blog-section-strip-item:hover {
+    color: var(--font-primary-color);
+}
+
+/* The one you're in grows into a heading (Archivo 700, a size up), pushing the others aside */
+.blog-section-strip-item.is-active {
+    font-family: var(--heading-font-style);
+    font-size: var(--type-subhead);
+    font-weight: 700;
+    color: var(--font-highlight-color);
+}
+
+.blog-section-strip-item.is-active .blog-section-strip-num {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-weight: 400;
+    color: var(--font-primary-color);
+}
+
+.blog-section-strip-item:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blog-section-strip-item {
+        transition: none;
+    }
 }

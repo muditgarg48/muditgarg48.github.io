@@ -1,511 +1,611 @@
+/*
+ * ===== The blog list, /blogs (design.md §20.1): `ls -lt` of ~/mudit/blogs =====
+ * Standalone like the case-study page: the blueprint backdrop, the home page's 1100px column, path labels and hairlines.
+ * The page is the `site` container (globals.css), so the type tokens and container queries work here too.
+ */
 .blog-wall {
-  padding: 2rem;
-  color: var(--font-highlight-color);
-  position: relative;
+    --bw-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    /* date | post | read | views | likes | share */
+    --bw-cols: 7.5rem minmax(0, 1fr) 4.5rem 4.5rem 4.5rem 2rem;
+    --bw-gap: clamp(0.75rem, 0.25rem + 1.5cqi, 1.75rem);
+    min-height: 100dvh;
+    padding-bottom: 4rem;
+    color: var(--text-color);
 }
 
-.blog-wall-integrated-heading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
+/* The home page's column: 1100px, plus the sections' 5% and the column's 10px at the sides */
+.bw-column {
+    max-width: 1100px;
+    margin-inline: auto;
+    padding-inline: calc(5cqi + 10px);
 }
 
-.blog-wall-logo-inline {
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 0.25rem 0.5rem;
-  border-radius: 8px;
-  position: relative;
+/* ===== Opening: the way home, where it sits, the name, one line, the facts ===== */
+.bw-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: clamp(1.75rem, 1rem + 3cqi, 3.5rem);
 }
 
-.blog-wall-logo-inline::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0.5rem;
-  right: 0.5rem;
-  height: 2px;
-  background: var(--font-primary-color);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
+.bw-back {
+    margin-bottom: clamp(1.25rem, 0.75rem + 2cqi, 2.25rem);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-secondary-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
 }
 
-.blog-wall-logo-inline:hover {
-  color: var(--font-primary-color);
-  transform: translateY(-2px);
+.bw-back span {
+    display: inline-block;
+    transition: transform 0.2s ease;
 }
 
-.blog-wall-logo-inline:hover::after {
-  transform: scaleX(1);
+.bw-back:hover {
+    color: var(--font-primary-color);
 }
 
-.blog-wall-logo-inline:hover #website_logo {
-  color: var(--font-primary-color);
+.bw-back:hover span {
+    transform: translateX(-3px);
 }
 
-.blog-wall-logo-inline #website_logo {
-  font-size: 1.8rem;
-  margin: 0;
-  transition: color 0.3s ease;
+.bw-name {
+    margin: 0.75rem 0 0;
+    font-family: var(--heading-font-style);
+    font-size: clamp(2.2rem, 1.4rem + 3.5cqi, 3.75rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--font-highlight-color);
 }
 
-.blog-wall-heading-separator {
-  font-size: 2rem;
-  color: var(--font-secondary-color);
-  opacity: 0.5;
-  font-weight: 300;
+.bw-desc {
+    max-width: 62ch;
+    margin: 1rem 0 0;
+    font-size: var(--type-subhead);
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--text-color) 88%, var(--font-secondary-color));
+    text-wrap: pretty;
 }
 
-.blog-wall-title-section {
-  text-align: center;
-  margin-bottom: 3rem;
-  margin-top: 2rem;
+/* The facts row, the case study's: mono keys over plain values, hairlines between */
+.bw-facts {
+    display: flex;
+    align-self: stretch;
+    margin: 1.5rem 0 0;
+    border-block: 1px solid var(--bw-line);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
 }
 
-.blog-wall-title-section .blog-wall-integrated-heading .section-heading {
-  margin: 0;
-  position: relative;
+.bw-facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.9rem clamp(1rem, 0.5rem + 1.5cqi, 2rem);
+    border-left: 1px solid var(--bw-line);
 }
 
-/* Lift the path out of flow so the heading stays aligned with the logo row */
-.blog-wall-integrated-heading .section-path {
-  position: absolute;
-  bottom: 100%;
-  margin-bottom: 0.25rem;
-  white-space: nowrap;
+.bw-facts div:first-child {
+    padding-left: 0;
+    border-left: none;
 }
 
-.blog-wall-catchphrase {
-  font-size: 0.9rem;
-  color: var(--font-secondary-color);
-  font-style: italic;
-  letter-spacing: 0.5px;
-  opacity: 0.8;
+.bw-facts .bw-facts-wide {
+    flex: 1;
+    min-width: 0;
 }
 
-.blog-wall-actions {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 3rem;
+.bw-facts dt {
+    color: var(--font-secondary-color);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
-.publish-button {
-  position: relative;
-  background: linear-gradient(135deg, var(--font-primary-color) 0%, var(--secondary-color) 100%);
-  color: var(--bg-color);
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius: 50px;
-  font-family: var(--font-style);
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 14px 28px;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 171, 240, 0.4);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform, box-shadow;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.bw-facts dd {
+    margin: 0;
+    font-family: var(--font-style);
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--font-highlight-color);
 }
 
-.publish-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
+/* ===== Controls: a grep prompt, and the way to write one ===== */
+.bw-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: clamp(2rem, 1.25rem + 2.5cqi, 3.25rem);
 }
 
-.publish-button:hover::before {
-  left: 100%;
+.bw-grep {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--bw-line);
+    transition: border-color 0.2s ease;
 }
 
-.publish-button:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 12px 40px rgba(0, 171, 240, 0.6), 0 0 20px rgba(0, 171, 240, 0.3);
-  border-color: rgba(255, 255, 255, 0.2);
+.bw-grep:focus-within {
+    border-color: var(--font-primary-color);
 }
 
-.publish-button:active {
-  transform: translateY(-2px) scale(0.98);
-  box-shadow: 0 6px 20px rgba(0, 171, 240, 0.5);
+.bw-grep-cmd {
+    flex: 0 0 auto;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    color: var(--font-secondary-color);
 }
 
-.publish-button-text {
-  position: relative;
-  z-index: 1;
-  letter-spacing: 0.3px;
+.bw-grep-cmd span {
+    color: var(--font-primary-color);
 }
 
-.publish-button-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(0, 171, 240, 0.3) 0%, transparent 70%);
-  border-radius: 50px;
-  opacity: 0;
-  animation: pulse-glow 3s ease-in-out infinite;
-  pointer-events: none;
-  will-change: opacity, transform;
+.bw-grep-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-body);
+    color: var(--font-highlight-color);
+    caret-color: var(--font-primary-color);
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
+.bw-grep-input::placeholder {
+    color: var(--font-secondary-color);
     opacity: 0.6;
-    transform: translate(-50%, -50%) scale(1.1);
-  }
+}
+
+.bw-write {
+    flex: 0 0 auto;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--font-style);
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.bw-write span {
+    color: var(--font-primary-color);
+}
+
+.bw-write:hover {
+    color: var(--font-primary-color);
+}
+
+/* Only with more than one author: mono words, the live one in highlight colour */
+.bw-authors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.9rem;
+}
+
+.bw-author {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.04em;
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.bw-author:hover {
+    color: var(--font-primary-color);
+}
+
+.bw-author.is-on {
+    color: var(--font-highlight-color);
+}
+
+/* ===== The listing: the column keys (the sort), then one row per post ===== */
+.bw-keys,
+.bw-row {
+    display: grid;
+    grid-template-columns: var(--bw-cols);
+    column-gap: var(--bw-gap);
+}
+
+.bw-keys {
+    align-items: baseline;
+    margin-top: clamp(1.75rem, 1rem + 2cqi, 2.75rem);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--bw-line);
+}
+
+.bw-keys-label {
+    display: none;
+}
+
+.bw-key {
+    grid-row: 1;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--font-secondary-color);
+    white-space: nowrap;
+}
+
+button.bw-key {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+button.bw-key:hover {
+    color: var(--font-primary-color);
+}
+
+.bw-key.is-on {
+    color: var(--font-highlight-color);
+}
+
+.bw-key-dir {
+    margin-left: 0.3ch;
+    color: var(--font-primary-color);
+}
+
+.bw-key-dir:empty {
+    display: none;
+}
+
+.bw-key--date { grid-column: 1; }
+.bw-key--post { grid-column: 2; }
+.bw-key--read { grid-column: 3; }
+.bw-key--views { grid-column: 4; }
+.bw-key--likes { grid-column: 5; }
+
+/* Every number column right-aligned, key and value alike, so the gaps between them match */
+.bw-key--read,
+.bw-key--views,
+.bw-key--likes {
+    justify-self: end;
+}
+
+.bw-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * One rule lines up row 1: every cell on it (date, numbers, heart, share) is a --bw-line-h box with its content centred,
+ * and the title's first line is centred on the same height. Mixing text baselines with icon boxes (plus tuned offsets)
+ * kept drifting apart; don't add per-item nudges.
+ */
+.bw-row {
+    --bw-line-h: 2rem;
+    position: relative;
+    align-items: start;
+    padding-block: 1.35rem;
+    border-bottom: 1px solid var(--bw-line);
+}
+
+/* Accent wash from the left on hover or focus, the blogs strip's recipe (gradients don't transition) */
+.bw-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * (5cqi + 10px));
+    background: linear-gradient(to right, color-mix(in srgb, var(--font-primary-color) 12%, transparent), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.bw-row:hover::before,
+.bw-row:has(.bw-title:focus-visible)::before {
+    opacity: 1;
+}
+
+/* The date in the body font a size up, not small mono: it's what people scan the list by (Mudit, 2026-12-23) */
+.bw-date {
+    font-size: var(--type-desc);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--text-color) 75%, var(--font-secondary-color));
+    white-space: nowrap;
+    line-height: var(--bw-line-h);
+}
+
+.bw-num {
+    display: flex;
+    align-items: center;
+    height: var(--bw-line-h);
+    justify-self: end;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--font-secondary-color);
+    white-space: nowrap;
+}
+
+/* Row 1: date, title, numbers, actions. Row 2: the byline under the date, the subtitle across everything else. */
+.bw-row > * {
+    grid-row: 1;
+}
+
+.bw-title {
+    grid-column: 2;
+    min-width: 0;
+    /* its first line (1.3em tall) centred on row 1's line height */
+    padding-top: calc((var(--bw-line-h) - 1.3em) / 2);
+}
+
+/* Down the left, both rows: the date, its byline under it */
+.bw-row > .bw-when {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.bw-row > .bw-sub {
+    grid-row: 2;
+    grid-column: 2 / -1;
+}
+
+/* The title is the row's one link: its ::after stretches over the whole row, so anywhere but share opens the post */
+.bw-title {
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--font-highlight-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.bw-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.bw-title:focus-visible {
+    outline: none;
+}
+
+.bw-row:has(.bw-title:focus-visible) {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: -1px;
+}
+
+/* Out of flow at the title's end, so it never wraps onto a line of its own */
+.bw-go {
+    position: absolute;
+    margin-left: 0.4em;
+    font-family: var(--mono-font-style);
+    color: var(--font-primary-color);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.bw-row:hover .bw-title,
+.bw-title:focus-visible {
+    color: var(--font-primary-color);
+}
+
+.bw-row:hover .bw-go,
+.bw-title:focus-visible .bw-go {
+    opacity: 1;
+    transform: none;
+}
+
+.bw-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin: 0.4rem 0 0;
+    font-size: var(--type-desc);
+    line-height: 1.6;
+    color: var(--font-secondary-color);
+}
+
+/* The byline, under the date: a step quieter than it */
+.bw-author-line {
+    margin-top: 0.3rem;
+    font-size: var(--type-desc);
+    line-height: 1.6;
+    color: var(--font-secondary-color);
+}
+
+/* Units are for screen readers beside the columns (the keys name them); the narrow meta line shows "views" */
+.bw-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/*
+ * The heart and share (components/PostActions) in their columns: the icon or count's right edge on the column's, like
+ * the numbers beside them (the hover tint can spill past). Views and read time stay bare numbers: metrics, not controls.
+ */
+.bw-row {
+    --post-action-h: var(--bw-line-h);
+}
+
+.bw-like,
+.bw-share {
+    justify-self: end;
+}
+
+.bw-like {
+    margin-right: -0.6rem;
+}
+
+.bw-share {
+    margin-right: -0.45rem;
+}
+
+.bw-empty {
+    margin: 2rem 0 0;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.bw-back:focus-visible,
+.bw-write:focus-visible,
+.bw-author:focus-visible,
+.bw-key:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 4px;
+}
+
+/* Touch has no hover: the arrow sits in place at rest, so a title reads as a link */
+@media (hover: none) {
+    .bw-go {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .publish-button-glow {
-    animation: none;
-  }
+    .bw-go,
+    .bw-back span {
+        transition: none;
+    }
 }
 
-.blog-wall .filter-section {
-  margin-bottom: 3rem;
-  justify-content: center;
+/* ===== Narrow: the columns fold into each row; the keys wrap as a sort row ===== */
+@container site (max-width: 760px) {
+    /* The facts as a 2 × 2 grid (in a wrapping row, three fit and the fourth was stranded on its own) */
+    .bw-facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bw-facts div {
+        padding-inline: 0;
+        border-left: none;
+    }
+
+    .bw-facts div:nth-child(even) {
+        padding-left: 1rem;
+        border-left: 1px solid var(--bw-line);
+    }
+
+    .bw-facts div:nth-child(n + 3) {
+        border-top: 1px solid var(--bw-line);
+    }
+
+    /* The prompt gets the whole width (beside the button its placeholder was cut off); writing goes on its own line */
+    .bw-controls {
+        flex-wrap: wrap;
+        row-gap: 1rem;
+    }
+
+    .bw-grep {
+        flex-basis: 100%;
+    }
+
+    .bw-keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.1rem;
+    }
+
+    .bw-keys-label {
+        display: inline;
+        font-family: var(--mono-font-style);
+        font-size: var(--type-meta);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--font-secondary-color) 60%, transparent);
+    }
+
+    .bw-key--post {
+        display: none;
+    }
+
+    /* date · read · views · likes        [share]
+       Title
+       subtitle, tags */
+    .bw-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0;
+        row-gap: 0.5rem;
+        padding-block: 1.1rem;
+    }
+
+    .bw-date,
+    .bw-num {
+        order: 0;
+    }
+
+    .bw-num::before {
+        content: '·';
+        margin-inline: 0.6ch;
+        color: color-mix(in srgb, var(--font-secondary-color) 60%, transparent);
+    }
+
+    .bw-views .bw-unit:not(.bw-unit--sr) {
+        /* the flex cell drops the text's leading space */
+        margin-left: 0.5ch;
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+
+    /* The heart and share sit together at the meta line's end */
+    .bw-like,
+    .bw-share {
+        order: 1;
+        margin: 0;
+    }
+
+    .bw-like {
+        margin-left: auto;
+    }
+
+    .bw-title {
+        order: 2;
+        flex-basis: 100%;
+    }
+
+    .bw-row > .bw-sub {
+        order: 3;
+        flex-basis: 100%;
+        margin-top: -0.2rem;
+    }
+
+    /* The date joins the meta line; the byline goes last */
+    .bw-row > .bw-when {
+        display: contents;
+    }
+
+    .bw-author-line {
+        order: 4;
+        flex-basis: 100%;
+        margin-top: -0.2rem;
+    }
 }
-
-.blog-wall-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-}
-
-.blog-wall-grid .blog-post-card {
-  flex: 1 1 calc(33.333% - 1.5rem);
-}
-
-.blog-card-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  height: 100%;
-}
-
-.blog-card-title-author-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.25rem;
-}
-
-.blog-card-title {
-  margin: 0;
-  line-height: 1.4;
-  transition: color 0.3s ease;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--font-highlight-color);
-  flex: 1;
-  min-width: 150px;
-}
-
-.blog-card-author {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.85rem;
-  color: var(--font-secondary-color);
-}
-
-.blog-card-author-label {
-  font-weight: 400;
-  opacity: 0.7;
-}
-
-.blog-card-author-name {
-  font-weight: 500;
-  color: var(--font-primary-color);
-}
-
-.blog-card-time-to-read {
-  font-size: 0.8rem;
-  color: var(--font-secondary-color);
-  opacity: 0.6;
-  margin: 0.25rem 0;
-  text-align: right;
-}
-
-.blog-wall-grid .blog-post-card:hover .blog-card-title {
-  color: var(--font-primary-color);
-}
-
-.blog-wall-grid .blog-post-card:hover .blog-card-author-name {
-  color: var(--font-highlight-color);
-}
-
-.blog-card-subtitle {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--font-secondary-color);
-  opacity: 0.85;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.blog-card-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 0.75rem;
-}
-
-.blog-card-date {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-  white-space: nowrap;
-  padding: 0.35rem 0;
-  border-top: 1px solid rgba(0, 171, 240, 0.35);
-  border-bottom: 1px solid rgba(0, 171, 240, 0.35);
-}
-
-.blog-card-tags-row {
-  margin-top: auto;
-  padding-top: 0.5rem;
-}
-
-.blog-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.blog-card-tag {
-  background: rgba(0, 171, 240, 0.1);
-  border: 1px solid rgba(0, 171, 240, 0.3);
-  border-radius: 20px;
-  padding: 0.25rem 0.75rem;
-  transition: all 0.3s ease;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-}
-
-.blog-card-tag:hover {
-  background: rgba(0, 171, 240, 0.2);
-  border-color: var(--font-primary-color);
-}
-
-.blog-card-stats {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.blog-card-stat-display {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.blog-card-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: rgba(0, 171, 240, 0.1);
-  border: 1px solid rgba(0, 171, 240, 0.3);
-  border-radius: 20px;
-  padding: 0.25rem 0.75rem;
-  transition: all 0.3s ease;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-}
-
-.blog-card-stat-icon,
-.blog-card-like-icon,
-.blog-card-share-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.blog-card-stat-icon,
-.blog-card-like-icon {
-  color: var(--font-highlight-color);
-  opacity: 0.8;
-}
-
-.blog-card-share-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: var(--font-style);
-  flex-shrink: 0;
-}
-
-.blog-card-share-button:hover {
-  transform: scale(1.1);
-}
-
-.blog-card-share-button:active {
-  transform: scale(0.95);
-}
-
-.blog-card-share-icon {
-  color: var(--font-highlight-color);
-  opacity: 0.8;
-  transition: all 0.3s ease;
-}
-
-.blog-card-share-button:hover .blog-card-share-icon {
-  opacity: 1;
-  color: var(--font-primary-color);
-}
-
-.blog-card-stat-display.liked .blog-card-like-icon {
-  color: #ff4d4d;
-}
-
-.blog-card-stats-text {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-highlight-color);
-  white-space: nowrap;
-}
-
-.blog-wall-error,
-.blog-wall-empty {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 50vh;
-  text-align: center;
-}
-
-.blog-wall-empty p {
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--font-highlight-color);
-}
-
-.blog-wall-error p {
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--font-primary-color);
-}
-
-@media (max-width: 800px) {
-  .blog-wall {
-    padding: 1rem;
-  }
-
-  .blog-wall-integrated-heading {
-    gap: 0.75rem;
-  }
-
-  .blog-wall-logo-inline #website_logo {
-    font-size: 1.4rem;
-  }
-
-  .blog-wall-heading-separator {
-    font-size: 1.5rem;
-  }
-
-  .blog-wall-catchphrase {
-    font-size: 0.8rem;
-  }
-
-  .blog-card-title-author-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .blog-card-title {
-    font-size: 1.1rem;
-  }
-
-  .blog-card-author {
-    font-size: 0.8rem;
-  }
-
-  .blog-card-time-to-read {
-    font-size: 0.75rem;
-  }
-
-  .blog-card-subtitle {
-    font-size: 0.85rem;
-  }
-
-  .blog-card-meta-row {
-    width: 100%;
-  }
-
-  .blog-card-stats {
-    margin-left: auto;
-  }
-
-  .blog-card-tag {
-    font-size: 0.75rem;
-    padding: 0.2rem 0.6rem;
-  }
-
-  .blog-card-stat-item {
-    padding: 0.2rem 0.6rem;
-  }
-
-  .blog-card-stat-icon,
-  .blog-card-like-icon,
-  .blog-card-share-button,
-  .blog-card-share-icon {
-    width: 14px;
-    height: 14px;
-  }
-
-  .blog-card-stats-text {
-    font-size: 0.75rem;
-  }
-
-  .publish-button {
-    padding: 12px 24px;
-    font-size: 0.85rem;
-  }
-
-  .blog-wall-grid .blog-post-card {
-    flex: 1 1 100%;
-  }
-}
-

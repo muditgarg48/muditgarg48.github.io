@@ -1,776 +1,754 @@
+/*
+ * ===== The post, /blogs/<id> (design.md §20.2): a magazine page =====
+ * Standalone like the list and the case study, on the blueprint backdrop. One column for everything (the bar, the
+ * title, the text, pictures, quotes, the end), 54rem: about 72 characters of text a line, so every edge lines up.
+ * Only the cover runs the page's full width, as a backdrop. The page is the `site` container (globals.css).
+ */
 .blog-detail-page {
-  position: relative;
+    --bd-line: color-mix(in srgb, var(--font-secondary-color) 28%, transparent);
+    --bd-reading: clamp(1rem, 0.92rem + 0.35cqi, 1.125rem);
+    --bd-wide: 54rem;
+    --bd-gutter: calc(5cqi + 10px);
+    min-height: 100dvh;
+    padding-bottom: 3rem;
+    color: var(--text-color);
 }
 
-.blog-detail {
-  min-height: 100vh;
-  padding: 0 2rem 2rem;
-  color: var(--font-highlight-color);
-  position: relative;
-  max-width: 900px;
-  margin: 0 auto;
+.bd-column {
+    max-width: var(--bd-wide);
+    margin-inline: auto;
+    padding-inline: var(--bd-gutter);
 }
 
-.back-button {
-  position: fixed;
-  bottom: 30px;
-  left: 30px;
-  background: linear-gradient(135deg, var(--font-primary-color) 0%, var(--secondary-color) 100%);
-  color: var(--bg-color);
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  border-radius: 50px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  z-index: 1000;
-  box-shadow: 0 8px 32px rgba(0, 171, 240, 0.4);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: var(--font-style);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 24px;
-  overflow: hidden;
-  will-change: transform, box-shadow;
+/* ===== The way back: in the bar, and at the very end ===== */
+.bd-back {
+    flex: 0 0 auto;
+    font-size: var(--type-desc);
+    font-weight: 600;
+    color: var(--font-secondary-color);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
 }
 
-.back-button::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
+.bd-back span {
+    display: inline-block;
+    transition: transform 0.2s ease;
 }
 
-.back-button:hover::before {
-  left: 100%;
+.bd-back:hover {
+    color: var(--font-primary-color);
 }
 
-.back-button:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 12px 40px rgba(0, 171, 240, 0.6), 0 0 20px rgba(0, 171, 240, 0.3);
-  border-color: rgba(255, 255, 255, 0.2);
+.bd-back:hover span {
+    transform: translateX(-3px);
 }
 
-.back-button:active {
-  transform: translateY(-2px) scale(0.98);
-  box-shadow: 0 6px 20px rgba(0, 171, 240, 0.5);
+/*
+ * ===== The bar, pinned while you read =====
+ * At the top of the post: only `← All posts`, nothing under it. Once the big title has scrolled under the bar
+ * (`.is-past-title`, set by the page): the post's title beside the way back, and under them the sections strip
+ * (BlogSectionNav) and a hairline that fills accent as you read. Before that they'd sit above the title they belong
+ * to. Its backing is the page colour, fading out below, so the text fades as it passes under.
+ */
+.bd-bar {
+    --bd-read: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: clamp(1rem, 0.5rem + 1.5cqi, 1.75rem);
 }
 
-.back-button-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 1;
+/*
+ * The backing: not a solid block but a fade, like every other edge on the site: the page colour at the top, thinning
+ * gradually to nothing a little below the bar and what hangs under it (--bd-bar-h, measured by the page).
+ */
+.bd-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    --bd-bar-end: var(--bd-bar-h, 6rem);
+    height: calc(var(--bd-bar-end) + 3rem);
+    /*
+     * Whole behind the way back and the title, nearly whole (and blurred) behind the tabs, so text passing under
+     * never reads through them; then thinning gradually to nothing 3rem below the hairline.
+     */
+    background: linear-gradient(to bottom,
+        var(--bg-color) 0,
+        var(--bg-color) calc(var(--bd-bar-end) - 3rem),
+        color-mix(in srgb, var(--bg-color) 90%, transparent) var(--bd-bar-end),
+        color-mix(in srgb, var(--bg-color) 55%, transparent) calc(var(--bd-bar-end) + 1.25rem),
+        transparent calc(var(--bd-bar-end) + 3rem));
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 var(--bd-bar-end), transparent calc(var(--bd-bar-end) + 3rem));
+    mask-image: linear-gradient(to bottom, #000 var(--bd-bar-end), transparent calc(var(--bd-bar-end) + 3rem));
+    pointer-events: none;
 }
 
-.back-button-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.back-button-text {
-  position: relative;
-  z-index: 1;
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-}
-
-.back-button-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(0, 171, 240, 0.3) 0%, transparent 70%);
-  border-radius: 50px;
-  opacity: 0;
-  animation: pulse-glow 3s ease-in-out infinite;
-  pointer-events: none;
-  will-change: opacity, transform;
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
+/*
+ * Under the bar, hanging over the page (out of the flow): the strip, when it's open, and the progress hairline.
+ * The bar's fading backing reaches down behind it.
+ */
+.bd-bar-under {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s;
+}
+
+.bd-bar.is-past-title .bd-bar-under {
+    opacity: 1;
+    visibility: visible;
+}
+
+.bd-bar-inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 0.5rem + 1.5cqi, 2rem);
+    min-height: 2.25rem;
+    padding-bottom: 0.25rem;
+}
+
+.bd-bar-title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-desc);
+    font-weight: 700;
+    color: var(--font-highlight-color);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.bd-bar.is-past-title .bd-bar-title {
+    opacity: 1;
+    transform: none;
+}
+
+/* The strip slides open with the title */
+.bd-bar-strip {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.25s ease;
+}
+
+.bd-bar-strip > * {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.bd-bar.is-past-title .bd-bar-strip {
+    grid-template-rows: 1fr;
+}
+
+/* How far you've read: the column's width, a hairline filling accent from the left */
+.bd-progress {
+    display: block;
+    height: 1px;
+    background: var(--bd-line);
+}
+
+.bd-progress::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--font-primary-color);
+    transform: scaleX(var(--bd-read));
+    transform-origin: left;
+}
+
+/*
+ * ===== The cover =====
+ * The post's first picture, the page's full width, softened (so the title wins over any picture, a chart full of
+ * words too) and fading into the page where the title sits. No picture: an accent glow.
+ */
+.bd-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(68vh, 600px);
+    /* clear of the bar when the words fill the cover (long titles, phones) */
+    padding-top: clamp(2rem, 1rem + 4cqi, 4rem);
+}
+
+.bd-cover {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 70% 15%, color-mix(in srgb, var(--font-primary-color) 32%, transparent), transparent 65%);
+    /* fades in from the page at the top too, so it has no edge under the bar */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 6rem);
+}
+
+.bd-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     opacity: 0.6;
-    transform: translate(-50%, -50%) scale(1.1);
-  }
+    filter: blur(3px) saturate(1.15);
+    transform: scale(1.03);
+}
+
+.bd-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top,
+        var(--bg-color) 0%,
+        color-mix(in srgb, var(--bg-color) 85%, transparent) 45%,
+        color-mix(in srgb, var(--bg-color) 35%, transparent) 100%);
+}
+
+.bd-hero-words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    /* a flex item with auto margins shrinks to its content: keep it the column's width */
+    box-sizing: border-box;
+    width: 100%;
+    max-width: calc(var(--bd-wide) + 2 * var(--bd-gutter));
+}
+
+/* ===== The title, the deck, the byline: a magazine's opening ===== */
+.bd-title {
+    max-width: 16ch;
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: clamp(2.6rem, 1.4rem + 5cqi, 5.25rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    color: var(--font-highlight-color);
+    text-wrap: balance;
+    text-shadow: 0 2px 24px color-mix(in srgb, var(--bg-color) 70%, transparent);
+}
+
+.bd-sub {
+    max-width: 48ch;
+    margin: 1.4rem 0 0;
+    font-size: var(--type-hero-brief);
+    line-height: 1.5;
+    color: var(--text-color);
+    text-wrap: pretty;
+}
+
+/* One plain line, an accent rule leading in: By Mudit Garg · Jun 17, 2026 · 9 min read · 57 views */
+.bd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0;
+    margin: 1.75rem 0 0;
+    font-size: var(--type-desc);
+    color: var(--font-secondary-color);
+}
+
+.bd-meta::before {
+    content: '';
+    width: 2.5rem;
+    height: 2px;
+    margin-right: 0.9rem;
+    background: var(--font-primary-color);
+}
+
+.bd-meta > span + span::before {
+    content: '·';
+    margin-inline: 0.6em;
+    opacity: 0.6;
+}
+
+.bd-meta strong {
+    font-weight: 600;
+    color: var(--font-highlight-color);
+}
+
+/*
+ * The actions row under the byline, between hairlines (where Medium and Substack put them): the heart and share on
+ * the left, Edit at the far right. Each is a 2.25rem box; the outer ones' hover tints spill past the row's edges.
+ */
+.bd-hero-actions {
+    --post-action-h: 2.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding-block: 0.45rem;
+    border-block: 1px solid var(--bd-line);
+}
+
+.bd-hero-actions > .post-like:first-child {
+    margin-left: -0.45rem;
+}
+
+.bd-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: var(--post-action-h, 2rem);
+    margin: 0 -0.7rem 0 auto;
+    padding: 0 0.7rem;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.bd-edit:hover,
+.bd-edit:focus-visible {
+    color: var(--font-primary-color);
+    background: color-mix(in srgb, var(--font-primary-color) 12%, transparent);
+}
+
+/* ===== The text: the column's width, like everything else ===== */
+.bd-body {
+    margin-top: clamp(2.5rem, 1.5rem + 3cqi, 4rem);
+    font-size: var(--bd-reading);
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--text-color) 92%, var(--font-secondary-color));
+    counter-reset: bd-section;
+}
+
+.bd-body > * {
+    margin: 0;
+}
+
+.bd-body > * + * {
+    margin-top: 1.25em;
+}
+
+/* Left-aligned, never justified (that left rivers of space between words) */
+.bd-text {
+    white-space: pre-line;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+}
+
+/* The first paragraph a size up, with a real drop cap */
+.bd-body > .bd-text:first-child {
+    font-size: 1.1em;
+    line-height: 1.7;
+    color: var(--text-color);
+}
+
+.bd-body > .bd-text:first-child::first-letter {
+    float: left;
+    margin: 0.06em 0.12em 0 0;
+    font-family: var(--heading-font-style);
+    font-size: 4.4em;
+    font-weight: 800;
+    line-height: 0.8;
+    color: var(--font-primary-color);
+}
+
+/* Sections: numbered 01, 02, 03 (outlined, big) over each one's name */
+.bd-body > .bd-subheading {
+    counter-increment: bd-section;
+    margin-top: 3em;
+    margin-bottom: -0.25em;
+    font-family: var(--heading-font-style);
+    font-size: clamp(1.5rem, 1.2rem + 1.2cqi, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--font-highlight-color);
+    text-wrap: balance;
+    /* clear of the pinned bar when jumped to */
+    scroll-margin-top: calc(var(--bd-bar-h, 0px) + 1.5rem);
+}
+
+.bd-subheading::before {
+    content: counter(bd-section, decimal-leading-zero);
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.6em;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--font-primary-color);
+}
+
+/* The author's callout to a source: accent words with ↗, and where they lead in muted mono */
+.bd-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+}
+
+.bd-link a {
+    font-weight: 600;
+    color: var(--font-primary-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.bd-link a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.bd-link-arrow {
+    display: inline-block;
+    /* an inline-block drops its leading space */
+    margin-left: 0.2em;
+    transition: transform 0.2s ease;
+}
+
+.bd-link a:hover .bd-link-arrow {
+    transform: translate(2px, -2px);
+}
+
+.bd-link-host {
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.bd-link a:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 3px;
+}
+
+/*
+ * Pictures: no frame; every edge fades softly into the page, so they sit in it rather than on it. Up to the column's
+ * width, never taller than the screen, centred.
+ */
+.bd-body > .bd-image {
+    position: relative;
+    isolation: isolate;
+    margin-block: 2.5em;
+}
+
+/*
+ * Behind it, the same picture across the column's whole width: blurred, dimmed, fading out at every edge, so a narrow
+ * or tall picture sits in its own colours instead of empty sides (what Instagram and YouTube do with portrait media,
+ * and the cover's treatment here). Under a picture that already fills the column it only shows as a glow at its edges.
+ */
+.bd-image-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.4;
+    filter: blur(28px) saturate(1.2);
+    -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 15%, #000 85%, transparent),
+        linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent, #000 15%, #000 85%, transparent),
+        linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+}
+
+.bd-image-main {
+    --bd-fade: 3%;
+    display: block;
+    max-width: 100%;
+    max-height: 85vh;
+    width: auto;
+    height: auto;
+    margin-inline: auto;
+    -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 var(--bd-fade), #000 calc(100% - var(--bd-fade)), transparent),
+        linear-gradient(to bottom, transparent, #000 var(--bd-fade), #000 calc(100% - var(--bd-fade)), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent, #000 var(--bd-fade), #000 calc(100% - var(--bd-fade)), transparent),
+        linear-gradient(to bottom, transparent, #000 var(--bd-fade), #000 calc(100% - var(--bd-fade)), transparent);
+    mask-composite: intersect;
+}
+
+/* Pull quotes: across the column between hairlines, centred, in big accent Passion One */
+.bd-body > .bd-quote {
+    margin-block: 2.75em;
+    padding: 1.75rem 0;
+    border-block: 1px solid var(--bd-line);
+    text-align: center;
+}
+
+.bd-quote-mark {
+    display: block;
+    height: 0.5em;
+    font-family: var(--font-passion-one), sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--font-primary-color);
+}
+
+.bd-quote p {
+    max-width: 32ch;
+    margin: 0 auto;
+    font-family: var(--font-passion-one), sans-serif;
+    font-size: 2em;
+    line-height: 1.15;
+    color: var(--font-primary-color);
+    white-space: pre-line;
+    text-wrap: balance;
+}
+
+/* Code: the card colour, a hairline, a mono header */
+.bd-code {
+    overflow: hidden;
+    border: 1px solid var(--bd-line);
+    border-radius: 4px;
+    background: var(--card-bg);
+}
+
+.bd-code-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--bd-line);
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.bd-code-head span:last-child:not(:first-child) {
+    text-transform: lowercase;
+    color: var(--font-primary-color);
+}
+
+.bd-code pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: var(--mono-font-style);
+    font-size: 0.85em;
+    line-height: 1.6;
+    color: var(--font-highlight-color);
+}
+
+/*
+ * ===== The end =====
+ * Under the text at its width, centred: the tags, one line asking, the heart and share again, bigger and outlined.
+ */
+.bd-end {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--bd-line);
+    font-size: var(--bd-reading);
+    text-align: center;
+}
+
+.bd-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 1rem;
+    margin: 0 0 1.5rem;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.bd-end-ask {
+    margin: 0;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role);
+    font-weight: 700;
+    color: var(--font-highlight-color);
+}
+
+.bd-end-actions {
+    --post-action-h: 2.75rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.1rem;
+}
+
+.bd-end-actions > .post-like,
+.bd-end-actions > .post-share {
+    padding-inline: 1.1rem;
+    border: 1px solid var(--bd-line);
+    font-size: var(--type-desc);
+}
+
+/* ===== Older and newer: a two-cell strip, the blogs strip's wash on hover ===== */
+.bd-adjacent {
+    margin-top: clamp(2.5rem, 1.5rem + 3cqi, 4rem);
+    border-block: 1px solid var(--bd-line);
+}
+
+.bd-adjacent-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.bd-adjacent-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-block: 1.5rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.bd-adjacent-link.is-newer {
+    grid-column: 2;
+    align-items: flex-end;
+    padding-left: 1.5rem;
+    text-align: right;
+    border-left: 1px solid var(--bd-line);
+}
+
+.bd-adjacent-link.is-older {
+    padding-right: 1.5rem;
+}
+
+.bd-adjacent-link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+.bd-adjacent-link.is-older::before {
+    left: calc(-1 * var(--bd-gutter));
+    background: linear-gradient(to right, color-mix(in srgb, var(--font-primary-color) 14%, transparent), transparent 80%);
+}
+
+.bd-adjacent-link.is-newer::before {
+    right: calc(-1 * var(--bd-gutter));
+    background: linear-gradient(to left, color-mix(in srgb, var(--font-primary-color) 14%, transparent), transparent 80%);
+}
+
+.bd-adjacent-link:hover::before,
+.bd-adjacent-link:focus-visible::before {
+    opacity: 1;
+}
+
+.bd-adjacent-key {
+    position: relative;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--font-secondary-color);
+}
+
+.bd-adjacent-title {
+    position: relative;
+    font-family: var(--heading-font-style);
+    font-size: var(--type-role);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--font-highlight-color);
+    text-wrap: balance;
+    transition: color 0.2s ease;
+}
+
+.bd-adjacent-link:hover .bd-adjacent-title,
+.bd-adjacent-link:focus-visible .bd-adjacent-title {
+    color: var(--font-primary-color);
+}
+
+.bd-adjacent-link:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: -3px;
+}
+
+.bd-final {
+    padding-top: 1.75rem;
+}
+
+.bd-back:focus-visible,
+.bd-edit:focus-visible {
+    outline: 1px dashed var(--font-primary-color);
+    outline-offset: 4px;
+}
+
+/* ===== Not found: no bar, no cover; the way back, the path and the words ===== */
+.bd-missing {
+    padding-top: clamp(1.5rem, 1rem + 2cqi, 2.75rem);
+}
+
+.bd-missing > .bd-back {
+    display: inline-block;
+    margin-bottom: clamp(1.25rem, 0.75rem + 2cqi, 2.25rem);
+}
+
+.bd-missing > .section-path {
+    display: block;
+    margin-bottom: 0.75rem;
+}
+
+/* Touch has no hover: the strip's wash at rest, so it reads as a way on */
+@media (hover: none) {
+    .bd-adjacent-link::before {
+        opacity: 0.6;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .back-button-glow {
-    animation: none;
-  }
-}
-
-.blog-detail-article {
-  padding-top: 0.5rem;
-}
-
-.blog-header-sentinel {
-  height: 1px;
-  width: 100%;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.blog-detail-header {
-  position: sticky;
-  top: 0;
-  z-index: 200;
-  padding: 1.2rem 0;
-  border-bottom: 1px solid rgba(0, 171, 240, 0.2);
-  background: var(--bg-color);
-  transition:
-    background 0.3s ease,
-    box-shadow 0.3s ease,
-    padding 0.3s ease,
-    border-color 0.3s ease;
-}
-
-.blog-detail-header.is-pinned {
-  background: rgba(10, 18, 25, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: rgba(0, 171, 240, 0.3);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-}
-
-.blog-detail-header.is-pinned .blog-detail-title {
-  font-size: 1.35rem;
-  line-height: 1.25;
-}
-
-.blog-detail-header.is-pinned .blog-detail-title-author-row {
-  margin-bottom: 0.65rem;
-}
-
-.blog-detail-header.is-pinned .blog-detail-stats-row {
-  margin-top: 0;
-}
-
-.blog-detail-time-to-read {
-  font-size: 0.85rem;
-  color: var(--font-secondary-color);
-  opacity: 0.6;
-  margin: 1rem 0;
-  text-align: right;
-}
-
-.blog-detail-title-author-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.blog-detail-title {
-  font-size: 2.5rem;
-  font-weight: 600;
-  margin: 0;
-  line-height: 1.3;
-  color: var(--font-primary-color);
-  flex: 1;
-  min-width: 200px;
-}
-
-.blog-detail-author {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  color: var(--font-secondary-color);
-}
-
-.blog-detail-author-label {
-  font-weight: 400;
-  opacity: 0.7;
-}
-
-.blog-detail-author-name {
-  font-weight: 500;
-  color: var(--font-primary-color);
-}
-
-.blog-detail-tags-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
-
-.blog-detail-stats-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-top: 1rem;
-}
-
-.blog-detail-date {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-  white-space: nowrap;
-  padding: 0.35rem 0;
-  border-top: 1px solid rgba(0, 171, 240, 0.35);
-  border-bottom: 1px solid rgba(0, 171, 240, 0.35);
-  background: none;
-  border-radius: 0;
-}
-
-.blog-detail-tag {
-  background: rgba(0, 171, 240, 0.1);
-  border: 1px solid rgba(0, 171, 240, 0.3);
-  border-radius: 20px;
-  padding: 0.25rem 0.75rem;
-  transition: all 0.3s ease;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-}
-
-.blog-detail-tag:hover {
-  background: rgba(0, 171, 240, 0.2);
-  border-color: var(--font-primary-color);
-}
-
-.blog-detail-stats {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.blog-detail-stats-text {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-highlight-color);
-  white-space: nowrap;
-}
-
-.blog-detail-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.blog-stat-display {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.blog-stat-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: rgba(0, 171, 240, 0.1);
-  border: 1px solid rgba(0, 171, 240, 0.3);
-  border-radius: 20px;
-  padding: 0.25rem 0.75rem;
-  transition: all 0.3s ease;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--font-secondary-color);
-}
-
-.blog-stat-icon,
-.blog-like-icon,
-.blog-share-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-.blog-stat-icon {
-  color: var(--font-highlight-color);
-  opacity: 0.8;
-}
-
-.blog-like-button,
-.blog-share-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: var(--font-style);
-  flex-shrink: 0;
-}
-
-.blog-like-button:hover:not(:disabled),
-.blog-share-button:hover {
-  transform: scale(1.1);
-}
-
-.blog-like-button:active:not(:disabled),
-.blog-share-button:active {
-  transform: scale(0.95);
-}
-
-.blog-like-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.blog-like-icon {
-  color: var(--font-highlight-color);
-  transition: all 0.3s ease;
-}
-
-.blog-like-button.liked .blog-like-icon {
-  color: #ff4d4d;
-}
-
-.blog-share-icon {
-  color: var(--font-highlight-color);
-  opacity: 0.8;
-  transition: all 0.3s ease;
-}
-
-.blog-share-button:hover .blog-share-icon {
-  opacity: 1;
-  color: var(--font-primary-color);
-}
-
-.blog-edit-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  padding: 0;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: var(--font-style);
-  flex-shrink: 0;
-}
-
-.blog-edit-button:hover {
-  transform: scale(1.1);
-}
-
-.blog-edit-button:active {
-  transform: scale(0.95);
-}
-
-.blog-edit-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  color: var(--font-highlight-color);
-  opacity: 0.8;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-}
-
-.blog-edit-button:hover .blog-edit-icon {
-  opacity: 1;
-  color: var(--font-primary-color);
-}
-
-.blog-detail-body {
-  line-height: 1.8;
-  text-align: justify;
-  hyphens: auto;
-}
-
-.blog-content-text {
-  margin-bottom: 1.5rem;
-}
-
-.blog-content-text--lead p {
-  font-size: 1.05rem;
-}
-
-.blog-drop-cap {
-  float: left;
-  font-family: var(--special-font-style), var(--font-style);
-  font-size: 3.5rem;
-  line-height: 0.78;
-  font-weight: 400;
-  color: var(--font-primary-color);
-  margin: 0.08em 0.2em 0 0;
-  padding: 0.02em 0.22em 0.02em 0;
-  border-right: 2px solid rgba(0, 171, 240, 0.5);
-  text-shadow: 0 0 20px rgba(0, 171, 240, 0.2);
-}
-
-.blog-content-text--indent p {
-  text-indent: 1.5em;
-}
-
-.blog-content-text p,
-.blog-detail-body p {
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.8;
-  color: var(--font-highlight-color);
-  margin: 0;
-}
-
-.blog-content-text p {
-  white-space: pre-wrap;
-  word-wrap: break-word;
-}
-
-.blog-content-image {
-  margin: 2rem 0;
-  text-align: center;
-}
-
-.blog-content-image img {
-  max-width: 600px;
-  width: 100%;
-  height: auto;
-  border-radius: 8px;
-  border: 1px solid rgba(0, 171, 240, 0.2);
-  box-shadow: 0 4px 12px rgba(0, 171, 240, 0.1);
-}
-
-.blog-content-link {
-  margin: 1.5rem 0;
-}
-
-.blog-content-link a {
-  color: var(--font-primary-color);
-  text-decoration: none;
-  transition: color 0.3s ease;
-  border-bottom: 1px solid transparent;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.8;
-}
-
-.blog-content-link a:hover {
-  color: var(--font-highlight-color);
-  border-bottom-color: var(--font-primary-color);
-}
-
-.blog-content-code {
-  margin: 2rem 0;
-  background: rgba(0, 171, 240, 0.05);
-  border: 1px solid rgba(0, 171, 240, 0.2);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.blog-content-code-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  background: rgba(0, 171, 240, 0.1);
-  border-bottom: 1px solid rgba(0, 171, 240, 0.2);
-}
-
-.blog-content-code-title {
-  font-weight: 600;
-  color: var(--font-primary-color);
-  font-size: 0.875rem;
-}
-
-.blog-content-code-language {
-  background: rgba(0, 171, 240, 0.2);
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  color: var(--font-highlight-color);
-  font-weight: 500;
-  font-size: 0.75rem;
-}
-
-.blog-content-code-block {
-  margin: 0;
-  padding: 1.5rem;
-  background: rgba(0, 0, 0, 0.2);
-  overflow-x: auto;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.blog-content-code-block code {
-  color: var(--font-highlight-color);
-  white-space: pre;
-  display: block;
-}
-
-.blog-content-quote {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: var(--font-passion-one), sans-serif;
-  margin: 2rem 0;
-  text-align: center;
-}
-
-.blog-quote-mark {
-  font-size: 4rem;
-  color: var(--font-highlight-color);
-  margin-right: 0.5rem;
-}
-
-.blog-quote-text {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--font-primary-color);
-  line-height: 1.4;
-  max-width: 80%;
-}
-
-.blog-content-subheading {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 2.5rem 0 1rem 0;
-  text-align: left;
-  scroll-margin-top: calc(var(--blog-header-offset, 0px) + 1rem);
-}
-
-.blog-content-subheading h2 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--font-primary-color);
-  text-transform: uppercase;
-  margin: 0;
-  letter-spacing: 0.12em;
-  line-height: 1.4;
-  flex-shrink: 0;
-}
-
-.blog-subheading-rule {
-  flex: 1;
-  height: 1px;
-  background: rgba(0, 171, 240, 0.35);
-  min-width: 2rem;
-}
-
-.blog-detail-error {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  min-height: 50vh;
-  text-align: center;
-  gap: 1.5rem;
-}
-
-.blog-detail-error p {
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--font-primary-color);
-  margin: 0;
-}
-
-.blog-detail-error .back-button {
-  position: relative;
-  bottom: auto;
-  left: auto;
-}
-
-@media (max-width: 800px) {
-  .blog-detail {
-    padding: 0 1rem 100px;
-  }
-
-  .back-button {
-    bottom: 20px;
-    left: 20px;
-    padding: 12px 20px;
-    font-size: 0.85rem;
-    gap: 8px;
-  }
-
-  .back-button-icon {
-    width: 12.6px;
-    height: 12.6px;
-  }
-
-  .blog-detail-title-author-row {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.75rem;
-  }
-
-  .blog-detail-title {
-    font-size: 1.8rem;
-  }
-
-  .blog-detail-author {
-    font-size: 0.9rem;
-  }
-
-  .blog-detail-header.is-pinned {
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-  }
-
-  .blog-detail-header.is-pinned .blog-detail-title {
-    font-size: 1.1rem;
-  }
-
-  .blog-drop-cap {
-    font-size: 2.75rem;
-    margin-right: 0.15em;
-  }
-
-  .blog-content-text--lead p {
-    font-size: 0.95rem;
-  }
-
-  .blog-content-text p {
-    font-size: 0.9rem;
-  }
-
-  .blog-content-subheading {
-    margin: 2rem 0 0.8rem 0;
-  }
-
-  .blog-content-subheading h2 {
-    font-size: 1.5rem;
-    letter-spacing: 0.1em;
-  }
-
-  .blog-content-code-block {
-    font-size: 0.8rem;
-    padding: 1rem;
-  }
-
-  .blog-detail-header {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.5rem;
-  }
-
-  .blog-detail-tags-row {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 1rem;
-  }
-
-  .blog-detail-stats-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .blog-detail-stats {
-    gap: 0.75rem;
-    margin-left: auto;
-  }
-
-  .blog-stat-item {
-    padding: 0.2rem 0.6rem;
-  }
-
-  .blog-stat-icon,
-  .blog-like-button,
-  .blog-like-icon,
-  .blog-share-button,
-  .blog-share-icon,
-  .blog-edit-button,
-  .blog-edit-icon {
-    width: 14px;
-    height: 14px;
-  }
-
-  .blog-detail-stats-text {
-    font-size: 0.75rem;
-  }
-}
-
-.blog-navigation {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 2rem 0;
-  gap: 3rem;
-}
-
-.blog-nav-button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(0, 171, 240, 0.1);
-  border: 1px solid rgba(0, 171, 240, 0.3);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  color: var(--font-primary-color);
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  max-width: 45%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.blog-nav-button:hover {
-  background: rgba(0, 171, 240, 0.2);
-  border-color: var(--font-primary-color);
-  transform: translateY(-2px);
-}
-
-.blog-nav-prev {
-  flex-direction: row;
-  justify-content: flex-start;
-}
-
-.blog-nav-next {
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-}
-
-.blog-nav-arrow {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: var(--font-highlight-color);
-  flex-shrink: 0;
-}
-
-.blog-nav-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-  text-align: left;
-}
-
-.blog-nav-next .blog-nav-title {
-  text-align: right;
+    .bd-back span,
+    .bd-link-arrow,
+    .bd-bar-strip,
+    .bd-bar-title,
+    .bd-bar-under {
+        transition: none;
+    }
+}
+
+/* ===== Narrow ===== */
+@container site (max-width: 760px) {
+    .bd-hero {
+        min-height: min(60vh, 480px);
+    }
+
+    /* the byline on its own line, the facts under it, so no line starts with a "·" */
+    .bd-meta::before {
+        display: none;
+    }
+
+    .bd-meta > span:first-child {
+        flex-basis: 100%;
+    }
+
+    .bd-meta > span:first-child + span::before {
+        content: none;
+    }
+
+    /* older over newer */
+    .bd-adjacent-inner {
+        grid-template-columns: 1fr;
+    }
+
+    .bd-adjacent-link.is-newer {
+        grid-column: 1;
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .bd-adjacent-link.is-newer:not(:first-child) {
+        border-top: 1px solid var(--bd-line);
+    }
 }
