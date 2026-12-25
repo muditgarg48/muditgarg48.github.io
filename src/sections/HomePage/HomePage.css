@@ -30,18 +30,19 @@ body:has(.app-layout) {
   display: none;
 }
 
-.app-layout.alfred-open:not(.alfred-fullscreen) .site-pane {
+/* side-open: ALFRED's chat or the achievements docked on the right; side-fullscreen: too narrow to share */
+.app-layout.side-open:not(.side-fullscreen) .site-pane {
   width: calc(100% - var(--alfred-dock-width));
 }
 
-.app-layout.alfred-open.alfred-fullscreen .site-pane {
+.app-layout.side-fullscreen .site-pane {
   width: 0;
   overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }
 
-.alfred-pane {
+.side-panel {
   position: absolute;
   top: 0;
   right: 0;
@@ -59,21 +60,18 @@ body:has(.app-layout) {
   contain: layout paint;
 }
 
-.app-layout.alfred-open .alfred-pane {
+.app-layout.alfred-open .alfred-pane,
+.app-layout.achievements-open .achievement-panel {
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
 }
 
-.app-layout.alfred-open.alfred-fullscreen .alfred-pane {
+.app-layout.side-fullscreen .side-panel {
   width: 100%;
 }
 
-.app-layout.alfred-mounted:not(.alfred-open) .alfred-pane {
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .alfred-pane {
+  .side-panel {
     transition: none;
   }
 }

@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useId } from 'react';
 import Link from 'next/link';
 import ShareIcon from '../../assets/svg/ShareIcon';
 import { pictureOf, sharePicture } from '../../utils/sharePicture';
+import { found } from '../../utils/achievements';
 import './TestimonialNotes.css';
 
 // Testimonials as notes pinned to the desk (design.md §18.4): a row of taped paper notes you swipe through, each
@@ -110,7 +111,9 @@ const TestimonialNotes = ({ notes, className = '' }) => {
 
     const share = async (e, note) => {
         try {
-            if (!(await shareNote(e.currentTarget.closest('li'), note))) return;
+            const copied = await shareNote(e.currentTarget.closest('li'), note);
+            found('testimonials', note.key, notes.length);
+            if (!copied) return;
             setCopied(note.key);
             setTimeout(() => setCopied((k) => (k === note.key ? null : k)), 2000);
         } catch (err) {

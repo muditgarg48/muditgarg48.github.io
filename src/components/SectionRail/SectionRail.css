@@ -13,7 +13,7 @@
 }
 
 /* Follow the site pane's right edge when ALFRED's dock opens */
-.app-layout.alfred-open:not(.alfred-fullscreen) .section-rail {
+.app-layout.side-open:not(.side-fullscreen) .section-rail {
     right: var(--alfred-dock-width);
 }
 

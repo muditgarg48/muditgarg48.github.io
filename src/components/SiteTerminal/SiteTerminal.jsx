@@ -5,7 +5,8 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { useSiteMode } from '../../context/SiteModeContext';
 import { RECRUITER_NAV_ITEMS, FREELANCE_NAV_ITEMS } from '../../config/navItems';
-import { PS1, buildTree, runCommand } from './commands';
+import { PS1, GITHUB, LINKEDIN, MAIL, buildTree, runCommand, commandKind } from './commands';
+import { found } from '../../utils/achievements';
 import { projectHash } from '../../sections/ProjectsSection/projectUtils';
 import './SiteTerminal.css';
 
@@ -68,10 +69,11 @@ export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, projects 
         } else if (action.type === 'project') {
             // The projects section follows the URL and opens the window (design.md §13)
             window.location.hash = projectHash(action.slug);
-        } else if (action.href.startsWith('mailto:')) {
-            window.location.assign(action.href);
         } else {
-            window.open(action.href, '_blank', 'noopener,noreferrer');
+            const contact = { [GITHUB]: 'github', [LINKEDIN]: 'linkedin', [MAIL]: 'email', [ctaHref]: ctaKey }[action.href];
+            if (contact) found('contacts', contact);
+            if (action.href.startsWith('mailto:')) window.location.assign(action.href);
+            else window.open(action.href, '_blank', 'noopener,noreferrer');
         }
         onAction?.(action);
     };
@@ -79,6 +81,8 @@ export default function SiteTerminal({ treeCounts = {}, ctaLinks = {}, projects 
     const run = (command) => {
         if (!command.trim()) return;
         const { output, action, tree, listing } = runCommand(command, { navItems, ctaKey, ctaHref, projects });
+        const kind = commandKind(command, { action, output });
+        if (kind) found('commands', kind);
         if (action?.type === 'clear') {
             setHistory([]);
             return;

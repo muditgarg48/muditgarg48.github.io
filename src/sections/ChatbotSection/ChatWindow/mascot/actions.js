@@ -37,6 +37,8 @@ const IDLE_ACTIONS = [
   { name: 'spy', weight: 2, ms: [6000, 9000] }, // huge binoculars, googly pupils scanning the dock
 ];
 
+export const SHENANIGANS = IDLE_ACTIONS.map((a) => a.name).filter((name) => name !== 'walk');
+
 // Where the pupils point through the binoculars, beat by beat (column in each lens: 0 left · 2 centre · 4 right)
 const SPY_SCAN = [2, 0, 0, 2, 4, 4, 2, 2];
 

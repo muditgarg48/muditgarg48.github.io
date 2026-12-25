@@ -6,6 +6,7 @@ import { useSiteMode } from '../../context/SiteModeContext';
 import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import RefreshIcon from "../../assets/svg/RefreshIcon";
 import { FIGURE } from "../ExperienceSection/journeyUtils";
+import { found } from "../../utils/achievements";
 
 const AboutSection = ({ facts, about_me, freelance_about_me, forcedMode }) => {
     const { isFreelance: contextIsFreelance } = useSiteMode();
@@ -162,7 +163,12 @@ const Processes = ({ currently = [], concluded = [] }) => {
 // Did you know: one fact at a time, `fortune` draws another
 const Fortune = ({ facts }) => {
     const [index, setIndex] = useState(0);
-    const next = () => setIndex((i) => (facts.length < 2 ? i : (i + 1 + Math.floor(Math.random() * (facts.length - 1))) % facts.length));
+    const next = () => {
+        const shown = facts.length < 2 ? index : (index + 1 + Math.floor(Math.random() * (facts.length - 1))) % facts.length;
+        found('fortunes', index, facts.length);
+        found('fortunes', shown, facts.length);
+        setIndex(shown);
+    };
 
     return (
         <section className="about-block" aria-label="Did you know">

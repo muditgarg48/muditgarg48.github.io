@@ -5,6 +5,7 @@ import Link from 'next/link';
 import '../../components/SectionHeading/SectionHeading.css';
 import './BlogWall.css';
 import { fetchAllBlogs, fetchAuthorById, getAuthorId, getAuthorDisplayName, formatBlogDate, isBlogLiked, toggleBlogLike, shareBlog } from '../../services/blogUtils';
+import { totalOf } from '../../utils/achievements';
 import { LikeButton, ShareButton } from '../../components/PostActions/PostActions';
 import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
 import Modal from '../../components/Modal/Modal';
@@ -56,6 +57,8 @@ const BlogWall = () => {
                 setError(null);
                 const fetchedBlogs = await fetchAllBlogs();
                 setBlogs(fetchedBlogs);
+                totalOf('blogsRead', fetchedBlogs.length);
+                totalOf('blogsLiked', fetchedBlogs.length);
 
                 const authorsMap = {};
                 await Promise.all(fetchedBlogs.map(async (blog) => {

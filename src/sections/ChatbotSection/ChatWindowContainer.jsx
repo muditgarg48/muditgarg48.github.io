@@ -3,6 +3,7 @@ import axios from 'axios';
 import ChatWindow from './ChatWindow/ChatWindow';
 import { useSiteMode } from '../../context/SiteModeContext';
 import { DEPLOYMENT_URL, checkBotStatus, useBotStatus } from '../../hooks/useBotStatus';
+import { bump } from '../../utils/achievements';
 
 const PING_INTERVAL = 14 * 60 * 1000; // 14 minutes
 const THINKING_MESSAGE = "Thinking ...";
@@ -94,7 +95,8 @@ const ChatWindowContainer = ({ onMinimize, onClose }) => {
       formData.append('user_query', userQuery);
       formData.append('site_mode', isFreelance ? 'freelance' : 'recruiter');
       const response = await axios.post(`${DEPLOYMENT_URL}/query`, formData);
-      
+      bump('questions');
+
       replaceThinkingMessage({
         person: "bot",
         message: response.data.answer,

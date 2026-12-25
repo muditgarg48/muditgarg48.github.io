@@ -13,7 +13,7 @@
 }
 
 /* With the chat docked it sits at the panel's front, like the section rail */
-.app-layout.alfred-open:not(.alfred-fullscreen) .alfred-porch {
+.app-layout.side-open:not(.side-fullscreen) .alfred-porch {
   right: var(--alfred-dock-width);
 }
 

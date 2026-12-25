@@ -1,0 +1,86 @@
+/* Dressed like ALFRED's chat (ChatWindow.css): a terminal session, path and command on top */
+.achievement-panel {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--grid-line-major);
+    box-sizing: border-box;
+    font-family: var(--mono-font-style);
+    font-size: var(--type-meta);
+    color: var(--font-secondary-color);
+}
+
+.achievement-panel p,
+.achievement-panel h2 {
+    margin: 0;
+}
+
+.achievement-panel-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.1rem 1.5rem 1rem;
+    border-bottom: 1px dashed color-mix(in srgb, var(--font-secondary-color) 45%, transparent);
+}
+
+.achievement-panel-head > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.achievement-panel-path span {
+    color: var(--font-primary-color);
+}
+
+.achievement-panel-exit {
+    margin-right: -0.4rem;
+    padding: 0.2rem 0.4rem;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--error-color);
+    cursor: pointer;
+}
+
+.achievement-panel-exit:focus-visible {
+    outline: 1px dashed currentColor;
+    outline-offset: 1px;
+}
+
+.achievement-panel h2 {
+    font-family: var(--special-font-style), var(--font-style);
+    font-weight: 400;
+    font-size: 1.5rem;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--font-highlight-color);
+}
+
+.achievement-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 1.5rem 1.5rem;
+}
+
+.achievement-panel-foot {
+    padding-top: 0.75rem;
+    border-top: 1px dashed color-mix(in srgb, var(--font-secondary-color) 45%, transparent);
+    color: var(--font-primary-color);
+}
+
+@media (pointer: coarse) {
+    .achievement-panel-exit {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .achievement-panel-head,
+    .achievement-panel-body {
+        padding-inline: 1rem;
+    }
+}

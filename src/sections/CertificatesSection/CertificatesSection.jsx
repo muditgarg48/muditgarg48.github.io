@@ -5,6 +5,7 @@ import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import FilterBar from "../../components/FilterBar/FilterBar";
 import FolderWindow from "../../components/FolderWindow/FolderWindow";
 import { useSitePaneWidth } from "../../hooks/sitePane";
+import { found } from "../../utils/achievements";
 import { DRAWERS, groupCertificates, matchesSearch, certKey, certUrl, certType, shortDate, tabPosition } from "./certificateUtils";
 
 import { Document, Page, pdfjs } from 'react-pdf';
@@ -177,7 +178,8 @@ const CertificatesSection = ({ certificates_data = [] }) => {
 
     const openFolder = useCallback((cert, rect) => {
         setOpen({ cert, from: rect });
-    }, []);
+        found('certificates', certKey(cert), certificates_data.length);
+    }, [certificates_data.length]);
     const closeFolder = useCallback(() => setOpen(null), []);
 
     // Arrow keys move between drawer fronts (tablist pattern: selection follows focus); the unit is a column or a row

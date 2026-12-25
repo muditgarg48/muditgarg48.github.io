@@ -21,6 +21,16 @@ const WHEREAMI = 'New Delhi, IN · 28.61°N 77.21°E';
 // api.github.com/users/muditgarg48 created_at. Never changes, so no fetch (avoids rate limits).
 const GITHUB_ACCOUNT_CREATED_AT = '2020-03-22T16:53:14Z';
 
+const ACTION_KINDS = { scroll: 'cd', mode: 'mode', open: 'open', alfred: 'alfred', clear: 'clear' };
+const PLAIN_KINDS = ['help', 'tree', 'whoami', 'whereami', 'uptime', 'sudo'];
+
+// Which of the achievement's TERMINAL_COMMANDS a run counts as, if any
+export function commandKind(raw, { action, output = '' }) {
+    if (action) return ACTION_KINDS[action.type] ?? null;
+    const word = raw.trim().toLowerCase().split(/\s+/)[0];
+    return PLAIN_KINDS.includes(word) && !output.startsWith('command not found') ? word : null;
+}
+
 // Whole months between an ISO date and now, as "6y 8m"
 export function formatUptime(sinceIso, now = new Date()) {
     const since = new Date(sinceIso);

@@ -14,6 +14,7 @@ import {
   Timestamp
 } from 'firebase/firestore/lite';
 import { db } from './firebase';
+import { found, lost } from '../utils/achievements';
 
 export const fetchAllBlogs = async () => {
   try {
@@ -179,8 +180,9 @@ export const trackBlogView = async (blogId) => {
       throw new Error('NEXT_PUBLIC_BLOG_VIEWED_IDS_KEY environment variable is not set');
     }
 
+    found('blogsRead', blogId);
     const viewedIds = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
-    
+
     if (viewedIds.includes(blogId)) {
       return false; // Already viewed in this session
     }
@@ -261,11 +263,13 @@ export const toggleBlogLike = async (blogId) => {
       await decrementBlogLikes(blogId);
       const updatedIds = likedIds.filter(id => id !== blogId);
       localStorage.setItem(storageKey, JSON.stringify(updatedIds));
+      lost('blogsLiked', blogId);
       return false; // Unliked
     } else {
       await incrementBlogLikes(blogId);
       likedIds.push(blogId);
       localStorage.setItem(storageKey, JSON.stringify(likedIds));
+      found('blogsLiked', blogId);
       return true; // Liked
     }
   } catch (error) {

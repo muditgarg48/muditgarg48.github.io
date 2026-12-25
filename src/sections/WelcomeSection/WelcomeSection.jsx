@@ -7,6 +7,7 @@ import { TypeAnimation } from 'react-type-animation';
 import { useSiteMode } from '../../context/SiteModeContext';
 import SiteTerminal from '../../components/SiteTerminal/SiteTerminal';
 import { GITHUB, LINKEDIN, MAIL } from '../../components/SiteTerminal/commands';
+import { found } from '../../utils/achievements';
 // Decorator names (no punctuation or spaces); typed after a static "@"
 import HELLOS from '../../assets/data/differentHellos.json';
 
@@ -31,10 +32,10 @@ const WelcomeSection = ({ welcome_data, freelance_welcome_data, terminal, titles
     const title = titles[titleIndex % titles.length];
 
     const commands = [
-        { cmd: isFreelance ? 'open whatsapp' : 'open resume.pdf', href: ctaLink },
-        { cmd: 'git clone github', href: GITHUB },
-        { cmd: 'ssh linkedin', href: LINKEDIN },
-        { cmd: 'mail mudit', href: MAIL },
+        { cmd: isFreelance ? 'open whatsapp' : 'open resume.pdf', href: ctaLink, contact: isFreelance ? 'whatsapp' : 'resume' },
+        { cmd: 'git clone github', href: GITHUB, contact: 'github' },
+        { cmd: 'ssh linkedin', href: LINKEDIN, contact: 'linkedin' },
+        { cmd: 'mail mudit', href: MAIL, contact: 'email' },
     ];
 
     const [greeted, setGreeted] = useState(false);
@@ -95,11 +96,12 @@ const WelcomeSection = ({ welcome_data, freelance_welcome_data, terminal, titles
                     </motion.p>
 
                     <motion.nav className="hero-cmds" aria-label="Links" {...reveal(2)}>
-                        {commands.map(({ cmd, href }) => (
+                        {commands.map(({ cmd, href, contact }) => (
                             <a
                                 key={cmd}
                                 href={href}
                                 className="hero-cmd"
+                                onClick={() => found('contacts', contact)}
                                 {...(href?.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}
                             >
                                 <span className="hero-cmd-prompt" aria-hidden="true">&gt;</span>

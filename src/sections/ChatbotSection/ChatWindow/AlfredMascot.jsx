@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, memo } from 'react';
 import { PART, PX, COLS, ROWS, LEGS, draw } from './mascot/sprites';
-import { SPOTS, TICK_MS, BLINKS, GLANCES, WAKE_LINES, lookOf } from './mascot/actions';
+import { SPOTS, TICK_MS, BLINKS, GLANCES, WAKE_LINES, SHENANIGANS, lookOf } from './mascot/actions';
 import { composeLayers } from './mascot/compose';
 import { useBrain } from './mascot/useBrain';
 import { useWalker, useTicker, useFlicker, useCheer, useWarp, useLaptop, useTenths, useSay } from './mascot/hooks';
+import { found, bump } from '../../../utils/achievements';
 import './mascot/mascot.css';
 
 // ALFRED's butler, walking the composer's top rule (design.md §17).
@@ -48,6 +49,11 @@ const AlfredMascot = ({ state, activity }) => {
     return () => clearTimeout(id);
   }, [action, say]);
 
+  useEffect(() => {
+    if (SHENANIGANS.includes(action)) found('shenanigans', action);
+    if (action === 'doze') found('doze', 'nap');
+  }, [action]);
+
   const tick = useTicker(action in TICK_MS, TICK_MS[action] ?? 1000, `${action}:${poke}`);
   const blink = useFlicker(BLINKS.has(action), 2500, 5500, 140);
   const glance = useFlicker(GLANCES.has(action), 1800, 4000, 800);
@@ -76,7 +82,11 @@ const AlfredMascot = ({ state, activity }) => {
         style={{ '--x': x, '--dur': `${dur}s` }}
         // A click is only a greeting: keep focus where it was (the input, usually), or he'd leave his desk
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => !under && setPoke((p) => p + 1)}
+        onClick={() => {
+          if (under) return;
+          setPoke((p) => p + 1);
+          bump('pokes');
+        }}
       >
         {look.zzz && <span className="alfred-sprite-z">z</span>}
         {look.notes && (

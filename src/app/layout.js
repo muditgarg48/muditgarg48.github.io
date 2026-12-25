@@ -5,6 +5,7 @@ import { SiteModeProvider } from "../context/SiteModeContext";
 import { getDefaultSiteMode, MODE_ASSETS } from "../config/siteMode";
 import BackdropCursor from "../components/BackdropCursor/BackdropCursor";
 import { LoadingOverlay } from "../components/LoadingScreen/LoadingScreen";
+import AchievementClock from "../components/AchievementClock/AchievementClock";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -96,6 +97,7 @@ export default function RootLayout({ children }) {
           }}
         />
         <BackdropCursor />
+        <AchievementClock />
         <SiteModeProvider>
           {children}
         </SiteModeProvider>

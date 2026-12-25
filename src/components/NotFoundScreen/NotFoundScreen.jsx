@@ -7,6 +7,7 @@ import LogoAlfred from "../LogoAlfred/LogoAlfred";
 import { LOST_SCENES } from "../LogoAlfred/scenes";
 import { OUTFITS } from "../LogoAlfred/outfits";
 import { reducedMotion } from "../../sections/ChatbotSection/ChatWindow/mascot/hooks";
+import { found } from "../../utils/achievements";
 import "../SectionHeading/SectionHeading.css";
 import "./NotFoundScreen.css";
 
@@ -99,6 +100,7 @@ const NotFoundScreen = () => {
   const { left, stayed, stay } = useRedirectHome();
   const { universe, glitching } = useMultiverse();
   const { name, outfit, title, line, lang } = UNIVERSES[universe];
+  useEffect(() => found("universes", universe, Object.keys(UNIVERSES).length), [universe]);
 
   return (
     <main className={`not-found universe-${universe}${glitching ? " is-glitch" : ""}`}>

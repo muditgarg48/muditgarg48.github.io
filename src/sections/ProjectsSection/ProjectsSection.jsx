@@ -7,6 +7,7 @@ import useFiltering from "../../hooks/useFiltering";
 import FolderWindow from "../../components/FolderWindow/FolderWindow";
 import FolderScene, { StatusDot } from "../../components/Folder/Folder";
 import { getCommitsList, getCommitDetails } from "../../services/githubCache";
+import { found } from "../../utils/achievements";
 import {
     isBuilding, isFeatured, toSlug, projectStatus, isPrivateRepo, featuredFirst, byDate, projectHash, slugFromHash,
 } from "./projectUtils";
@@ -285,6 +286,9 @@ const ProjectsSection = memo(function ProjectsSection({ projects_data }) {
 
     // Looked up in the full list, so a link opens its project even when it's filtered out or past `ls -a`
     const openEntry = open && projects_data.find((project) => toSlug(project.name) === open.slug);
+    useEffect(() => {
+        if (openEntry) found('projects', open.slug, projects_data.length);
+    }, [openEntry, open, projects_data.length]);
 
     const {
         searchTerm, setSearchTerm,

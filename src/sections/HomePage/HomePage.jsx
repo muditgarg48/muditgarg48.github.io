@@ -13,6 +13,8 @@ import SkillsSection from '../SkillsSection/SkillsSection';
 import BlogsSection from '../BlogsSection/BlogsSection';
 import Footer from '../Footer/Footer';
 import FloatingButton from '../../components/FloatingButton/FloatingButton';
+import AchievementNews from '../../components/AchievementNews/AchievementNews';
+import AchievementPanel from '../../components/AchievementPanel/AchievementPanel';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
 import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
 import Reveal from '../../components/Reveal/Reveal';
@@ -65,6 +67,7 @@ const HomePage = ({
   const [isAlfredOpen, setIsAlfredOpen] = useState(false);
   const [isAlfredMounted, setIsAlfredMounted] = useState(false);
   const [isAlfredFullscreen, setIsAlfredFullscreen] = useState(false);
+  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [isEggOpen, setIsEggOpen] = useState(false);
   const eggButtonRef = useRef(null);
   const { isFreelance, mode } = useSiteMode();
@@ -125,6 +128,7 @@ const HomePage = ({
 
   const openAlfred = useCallback(() => {
     shouldUnmountAlfredRef.current = false;
+    setIsAchievementsOpen(false);
 
     const reveal = () => {
       // Double rAF: paint the off-screen dock first, then slide in
@@ -194,6 +198,14 @@ const HomePage = ({
     return () => window.clearTimeout(timeoutId);
   }, [isAlfredOpen, isAlfredMounted, unmountAlfredSession]);
 
+  // One panel docks at a time: the achievements tuck ALFRED's chat away without ending it
+  const openAchievements = useCallback(() => {
+    setIsAlfredOpen(false);
+    setIsAchievementsOpen(true);
+  }, []);
+
+  const closeAchievements = useCallback(() => setIsAchievementsOpen(false), []);
+
   // The receipt easter egg: back to the page, focus where it was
   const closeEgg = useCallback(() => {
     setIsEggOpen(false);
@@ -210,9 +222,10 @@ const HomePage = ({
     <div
       className={[
         'app-layout',
-        isAlfredMounted && 'alfred-mounted',
         isAlfredOpen && 'alfred-open',
-        isAlfredOpen && isAlfredFullscreen && 'alfred-fullscreen',
+        isAchievementsOpen && 'achievements-open',
+        (isAlfredOpen || isAchievementsOpen) && 'side-open',
+        (isAlfredOpen || isAchievementsOpen) && isAlfredFullscreen && 'side-fullscreen',
       ].filter(Boolean).join(' ')}
     >
       <div className={`site-pane${isEggOpen ? ' is-egg' : ''}`} id={SITE_SCROLL_ID} inert={isEggOpen}>
@@ -338,12 +351,15 @@ const HomePage = ({
           hint={isFreelance ? 'ask me how mudit can help' : 'ask me about mudit'}
           title="Chat with A.L.F.R.E.D."
         />
+        <AchievementNews hidden={isAchievementsOpen} onOpen={openAchievements} />
       </div>
 
       {isEggOpen && <ReceiptEgg onClose={closeEgg} />}
 
+      <AchievementPanel open={isAchievementsOpen} onClose={closeAchievements} />
+
       <div
-        className="alfred-pane"
+        className="side-panel alfred-pane"
         aria-hidden={!isAlfredOpen}
         onTransitionEnd={handleAlfredPaneTransitionEnd}
       >
