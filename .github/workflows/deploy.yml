@@ -42,9 +42,6 @@ jobs:
           NEXT_PUBLIC_BLOG_LIKED_IDS_KEY: ${{ secrets.NEXT_PUBLIC_BLOG_LIKED_IDS_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Postbuild (404 fix) 🛠️
-        run: cp out/index.html out/404.html
-
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@v4
         with:
