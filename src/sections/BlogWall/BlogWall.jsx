@@ -6,7 +6,7 @@ import '../../components/SectionHeading/SectionHeading.css';
 import './BlogWall.css';
 import { fetchAllBlogs, fetchAuthorById, getAuthorId, getAuthorDisplayName, formatBlogDate, isBlogLiked, toggleBlogLike, shareBlog } from '../../services/blogUtils';
 import { LikeButton, ShareButton } from '../../components/PostActions/PostActions';
-import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
+import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
 import Modal from '../../components/Modal/Modal';
 import AuthorVerificationModal from '../../components/AuthorVerificationModal/AuthorVerificationModal';
 import AddBlogModal from '../../components/AddBlogModal/AddBlogModal';
@@ -38,6 +38,7 @@ const BlogWall = () => {
     const [blogs, setBlogs] = useState([]);
     const [authors, setAuthors] = useState({});
     const [loading, setLoading] = useState(true);
+    useLoadingHold(loading);
     const [error, setError] = useState(null);
     const [copiedId, setCopiedId] = useState(null);
     const copiedTimer = useRef(null);
@@ -151,8 +152,9 @@ const BlogWall = () => {
         }
     };
 
+    // Nothing until the posts are in; the site's loading screen covers it (held by useLoadingHold above)
     if (loading) {
-        return <LoadingScreen />;
+        return null;
     }
 
     const latest = Math.max(0, ...enrichedBlogs.map((blog) => blog.rawDate));

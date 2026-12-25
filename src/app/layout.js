@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteModeProvider } from "../context/SiteModeContext";
 import { getDefaultSiteMode, MODE_ASSETS } from "../config/siteMode";
 import BackdropCursor from "../components/BackdropCursor/BackdropCursor";
+import { LoadingOverlay } from "../components/LoadingScreen/LoadingScreen";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -98,6 +99,8 @@ export default function RootLayout({ children }) {
         <SiteModeProvider>
           {children}
         </SiteModeProvider>
+        {/* The site's one loading screen: first load, every page change, anything holding it (useLoadingHold) */}
+        <LoadingOverlay />
       </body>
     </html>
   );

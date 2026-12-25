@@ -9,6 +9,38 @@
     overflow: hidden;
 }
 
+/*
+ * The overlay (LoadingOverlay): over everything, fading. Opacity only (cheap, no blur or scale to stutter). Coming in
+ * it waits 80ms, so a navigation that lands at once never flashes it; going out it fades over the page already in
+ * place underneath. Hidden, it ignores clicks and leaves the accessibility tree.
+ */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-color);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.loading-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.3s ease 0.08s, visibility 0s;
+}
+
+/* Reduced motion: near-instant. (The fade out's 0.4s is mirrored as FADE_OUT_MS in LoadingScreen.jsx.) */
+@media (prefers-reduced-motion: reduce) {
+    .loading-overlay,
+    .loading-overlay.is-visible {
+        transition-duration: 1ms;
+        transition-delay: 0s;
+    }
+}
+
 /* Quiet mono metadata (design.md §3): muted, the path in accent */
 .loading-meta {
     margin: 0;

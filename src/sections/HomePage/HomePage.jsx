@@ -14,7 +14,7 @@ import BlogsSection from '../BlogsSection/BlogsSection';
 import Footer from '../Footer/Footer';
 import FloatingButton from '../../components/FloatingButton/FloatingButton';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
-import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
+import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
 import Reveal from '../../components/Reveal/Reveal';
 import StatusLine from '../../components/StatusLine/StatusLine';
 import SectionRail from '../../components/SectionRail/SectionRail';
@@ -61,6 +61,7 @@ const HomePage = ({
   portfolioDataLastUpdated,
 }) => {
   const [isHydrated, setIsHydrated] = useState(false);
+  useLoadingHold(!isHydrated);
   const [isAlfredOpen, setIsAlfredOpen] = useState(false);
   const [isAlfredMounted, setIsAlfredMounted] = useState(false);
   const [isAlfredFullscreen, setIsAlfredFullscreen] = useState(false);
@@ -199,8 +200,9 @@ const HomePage = ({
     requestAnimationFrame(() => eggButtonRef.current?.focus());
   }, []);
 
+  // Nothing until hydrated (sections never render on the server); the site's loading screen covers it
   if (!isHydrated) {
-    return <LoadingScreen />;
+    return null;
   }
 
   return (

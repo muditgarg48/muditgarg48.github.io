@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isSignInWithEmailLink, signInWithEmailLink } from 'firebase/auth';
 import { auth } from '../../services/firebase';
-import LoadingScreen from '../../components/LoadingScreen/LoadingScreen';
+import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
 import './BlogPublish.css';
 
 const BlogPublish = () => {
@@ -46,9 +46,8 @@ const BlogPublish = () => {
     handleEmailLinkAuth();
   }, [router]);
 
-  if (loading) {
-    return <LoadingScreen />;
-  }
+  // The site's loading screen while the link is checked, and on through the redirect to the blog wall
+  useLoadingHold(loading || !error);
 
   if (error) {
     return (
@@ -67,7 +66,7 @@ const BlogPublish = () => {
     );
   }
 
-  return <LoadingScreen />;
+  return null;
 };
 
 export default BlogPublish;

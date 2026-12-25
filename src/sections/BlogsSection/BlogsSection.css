@@ -35,14 +35,6 @@
     color: var(--font-primary-color);
 }
 
-/* The loading screen over everything while the blog wall loads, from the instant the strip is clicked */
-.blogs-leaving {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: var(--bg-color);
-}
-
 /* Edge to edge of the site pane, short: a strip, not a card */
 .blogs-strip {
     position: relative;
