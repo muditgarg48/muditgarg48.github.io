@@ -7,6 +7,10 @@ import {
   getAuthorId,
   serializeBlogForTransfer,
 } from "../../../services/blogUtils";
+import { MODE_ASSETS } from "../../../config/siteMode";
+
+// Built into both deploys; the recruiter site is a post's one official home
+const blogUrl = (id) => `${MODE_ASSETS.recruiter.siteUrl}/blogs/${id}/`;
 
 export async function generateStaticParams() {
   const blogs = await fetchAllBlogs();
@@ -29,12 +33,12 @@ export async function generateMetadata({ params }) {
     title: blog.title,
     description: blog.subtitle || `Read ${blog.title} on Mudit Garg's portfolio.`,
     alternates: {
-      canonical: `/blogs/${id}`,
+      canonical: blogUrl(id),
     },
     openGraph: {
       title: blog.title,
       description: blog.subtitle,
-      url: `https://muditgarg48.github.io/blogs/${id}`,
+      url: blogUrl(id),
       type: 'article',
       publishedTime: blog.createdAt?.toDate ? blog.createdAt.toDate().toISOString() : blog.createdAt,
       authors: ["Mudit Garg"],
@@ -71,7 +75,7 @@ export default async function BlogDetailPage({ params }) {
               "name": "Mudit Garg"
             },
             "datePublished": blog.createdAt?.toDate ? blog.createdAt.toDate().toISOString() : blog.createdAt,
-            "url": `https://muditgarg48.github.io/blogs/${id}`
+            "url": blogUrl(id)
           })
         }}
       />

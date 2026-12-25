@@ -16,7 +16,7 @@ import FloatingButton from '../../components/FloatingButton/FloatingButton';
 import AchievementNews from '../../components/AchievementNews/AchievementNews';
 import AchievementPanel from '../../components/AchievementPanel/AchievementPanel';
 import AlfredDock from '../../components/AlfredDock/AlfredDock';
-import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
+import { usePageReady } from '../../components/LoadingScreen/loadingStore';
 import Reveal from '../../components/Reveal/Reveal';
 import StatusLine from '../../components/StatusLine/StatusLine';
 import SectionRail from '../../components/SectionRail/SectionRail';
@@ -62,8 +62,7 @@ const HomePage = ({
   freelanceTestimonialsData,
   portfolioDataLastUpdated,
 }) => {
-  const [isHydrated, setIsHydrated] = useState(false);
-  useLoadingHold(!isHydrated);
+  usePageReady();
   const [isAlfredOpen, setIsAlfredOpen] = useState(false);
   const [isAlfredMounted, setIsAlfredMounted] = useState(false);
   const [isAlfredFullscreen, setIsAlfredFullscreen] = useState(false);
@@ -76,11 +75,6 @@ const HomePage = ({
   const openAlfredRafRef = useRef(0);
 
   useScrollToTopOnModeSwitch();
-
-  // Keep the loader up until the page is ready in the browser
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -211,11 +205,6 @@ const HomePage = ({
     setIsEggOpen(false);
     requestAnimationFrame(() => eggButtonRef.current?.focus());
   }, []);
-
-  // Nothing until hydrated (sections never render on the server); the site's loading screen covers it
-  if (!isHydrated) {
-    return null;
-  }
 
   return (
     <MotionConfig reducedMotion="user">

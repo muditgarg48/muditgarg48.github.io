@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { usePageReady } from '../../components/LoadingScreen/loadingStore';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import '../../components/SectionHeading/SectionHeading.css';
@@ -40,6 +41,7 @@ const BlogDetail = ({
     initialNextBlog = null,
     notFound = false,
 }) => {
+    usePageReady();
     const { id } = useParams();
     const [blog, setBlog] = useState(initialBlog);
     const author = initialAuthor;

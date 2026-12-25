@@ -4,10 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isSignInWithEmailLink, signInWithEmailLink } from 'firebase/auth';
 import { auth } from '../../services/firebase';
-import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
+import { useLoadingHold, usePageReady } from '../../components/LoadingScreen/loadingStore';
 import './BlogPublish.css';
 
 const BlogPublish = () => {
+  usePageReady();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

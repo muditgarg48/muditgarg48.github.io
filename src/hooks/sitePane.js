@@ -12,7 +12,8 @@ export function getSitePaneWidth() {
 
 /** Tracks the site pane width (falls back to the viewport if the pane is missing). */
 export function useSitePaneWidth() {
-  const [width, setWidth] = useState(() => getSitePaneWidth());
+  // 0 on the first render, as on the server (which has no window), so hydration matches; the effect sets the real width
+  const [width, setWidth] = useState(0);
 
   useEffect(() => {
     const el = document.getElementById(SITE_SCROLL_ID);

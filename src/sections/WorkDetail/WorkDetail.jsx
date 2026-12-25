@@ -6,6 +6,7 @@ import WebsiteLogo from '../../components/WebsiteLogo/WebsiteLogo';
 import SectionHeading from '../../components/SectionHeading/SectionHeading';
 import { StatusDot } from '../../components/Folder/Folder';
 import { useSiteMode } from '../../context/SiteModeContext';
+import { usePageReady } from '../../components/LoadingScreen/loadingStore';
 import TestimonialsSection from '../TestimonialsSection/TestimonialsSection';
 import './WorkDetail.css';
 
@@ -80,6 +81,7 @@ const Proposal = ({ proposal }) => {
 };
 
 const WorkDetail = ({ initialProject: project = null, initialTestimonials: testimonials = [] }) => {
+    usePageReady();
     const { setMode } = useSiteMode();
     const barRef = useRef(null);
 

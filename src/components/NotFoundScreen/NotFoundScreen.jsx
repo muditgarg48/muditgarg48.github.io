@@ -8,6 +8,7 @@ import { LOST_SCENES } from "../LogoAlfred/scenes";
 import { OUTFITS } from "../LogoAlfred/outfits";
 import { reducedMotion } from "../../sections/ChatbotSection/ChatWindow/mascot/hooks";
 import { found } from "../../utils/achievements";
+import { usePageReady } from "../LoadingScreen/loadingStore";
 import { play, soundBlocked } from "../../utils/sound";
 import "../SectionHeading/SectionHeading.css";
 import "./NotFoundScreen.css";
@@ -118,6 +119,7 @@ const useMultiverse = () => {
 // The text is a section heading like every other (path label + heading), in plain words for both modes;
 // the path is the one the visitor actually typed.
 const NotFoundScreen = () => {
+  usePageReady();
   // Read in the browser: on the static export every unknown URL is served the same 404.html
   const path = useSyncExternalStore(noSubscribe, () => window.location.pathname, () => "/")
     .split("/").filter(Boolean);

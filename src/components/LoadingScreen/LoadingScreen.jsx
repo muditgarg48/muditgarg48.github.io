@@ -58,8 +58,11 @@ export const LoadingOverlay = () => {
     return () => clearTimeout(timer);
   }, [loading]);
 
-  // The first load is done once this has hydrated
-  useEffect(() => releaseBoot(), []);
+  // The first load ends when the page calls usePageReady; this lets go anyway if a page never does
+  useEffect(() => {
+    const timer = setTimeout(releaseBoot, 10000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // A navigation has landed once the path changes
   useEffect(() => setNavigating(false), [pathname]);

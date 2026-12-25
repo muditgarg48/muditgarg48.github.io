@@ -15,6 +15,17 @@ export async function fetchWhatsAppLink() {
   }
 }
 
+// The freelance welcome copy (brief, summary, cta), or null if it can't be fetched
+export async function fetchFreelanceWelcome() {
+  try {
+    const res = await fetch(WELCOME_ENDPOINT, { next: { revalidate: 3600 } });
+    if (!res.ok) throw new Error();
+    return (await res.json()).welcome ?? null;
+  } catch (e) {
+    return null;
+  }
+}
+
 /**
  * Creates a URL friendly slug/ID from a project name
  */

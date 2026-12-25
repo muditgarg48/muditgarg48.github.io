@@ -7,7 +7,7 @@ import './BlogWall.css';
 import { fetchAllBlogs, fetchAuthorById, getAuthorId, getAuthorDisplayName, formatBlogDate, isBlogLiked, toggleBlogLike, shareBlog } from '../../services/blogUtils';
 import { totalOf } from '../../utils/achievements';
 import { LikeButton, ShareButton } from '../../components/PostActions/PostActions';
-import { useLoadingHold } from '../../components/LoadingScreen/loadingStore';
+import { useLoadingHold, usePageReady } from '../../components/LoadingScreen/loadingStore';
 import Modal from '../../components/Modal/Modal';
 import AuthorVerificationModal from '../../components/AuthorVerificationModal/AuthorVerificationModal';
 import AddBlogModal from '../../components/AddBlogModal/AddBlogModal';
@@ -36,6 +36,7 @@ const SORT_LOGIC = Object.fromEntries(COLUMNS.flatMap(({ key, value }) => [
 SORT_LOGIC.Newest = SORT_LOGIC['date:desc'];
 
 const BlogWall = () => {
+    usePageReady();
     const [blogs, setBlogs] = useState([]);
     const [authors, setAuthors] = useState({});
     const [loading, setLoading] = useState(true);

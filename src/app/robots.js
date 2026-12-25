@@ -1,3 +1,5 @@
+import { SITE_URL } from "../config/siteMode";
+
 export const dynamic = 'force-static';
 
 export default function robots() {
@@ -7,6 +9,6 @@ export default function robots() {
       allow: '/',
       disallow: '/private/',
     },
-    sitemap: 'https://muditgarg48.github.io/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

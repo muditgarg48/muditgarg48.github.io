@@ -2,7 +2,8 @@ import { Geist, Geist_Mono, Pacifico, Passion_One, Archivo, Playwrite_AR } from 
 import localFont from "next/font/local";
 import "./globals.css";
 import { SiteModeProvider } from "../context/SiteModeContext";
-import { getDefaultSiteMode, MODE_ASSETS } from "../config/siteMode";
+import { getDefaultSiteMode, MODE_ASSETS, SITE_MODES, SITE_URL } from "../config/siteMode";
+import { fetchFreelanceWelcome } from "../services/freelanceUtils";
 import BackdropCursor from "../components/BackdropCursor/BackdropCursor";
 import { LoadingOverlay } from "../components/LoadingScreen/LoadingScreen";
 import AchievementClock from "../components/AchievementClock/AchievementClock";
@@ -43,25 +44,32 @@ const carpenter = localFont({
   variable: "--font-carpenter",
 });
 
-export const metadata = {
-  metadataBase: new URL("https://muditgarg48.github.io"),
-  title: {
-    default: "Mudit Garg | Software Engineer",
-    template: "%s | Mudit Garg"
-  },
-  description: "Portfolio of Mudit Garg, a Software Engineer specializing in building high-performance scalable applications.",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "Mudit Garg | Portfolio",
-    description: "Software Engineer Portfolio",
-    url: "https://muditgarg48.github.io",
-    siteName: "Mudit Garg",
-    locale: "en_US",
-    type: "website",
-  },
-};
+export async function generateMetadata() {
+  // The freelance deploy speaks in its own words (freelance welcome data); the recruiter copy if they can't be fetched
+  const welcome = getDefaultSiteMode() === SITE_MODES.freelance ? await fetchFreelanceWelcome() : null;
+  const title = welcome ? `Mudit Garg | ${welcome.brief}` : "Mudit Garg | Software Engineer";
+  const description = welcome?.summary ?? "Portfolio of Mudit Garg, a Software Engineer specializing in building high-performance scalable applications.";
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: title,
+      template: "%s | Mudit Garg"
+    },
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title: welcome ? title : "Mudit Garg | Portfolio",
+      description: welcome ? description : "Software Engineer Portfolio",
+      url: SITE_URL,
+      siteName: "Mudit Garg",
+      locale: "en_US",
+      type: "website",
+    },
+  };
+}
 
 export default function RootLayout({ children }) {
   const defaultMode = getDefaultSiteMode();
@@ -86,7 +94,7 @@ export default function RootLayout({ children }) {
               "@context": "https://schema.org",
               "@type": "Person",
               "name": "Mudit Garg",
-              "url": "https://muditgarg48.github.io",
+              "url": SITE_URL,
               "jobTitle": "Software Engineer",
               "sameAs": [
                 "https://github.com/muditgarg48",

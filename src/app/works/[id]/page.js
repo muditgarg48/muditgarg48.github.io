@@ -1,5 +1,9 @@
 import WorkDetail from "../../../sections/WorkDetail/WorkDetail";
 import { fetchFreelanceProjectById, fetchAllFreelanceProjects, fetchFreelanceTestimonials } from "../../../services/freelanceUtils";
+import { MODE_ASSETS } from "../../../config/siteMode";
+
+// Built into both deploys; the freelance site is a case study's one official home
+const workUrl = (id) => `${MODE_ASSETS.freelance.siteUrl}/works/${id}/`;
 
 export async function generateStaticParams() {
   const projects = await fetchAllFreelanceProjects();
@@ -22,12 +26,12 @@ export async function generateMetadata({ params }) {
     title: `${project.name} Case Study`,
     description: project.desc || `Read about the technical execution and business wins of the ${project.name} by Mudit Garg.`,
     alternates: {
-      canonical: `/works/${id}`,
+      canonical: workUrl(id),
     },
     openGraph: {
       title: `${project.name} Case Study`,
       description: project.primary_kpi_summary || project.desc,
-      url: `https://muditgarg48.github.io/works/${id}`,
+      url: workUrl(id),
       type: 'website',
       siteName: "Mudit Garg Portfolio",
       images: project.hero_image ? [
@@ -75,7 +79,7 @@ export default async function WorkDetailPage({ params }) {
                 "name": "Mudit Garg"
               },
               "keywords": project.tech_stack.join(", "),
-              "url": `https://muditgarg48.github.io/works/${id}`
+              "url": workUrl(id)
             })
           }}
         />

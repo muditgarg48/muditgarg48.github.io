@@ -40,6 +40,10 @@ export const releaseBoot = () => {
   emit();
 };
 
+// Every page calls this: the first load is done once the page itself has hydrated. Only the page can tell: it lands
+// after the layout (streamed, or its code still on the way), so the overlay alone would let go too early.
+export const usePageReady = () => useEffect(releaseBoot, []);
+
 export const setNavigating = (value) => {
   clearTimeout(navigationTimer);
   // a navigation that never lands (blocked, failed) doesn't keep the screen up forever
