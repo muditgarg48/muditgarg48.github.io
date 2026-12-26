@@ -20,6 +20,7 @@ import { usePageReady } from '../../components/LoadingScreen/loadingStore';
 import Reveal from '../../components/Reveal/Reveal';
 import StatusLine from '../../components/StatusLine/StatusLine';
 import SectionRail from '../../components/SectionRail/SectionRail';
+import BackdropFigures from '../../components/BackdropFigures/BackdropFigures';
 import { toSlug, isFeatured, isBuilding } from '../ProjectsSection/projectUtils';
 import './HomePage.css';
 
@@ -116,6 +117,15 @@ const HomePage = ({
     'process-section': `${freelanceProcessData?.length ?? 0} steps`,
     'testimonials-section': `${freelanceTestimonialsData?.length ?? 0} files`,
   };
+  // The backdrop's drawings are built from the same counts
+  const figureCounts = useMemo(() => ({
+    'projects-section': projectsData?.length ?? 0,
+    'certificates-section': certificatesData?.length ?? 0,
+    'works-section': freelanceProjectsData?.length ?? 0,
+    'services-section': freelanceServicesData?.length ?? 0,
+    'process-section': freelanceProcessData?.length ?? 0,
+    'testimonials-section': freelanceTestimonialsData?.length ?? 0,
+  }), [projectsData, certificatesData, freelanceProjectsData, freelanceServicesData, freelanceProcessData, freelanceTestimonialsData]);
   const preloadAlfred = useCallback(() => {
     loadChatWindowContainer();
   }, []);
@@ -217,6 +227,7 @@ const HomePage = ({
         (isAlfredOpen || isAchievementsOpen) && isAlfredFullscreen && 'side-fullscreen',
       ].filter(Boolean).join(' ')}
     >
+      <BackdropFigures counts={figureCounts} />
       <div className={`site-pane${isEggOpen ? ' is-egg' : ''}`} id={SITE_SCROLL_ID} inert={isEggOpen}>
         <NavBar terminal={terminal} />
 
