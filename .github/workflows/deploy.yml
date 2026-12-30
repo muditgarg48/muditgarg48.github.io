@@ -40,6 +40,7 @@ jobs:
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_BLOG_VIEWED_IDS_KEY: ${{ secrets.NEXT_PUBLIC_BLOG_VIEWED_IDS_KEY }}
           NEXT_PUBLIC_BLOG_LIKED_IDS_KEY: ${{ secrets.NEXT_PUBLIC_BLOG_LIKED_IDS_KEY }}
+          NEXT_PUBLIC_WEB3FORMS_KEY: ${{ secrets.NEXT_PUBLIC_WEB3FORMS_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy 🚀

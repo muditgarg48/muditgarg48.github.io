@@ -48,10 +48,14 @@ export default function SectionRail() {
     const box = labelsRef.current;
     const ruler = rulerRef.current;
     if (!pane || !box || !ruler) return undefined;
+    // Held here: React empties the refs while the page is suspended (a mode switch), and frames still run then
+    const marker = markerRef.current;
+    const cursor = cursorRef.current;
+    const view = windowRef.current;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const ticks = [...ruler.querySelectorAll('.rail-tick')].map((el) => ({ el, line: el.firstChild }));
-    const digitCols = [...markerRef.current.querySelectorAll('.rail-digit-col')];
+    const digitCols = [...marker.querySelectorAll('.rail-digit-col')];
     let frame = 0;
     let smooth = pane.scrollTop;
     let zoom = 0; // 0 = tape at page scale, 1 = whole page fits the rail
@@ -90,6 +94,7 @@ export default function SectionRail() {
 
       // Ease toward the real scroll so wheel steps glide instead of jump
       const target = pane.scrollTop;
+      const isMoving = smooth !== target;
       smooth = reduce.matches || Math.abs(target - smooth) < 0.5 ? target : lerp(smooth, target, 0.2);
       const zoomTo = openRef.current ? 1 : 0;
       zoom = reduce.matches || Math.abs(zoomTo - zoom) < 0.005 ? zoomTo : lerp(zoom, zoomTo, 0.18);
@@ -166,18 +171,18 @@ export default function SectionRail() {
         el.style.transform = `translate3d(0, ${y}px, 0)`;
         line.style.transform = `scaleX(${1 + 1.5 * speed * near})`; // ticks swell around the marker while moving
       });
-      markerRef.current.style.transform = `translate3d(0, ${markerY}px, 0)`;
-      windowRef.current.style.transform = `translate3d(0, ${tapeTop + (smooth / docH) * 100 * step}px, 0)`;
-      windowRef.current.style.height = `${(H / docH) * 100 * step}px`;
-      windowRef.current.style.opacity = z;
-      cursorRef.current.style.opacity = z;
+      marker.style.transform = `translate3d(0, ${markerY}px, 0)`;
+      view.style.transform = `translate3d(0, ${tapeTop + (smooth / docH) * 100 * step}px, 0)`;
+      view.style.height = `${(H / docH) * 100 * step}px`;
+      view.style.opacity = z;
+      cursor.style.opacity = z;
 
       // Odometer: each digit column rolls to its digit
       const pct = Math.round(p * 100);
       if (pct !== shownPct) {
-        // Ratchet tick per major notch (5%), only while the ruler is in use, not on every wheel scroll
+        // Ratchet tick per major notch (5%), however it's scrolled, but not when the page only changed height
         const now = performance.now();
-        if (openRef.current && shownPct >= 0 && Math.floor(pct / 5) !== Math.floor(shownPct / 5) && now - lastTick > 35) {
+        if (isMoving && shownPct >= 0 && Math.floor(pct / 5) !== Math.floor(shownPct / 5) && now - lastTick > 35) {
           lastTick = now;
           play('tick');
         }

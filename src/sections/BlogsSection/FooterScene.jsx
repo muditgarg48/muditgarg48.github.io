@@ -41,6 +41,7 @@ const FooterScene = ({ scene = skyline, rows = ROWS, fps = FPS, minCols = 0, toH
         };
 
         const fit = () => {
+            if (!stage.clientWidth) return; // hidden while the page is suspended (a mode switch); fits again once shown
             // One character's width per px of type, measured at 100px for precision
             ctx.font = `100px ${getComputedStyle(stage).fontFamily}`;
             const perPx = ctx.measureText('0'.repeat(100)).width / 10000;

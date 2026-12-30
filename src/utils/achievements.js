@@ -54,7 +54,7 @@ export const bump = (id, by = 1) => update((state) => {
 
 // cd: any section · mode: story/idea · open: any contact link
 export const TERMINAL_COMMANDS = ['help', 'tree', 'cd', 'open', 'mode', 'alfred', 'whoami', 'whereami', 'uptime', 'sudo', 'clear'];
-export const CONTACTS = ['resume', 'whatsapp', 'github', 'linkedin', 'email'];
+export const CONTACTS = ['resume', 'whatsapp', 'github', 'linkedin', 'email', 'dibs'];
 
 const minutes = (s) => `${Math.floor(s / 60)} min`;
 

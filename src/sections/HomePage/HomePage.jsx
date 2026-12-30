@@ -30,6 +30,7 @@ const WorksSection = dynamic(() => import('../WorksSection/WorksSection'));
 const ServicesSection = dynamic(() => import('../ServicesSection/ServicesSection'));
 const ProcessSection = dynamic(() => import('../ProcessSection/ProcessSection'));
 const TestimonialsSection = dynamic(() => import('../TestimonialsSection/TestimonialsSection'));
+const DibsSection = dynamic(() => import('../DibsSection/DibsSection'));
 const FreelanceEnding = dynamic(() => import('../FreelanceEnding/FreelanceEnding'));
 const ReceiptEgg = dynamic(() => import('../../components/ReceiptEgg/ReceiptEgg'), { ssr: false });
 
@@ -285,6 +286,9 @@ const HomePage = ({
                   freelance_about_me={freelanceAboutData}
                   forcedMode="freelance"
                 />
+              </Reveal>
+              <Reveal>
+                <DibsSection mode="freelance" whatsapp={freelanceWelcomeData?.ctaLink} />
               </Reveal>
               <FreelanceEnding />
             </motion.div>

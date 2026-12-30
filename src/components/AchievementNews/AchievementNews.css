@@ -46,6 +46,17 @@
     border-top-color: var(--bubble);
 }
 
+/* Just a line of his: nothing to press, and never cut short */
+.achievement-toast.is-said {
+    margin: 0;
+    border-radius: 1.2rem;
+    line-height: 1.5;
+    white-space: normal;
+    color: var(--font-highlight-color);
+    cursor: default;
+    pointer-events: none;
+}
+
 .achievement-toast:hover,
 .achievement-toast:focus-visible {
     border-color: var(--font-primary-color);

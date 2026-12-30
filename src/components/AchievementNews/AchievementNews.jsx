@@ -2,14 +2,26 @@
 
 import { useEffect, useState } from 'react';
 import { ACHIEVEMENTS_CHANGED, nextUntold, tell } from '../../utils/achievements';
+import { ALFRED_SAYS, GET_UP_MS, SAY_MS } from '../../utils/alfredSays';
 import { play } from '../../utils/sound';
+import { useBotStatus } from '../../hooks/useBotStatus';
 import './AchievementNews.css';
 
-const SHOW_MS = 7000;
-
-// ALFRED, from his door, announces each completed achievement once (even one reached on another page); quiet while the panel is open
+// ALFRED's speech bubble, at his door. He announces each completed achievement once (even one reached on another page),
+// quiet while the panel is open; and says whatever he's given to say (alfredSays), which goes first.
 const AchievementNews = ({ hidden, onOpen }) => {
-    const [news, setNews] = useState(null);
+    const [news, setNews] = useState(null); // an achievement, or { said: a line }
+    const awake = useBotStatus() === 'online';
+
+    useEffect(() => {
+        let id;
+        const say = ({ detail }) => {
+            clearTimeout(id);
+            id = setTimeout(() => setNews({ said: detail }), awake ? 0 : GET_UP_MS);
+        };
+        window.addEventListener(ALFRED_SAYS, say);
+        return () => window.removeEventListener(ALFRED_SAYS, say);
+    }, [awake]);
 
     useEffect(() => {
         if (hidden) return undefined;
@@ -24,15 +36,20 @@ const AchievementNews = ({ hidden, onOpen }) => {
 
     useEffect(() => {
         if (!news) return undefined;
-        tell(news.id);
-        play('unlock');
-        const id = setTimeout(() => setNews(nextUntold()), SHOW_MS);
+        if (news.said) {
+            play('cheer');
+        } else {
+            tell(news.id);
+            play('unlock');
+        }
+        const id = setTimeout(() => setNews(nextUntold()), SAY_MS);
         return () => clearTimeout(id);
     }, [news]);
 
     return (
         <div className="achievement-news" role="status">
-            {news && !hidden && (
+            {news?.said && <p className="achievement-toast is-said">{news.said}</p>}
+            {news && !news.said && !hidden && (
                 <button
                     key={news.id}
                     type="button"

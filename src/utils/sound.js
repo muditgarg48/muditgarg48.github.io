@@ -1,4 +1,4 @@
-// Tiny synthesized UI sounds (Web Audio, no files). Off until the visitor turns them on.
+// Tiny UI sounds, synthesized (Web Audio) but for the paper ones. Off until the visitor turns them on.
 const KEY = 'sound';
 let ctx = null;
 
@@ -54,6 +54,27 @@ const noise = (dur, vol, freq, delay = 0) => {
     src.stop(t + dur);
 };
 
+// Paper can't be faked with noise, so these two are recordings ("Various Paper Sound Effects" by Luckius, CC0,
+// opengameart.org/node/127323), fetched ahead: they have to start with the animation, and one plays when the network fails
+const PAPER_VOLUME = 0.6; // 0 to 1
+const paper = {};
+export const loadPaperSounds = () => {
+    if (!isSoundOn()) return;
+    ctx ??= new AudioContext();
+    ['fold', 'crumple'].forEach((name) => {
+        paper[name] ??= fetch(`/sounds/${name}.mp3`).then((res) => res.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).catch(() => null);
+    });
+};
+const playPaper = async (name) => {
+    loadPaperSounds(); // sound may have been turned on since
+    const src = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    gain.gain.value = PAPER_VOLUME;
+    src.buffer = await paper[name];
+    src.connect(gain).connect(ctx.destination);
+    src.start();
+};
+
 const SOUNDS = {
     // Knob detent: a bright snap, then a low body thump
     clunk: () => {
@@ -84,6 +105,9 @@ const SOUNDS = {
         blip(150, 50, 0.12, 'triangle', 0.25, 2.12);
         noise(0.05, 0.2, 800, 2.12);
     },
+    // The note folded into a plane, or crumpled, cut to the timing of plane.js and crumple.js
+    fold: () => playPaper('fold'),
+    crumple: () => playPaper('crumple'),
     // A jump between 404 universes: three stutters of static and a stray digital chirp, over the 300 ms glitch
     glitch: () => {
         [0, 0.05, 0.12].forEach((d) => noise(0.04, 0.15, 800 + Math.random() * 4000, d));

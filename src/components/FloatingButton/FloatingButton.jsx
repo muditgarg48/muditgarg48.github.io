@@ -4,6 +4,7 @@ import { TICK_MS, TIMING, lookOf } from '../../sections/ChatbotSection/ChatWindo
 import { composeLayers } from '../../sections/ChatbotSection/ChatWindow/mascot/compose';
 import { useTicker, useFlicker, useLaptop, reducedMotion } from '../../sections/ChatbotSection/ChatWindow/mascot/hooks';
 import { useBotStatus } from '../../hooks/useBotStatus';
+import { ALFRED_SAYS, GET_UP_MS, SAY_MS } from '../../utils/alfredSays';
 import '../../sections/ChatbotSection/ChatWindow/mascot/mascot.css';
 import './FloatingButton.css';
 
@@ -49,7 +50,10 @@ const LAPTOP = { sleep: 3, wake: 1, stow: 1 }; // its stage (sprites.js laptopRo
 const BUSY = new Set(['wake', 'stow', 'in', 'home']); // set pieces a hover doesn't interrupt
 
 // Server up after a doze: shut the laptop, stow it, then out for a hat tip and a hello
-const WAKE_UP = [['wake', 500], ['stow', 500], ['greet', TIMING.hello]];
+const GET_UP = [['wake', GET_UP_MS / 2], ['stow', GET_UP_MS / 2]];
+const WAKE_UP = [...GET_UP, ['greet', TIMING.hello]];
+// Something to say (alfredSays): out in front of the door, hat tipped, for as long as his speech bubble's up
+const SPEAK = [['greet', SAY_MS]];
 // Back from the chat (the ribbon remounts as it closes): the door opens and there he is
 const COME_OUT = [['home', 250], ['in', 400]];
 // Off to the chat: into the doorway, door shut; the panel opens after (GO_HOME_MS)
@@ -77,10 +81,18 @@ const PixelArt = ({ w, h, layers, part = PART, className, style }) => (
 const PeekingButler = ({ status, hover, leaving }) => {
   const awake = status === 'online';
   const [routineAction, setRoutineAction] = useState('hide');
+  const [speaking, setSpeaking] = useState(0); // counts the lines, so a second one starts him over; 0: nothing to say
   const slept = useRef(false);
+  const spoke = useRef(false);
 
   useEffect(() => {
-    if (!awake) {
+    const speak = () => setSpeaking((n) => n + 1);
+    window.addEventListener(ALFRED_SAYS, speak);
+    return () => window.removeEventListener(ALFRED_SAYS, speak);
+  }, []);
+
+  useEffect(() => {
+    if (!awake && !speaking) {
       slept.current = true;
       return undefined;
     }
@@ -90,12 +102,21 @@ const PeekingButler = ({ status, hover, leaving }) => {
       if (reducedMotion()) return; // stays hiding (badly); hover still brings him out
       id = setTimeout(() => run(ROUTINES[Math.floor(Math.random() * ROUTINES.length)]), 3000 + Math.random() * 5000);
     };
-    const run = ([[next, ms], ...rest]) => {
+    const run = ([[next, ms], ...rest], then = idle) => {
       setRoutineAction(next);
-      id = setTimeout(() => (rest.length ? run(rest) : idle()), ms);
+      id = setTimeout(() => (rest.length ? run(rest, then) : then()), ms);
     };
     if (leaving) {
       run(GO_HOME);
+    } else if (speaking) {
+      // Then back behind the door, or back to sleep if his server's still down
+      run(awake ? SPEAK : [...GET_UP, ...SPEAK], () => {
+        spoke.current = awake;
+        setSpeaking(0);
+      });
+    } else if (spoke.current) {
+      spoke.current = false;
+      idle();
     } else if (slept.current) {
       slept.current = false;
       run(WAKE_UP);
@@ -105,10 +126,11 @@ const PeekingButler = ({ status, hover, leaving }) => {
       run(COME_OUT);
     }
     return () => clearTimeout(id);
-  }, [awake, leaving]);
+  }, [awake, leaving, speaking]);
 
   // Asleep, he sleeps through a hover; and a hover doesn't cut a set piece short
-  const action = !awake ? 'sleep'
+  const up = awake || speaking > 0;
+  const action = !up ? 'sleep'
     : hover && !leaving && !BUSY.has(routineAction) ? 'greet'
     : routineAction;
   const tick = useTicker(action in TICK_MS, TICK_MS[action] ?? 1000, action);
@@ -117,7 +139,7 @@ const PeekingButler = ({ status, hover, leaving }) => {
   const laptop = useLaptop(LAPTOP[action] ?? 0, false);
   const [x, tilt] = POSES[action] ?? [OUT_X, 0];
   const leaf = action === 'home' ? LEAF.shut : tilt ? LEAF.ajar : 0; // over the doorway; 0: wide open, on the wall
-  const saysHello = action === 'greet' && !hover; // only the wake-up greet; a hover is just a hat tip
+  const saysHello = action === 'greet' && !hover && !speaking; // only the wake-up greet; a hover is just a hat tip
 
   return (
     <>
@@ -133,10 +155,10 @@ const PeekingButler = ({ status, hover, leaving }) => {
       {/* Back to front: doorway (and the door, when it's on the wall), him, the door over the doorway, the laptop */}
       {/* Lights on while he's up; while the server wakes they flicker, trying to come on; off if it's down */}
       <PixelArt
-        className={`alfred-pet-door${awake ? ' is-lit' : status === 'waiting' ? ' is-flickering' : ''}`}
+        className={`alfred-pet-door${up ? ' is-lit' : status === 'waiting' ? ' is-flickering' : ''}`}
         w={DOOR_W}
         h={DOOR_ROWS}
-        layers={[{ rows: doorway(status !== 'offline', !leaf) }]}
+        layers={[{ rows: doorway(up || status !== 'offline', !leaf) }]}
         part={DOOR_PART}
       />
       <PixelArt
